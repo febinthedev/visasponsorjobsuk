@@ -40,6 +40,47 @@ describe("ukJobRows", () => {
     expect(c.content_hash).not.toBe(a.content_hash);
   });
 
+  it("leaves out unpaid volunteer roles (founder decision 2026-11-28) and ads without a title or apply link", () => {
+    const { rows, excluded } = ukJobRows([
+      job("1", { title: "Conference Volunteer" }),
+      job("2", { title: "Volunteering Coordinator" }), // a paid job running volunteers: kept
+      job("3", { title: "  " }),
+      job("4", { apply_url: "" }),
+      job("5"),
+    ]);
+    expect(rows.map((r) => r.external_id)).toEqual(["2", "5"]);
+    expect(excluded).toBe(3);
+  });
+
+  // Real titles from collected boards (2026-11-29). Founder decision 2026-11-29.
+  it.each([
+    "General Application",
+    "Open Applications",
+    "Marketing General Application",
+    "Join Our Talent Community (United Kingdom)",
+    "Software Engineer Talent Pool (all grades)",
+    "Future Opportunities – Join Our Talent Pipeline",
+    "[Expression of Interest] Research Engineer / Scientist, Alignment - London",
+    "Senior Sales Opportunities Globally: Register Your Interest",
+    "French Speaking - Private Client Stylist - Future Opportunities",
+    "TEST",
+    "Testing Job Test",
+    "We're Hiring!",
+    "Join Our Team",
+  ])("leaves out placeholder ads that aren't a real vacancy: %s", (title) => {
+    expect(ukJobRows([job("1", { title })]).excluded).toBe(1);
+  });
+
+  it.each([
+    "Product Hiring Lead",
+    "Enterprise Account Executive - U.K. (Evergreen Role)",
+    "2027 Hiring Opportunities – Senior/Principal Statistician Consultant",
+    "Test Automation Engineer",
+    "Talent Acquisition Partner",
+  ])("keeps real jobs that look similar: %s", (title) => {
+    expect(ukJobRows([job("1", { title })]).excluded).toBe(0);
+  });
+
   it("keeps the first copy when a board lists the same job twice", () => {
     const { rows } = ukJobRows([job("1"), job("1", { title: "Duplicate" })]);
     expect(rows.map((r) => r.title)).toEqual(["Engineer 1"]);

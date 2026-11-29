@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { like } from "drizzle-orm";
 import { db } from "@/db";
 import { sponsors } from "@/db/schema";
@@ -37,6 +37,9 @@ const existingTestRows = (tx: Tx) =>
     .select({ id: sponsors.id, name_normalised: sponsors.name_normalised, town: sponsors.town, removed_at: sponsors.removed_at })
     .from(sponsors)
     .where(like(sponsors.name_normalised, `${P}%`));
+
+// these tests run against the real sponsors table (127k rows): slower than Vitest's 5 s default when the whole suite runs at once.
+vi.setConfig({ testTimeout: 60_000 });
 
 afterAll(async () => {
   await db.$client.end();

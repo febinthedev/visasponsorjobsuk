@@ -25,12 +25,25 @@ export type BoardPlan = {
   closeIds: number[]; // live ads no longer on the board
 };
 
-export function ukJobRows(jobs: BoardJob[]): { rows: JobRow[]; dropped: number } {
+// Not listed at all (blueprint rule 1): ads with no title or apply link, unpaid volunteer roles
+// ("Conference Volunteer"; "Volunteering Coordinator" is a job; founder 2026-11-28), and
+// placeholders that aren't a real vacancy ("General Application", "Talent Pool", test posts;
+// founder 2026-11-29).
+const PLACEHOLDER =
+  /\b(general|open|speculative) applications?\b|\btalent (pool|community|network|pipeline)\b|\bexpression of interest\b|\bregister your interest\b|\bfuture opportunities\b|^\W*(test(ing job test)?|we'?re hiring|join our team)\W*$/i;
+const isExcluded = (j: BoardJob) => !j.title.trim() || !j.apply_url.trim() || /\bvolunteers?\b/i.test(j.title) || PLACEHOLDER.test(j.title);
+
+export function ukJobRows(jobs: BoardJob[]): { rows: JobRow[]; dropped: number; excluded: number } {
   const rows: JobRow[] = [];
   const ids = new Set<string>();
-  let dropped = 0;
+  let dropped = 0; // not in the UK
+  let excluded = 0;
   for (const j of jobs) {
     if (ids.has(j.external_id)) continue;
+    if (isExcluded(j)) {
+      excluded++;
+      continue;
+    }
     const uk = ukCheck(j);
     if (!uk.uk) {
       dropped++;
@@ -52,7 +65,7 @@ export function ukJobRows(jobs: BoardJob[]): { rows: JobRow[]; dropped: number }
       .digest("hex");
     rows.push({ ...row, content_hash });
   }
-  return { rows, dropped };
+  return { rows, dropped, excluded };
 }
 
 export function planBoard(existing: ExistingJob[], rows: JobRow[]): BoardPlan {

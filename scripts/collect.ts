@@ -1,7 +1,7 @@
 // Collects jobs from every matched board in job_sources (Stage D). For each board: read it, keep
 // UK jobs, add new ones, update edited ones (they're re-labelled), close ones that disappeared.
 // Also closes jobs of employers that left the register or became agencies, and deletes jobs
-// closed more than 7 days ago. Collected jobs stay hidden on the site until they're labelled.
+// closed more than 7 days ago, then labels new and edited jobs (src/lib/label).
 //
 //   npm run collect                 dry run: read the boards and report UK job counts, write nothing
 //   npm run collect -- --apply      write
@@ -12,6 +12,7 @@ import { runs } from "@/db/schema";
 import { ukJobRows } from "@/lib/collect/plan";
 import { closeJobsOfIneligibleEmployers, collectSource, deleteClosedJobs, loadSourcesToCollect, type CollectResult, type Source } from "@/lib/collect/store";
 import { runQueues } from "@/lib/discovery/runner";
+import { labelJobs, loadLabelContext } from "@/lib/label/store";
 import { READERS, type SourceSystem } from "@/lib/sources";
 
 const arg = (name: string, fallback: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? fallback;
@@ -44,20 +45,20 @@ async function main(): Promise<number> {
         const reader = READERS[system as SourceSystem];
         let r: CollectResult;
         if (!reader) {
-          r = { result: "error", added: 0, updated: 0, closed: 0, not_uk: 0, error: `no reader for ${system}` };
+          r = { result: "error", added: 0, updated: 0, closed: 0, not_uk: 0, excluded: 0, error: `no reader for ${system}` };
         } else if (apply) {
           r = await collectSource(db, source, reader, new Date()).catch((e) => ({
-            result: "error" as const, added: 0, updated: 0, closed: 0, not_uk: 0, error: (e as Error).message,
+            result: "error" as const, added: 0, updated: 0, closed: 0, not_uk: 0, excluded: 0, error: (e as Error).message,
           }));
         } else {
           // Dry run: read only, count what would be stored.
           r = await reader(source.board_key)
             .then((b) => {
-              if (!b) return { result: "not_found" as const, added: 0, updated: 0, closed: 0, not_uk: 0 };
-              const { rows, dropped } = ukJobRows(b.jobs);
-              return { result: "ok" as const, added: rows.length, updated: 0, closed: 0, not_uk: dropped };
+              if (!b) return { result: "not_found" as const, added: 0, updated: 0, closed: 0, not_uk: 0, excluded: 0 };
+              const { rows, dropped, excluded } = ukJobRows(b.jobs);
+              return { result: "ok" as const, added: rows.length, updated: 0, closed: 0, not_uk: dropped, excluded };
             })
-            .catch((e) => ({ result: "error" as const, added: 0, updated: 0, closed: 0, not_uk: 0, error: (e as Error).message }));
+            .catch((e) => ({ result: "error" as const, added: 0, updated: 0, closed: 0, not_uk: 0, excluded: 0, error: (e as Error).message }));
         }
         results.push({ ...r, board: `${system}:${source.board_key}` });
         return { error: r.result === "error" };
@@ -66,8 +67,10 @@ async function main(): Promise<number> {
     );
 
     const deleted = apply ? await deleteClosedJobs(db, new Date(Date.now() - KEEP_CLOSED_DAYS * 86_400_000)) : 0;
+    // Label new and edited jobs (and all jobs after a rules change) straight away.
+    const labels = apply ? await labelJobs(db, await loadLabelContext(), new Date()) : null;
 
-    const sum = (k: "added" | "updated" | "closed" | "not_uk") => results.reduce((n, r) => n + r[k], 0);
+    const sum = (k: "added" | "updated" | "closed" | "not_uk" | "excluded") => results.reduce((n, r) => n + r[k], 0);
     const count = (res: CollectResult["result"]) => results.filter((r) => r.result === res).length;
     const stats = {
       minutes: Number(((Date.now() - startedAt.getTime()) / 60_000).toFixed(1)),
@@ -79,8 +82,10 @@ async function main(): Promise<number> {
       updated: sum("updated"),
       closed: sum("closed"),
       not_uk: sum("not_uk"),
+      excluded: sum("excluded"),
       closed_ineligible: closedIneligible,
       deleted,
+      labels,
       queues: summary,
       error_boards: results.filter((r) => r.result === "error").map((r) => ({ board: r.board, error: r.error })),
     };

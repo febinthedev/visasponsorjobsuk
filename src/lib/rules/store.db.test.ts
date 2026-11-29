@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { occupation_titles, occupations, rule_sets } from "@/db/schema";
@@ -14,6 +14,9 @@ async function inRollback(fn: (tx: Tx) => Promise<void>) {
     }),
   ).rejects.toBeInstanceOf(Rollback);
 }
+
+// applyRules replaces the whole real occupation_titles table (29k rows) inside the rollback: slower than Vitest's 5 s default when the whole suite runs at once.
+vi.setConfig({ testTimeout: 60_000 });
 
 afterAll(async () => {
   await db.$client.end();

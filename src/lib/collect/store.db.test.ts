@@ -148,6 +148,21 @@ describe("closeJobsOfIneligibleEmployers", () => {
   });
 });
 
+describe("closeJobsOfIneligibleEmployers (excluded boards)", () => {
+  it("also closes live jobs of boards set to 'ambiguous' (wrong employer), since they're no longer read", async () => {
+    await inRollback(async (tx) => {
+      const t0 = new Date("2026-11-28T00:00:00Z");
+      const excluded = await addSource(tx);
+      await collectSource(tx, excluded, reader({ company_name: "ZZ", jobs: [job("1")] }), t0);
+      await tx.update(job_sources).set({ status: "ambiguous" }).where(eq(job_sources.id, excluded.id));
+
+      const now = new Date("2026-11-28T06:00:00Z");
+      await closeJobsOfIneligibleEmployers(tx, now);
+      expect((await jobsOf(tx, excluded))[0].closed_at).toEqual(now);
+    });
+  });
+});
+
 describe("deleteClosedJobs", () => {
   it("deletes jobs closed before the cut-off, keeps recently closed and live ones", async () => {
     await inRollback(async (tx) => {

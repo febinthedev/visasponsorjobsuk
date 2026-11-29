@@ -15,6 +15,7 @@ export type CollectResult = {
   updated: number;
   closed: number;
   not_uk: number; // jobs on the board that aren't in the UK (not stored)
+  excluded: number; // ads not listed at all: volunteer roles, no title or apply link (not stored)
   error?: string;
 };
 
@@ -30,7 +31,7 @@ export async function loadSourcesToCollect(conn: Db = db): Promise<Source[]> {
 }
 
 export async function collectSource(conn: Db, source: Source, reader: BoardReader, now: Date): Promise<CollectResult> {
-  const counts = { added: 0, updated: 0, closed: 0, not_uk: 0 };
+  const counts = { added: 0, updated: 0, closed: 0, not_uk: 0, excluded: 0 };
   let board;
   try {
     board = await reader(source.board_key);
@@ -53,7 +54,7 @@ export async function collectSource(conn: Db, source: Source, reader: BoardReade
       return { result: "not_found" as const, ...counts, closed: closed.length };
     }
 
-    const { rows, dropped } = ukJobRows(board.jobs);
+    const { rows, dropped, excluded } = ukJobRows(board.jobs);
     const existing = await tx
       .select({ id: jobs.id, external_id: jobs.external_id, content_hash: jobs.content_hash, closed_at: jobs.closed_at })
       .from(jobs)
@@ -79,21 +80,23 @@ export async function collectSource(conn: Db, source: Source, reader: BoardReade
       .update(job_sources)
       .set({ status: "active", last_checked_at: now, last_success_at: now, last_error: null })
       .where(eq(job_sources.id, source.id));
-    return { result: "ok" as const, added: plan.insert.length, updated: plan.update.length, closed: plan.closeIds.length, not_uk: dropped };
+    return { result: "ok" as const, added: plan.insert.length, updated: plan.update.length, closed: plan.closeIds.length, not_uk: dropped, excluded };
   });
 }
 
-// Employers that became agencies or left the register (licence revoked or surrendered): their
-// live jobs close straight away. Returns how many were closed.
+// Employers that became agencies or left the register (licence revoked or surrendered), and boards
+// set to "ambiguous" (e.g. found to belong to a different company): their live jobs close straight
+// away, since those boards are no longer read. Returns how many were closed.
 export async function closeJobsOfIneligibleEmployers(conn: Db, now: Date): Promise<number> {
   const ineligible = conn
     .select({ id: sponsors.id })
     .from(sponsors)
     .where(or(isNotNull(sponsors.removed_at), eq(sponsors.is_agency, true)));
+  const excluded = conn.select({ id: job_sources.id }).from(job_sources).where(eq(job_sources.status, "ambiguous"));
   const closed = await conn
     .update(jobs)
     .set({ closed_at: now })
-    .where(and(isNull(jobs.closed_at), inArray(jobs.sponsor_id, ineligible)))
+    .where(and(isNull(jobs.closed_at), or(inArray(jobs.sponsor_id, ineligible), inArray(jobs.source_id, excluded))))
     .returning({ id: jobs.id });
   return closed.length;
 }

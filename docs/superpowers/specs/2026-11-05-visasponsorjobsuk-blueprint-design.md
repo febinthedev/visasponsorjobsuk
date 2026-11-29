@@ -99,6 +99,14 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
 - Occupation code: match job titles against the ONS SOC 2020 coding index, a public table of job titles and their codes. If a title has no confident match, the job can't be Likely eligible. **(Call)**
 - Every label must be reproducible from the stored ad text and the rule version that produced it. Store which rule fired, and the matching phrase if there is one, so the founder can check any label. **(Call)**
 
+**Labeller as built (2026-11-28, `src/lib/label/`, runs after every collection).** **(Call, unless marked)**
+- Unpaid volunteer roles, and ads with no title or apply link, are never stored. **(Founder)**
+- Sponsorship: only sentences about visas count ("event sponsors" don't). A refusal ("we do not sponsor visas") or a requirement to already have the right to work ("you must have the right to work in the UK") anywhere in the ad means Open to all; "not for every role" caveats next to an offer don't count as a refusal.
+- Salary: only figures that read as pay. Referral bonuses, allowances, budgets, funding, OTE and "total first-year compensation" are skipped. Hourly pay × stated weekly hours (37.5 if not stated) × 52; daily × 260; monthly × 12. "Up to £X" has no lower end, so it can't meet a threshold.
+- Job type is read from the title, and from the ad text only when stated outright ("This is a part-time role"), because ad text is full of company boilerplate. Internships count as temporary contracts. Stated hours under 30 a week count as part-time.
+- Occupation: the title is tidied (team names, brackets, levels and seniority words removed, then leading words dropped, never past "assistant", "deputy" and similar) until it's in the ONS index. A title with several codes that are all eligible is checked against the **highest** going rate; eligible and ineligible codes mixed means unclear.
+- Going rates are for 37.5 hours a week, so more stated hours raise the bar.
+
 ## 6. Job collection
 
 **Employers (Founder approved)**
