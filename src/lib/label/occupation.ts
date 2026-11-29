@@ -29,10 +29,26 @@ export function buildOccupationIndex(occupations: OccupationInfo[], titles: { ti
   return { titles: byTitle, occupations: new Map(occupations.map((o) => [o.soc_code, o])) };
 }
 
+// Modern titles the 2020 ONS index lacks, or splits with a manual trade ("data engineer" → IT or
+// telecoms installer; "security engineer" → cyber or alarm installer). Each maps to the IT code
+// ONS itself uses for the title or its "developer" wording. Founder decision 2026-11-29. Checked on
+// the tidied title, before the index. Deliberately not here (the title alone isn't clear):
+// product manager, engineering manager, account executive, associate, research engineer, data analyst.
+const MODERN_TITLES: [RegExp, string][] = [
+  [/^(front ?end|back ?end|full ?stack|platform|mobile|ios|android|web|ml|machine learning|ai|ai ml|applied ai|ai applied|forward deployed|growth|software development) (engineer|developer)$|^member of technical staff$|^(ai|ml|machine learning) research engineer$/, "2134"],
+  [/^(devops|dev ops|site reliability) engineer$|^sre$/, "2139"],
+  [/^(data|analytics) engineer$|^(data|cloud|solutions?|enterprise|systems?) architect$/, "2133"],
+  [/^((product|platform|application|cloud|cyber|network|offensive|information|infrastructure) )?security (engineer|analyst|architect)$|^cyber ?security (engineer|analyst|consultant|architect)$/, "2135"],
+  [/^(qa|test automation|automation test|software test) (engineer|analyst)$|^sdet$|^software (developer|engineer) in test$/, "2136"],
+  [/^(software|ai|ml|machine learning|applied ai|data|software development) engineering manager$|^software development manager$/, "2132"],
+];
+
 const SENIORITY_WORDS = /^(?:(?:senior|sr|junior|jr|lead|principal|staff|graduate|trainee|mid level|entry level)\s+)+/;
 
-function candidates(title: string): string[] {
-  const core = normTitle(title.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").split(/\s[|–—-]\s|,|\s@\s|:|\s\/\s/)[0]);
+// The tidied title (three steps), then shorter versions with leading words dropped.
+function candidates(title: string): { tidy: string[]; tails: string[] } {
+  const noYear = title.replace(/^\W*(19|20)\d\d\b\W*/, ""); // "2027 – Internship, …"
+  const core = normTitle(noYear.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").split(/\s[|–—-]\s|,|\s@\s|:|\s\/\s/)[0]);
   const noLevel = core.replace(/\s+(?:i{1,3}|iv|[1-4])$/, "");
   const plain = noLevel.replace(SENIORITY_WORDS, "");
   // Then drop leading words one at a time: the job is the last words ("female care assistant").
@@ -41,11 +57,19 @@ function candidates(title: string): string[] {
   const stop = words.findIndex((w) => /^(assistant|deputy|associate|apprentice|trainee|vice|sub|under|co)$/.test(w));
   const droppable = stop < 0 ? words.length - 1 : stop;
   const tails = words.slice(1, droppable + 1).map((_, i) => words.slice(i + 1).join(" "));
-  return [...new Set([core, noLevel, plain, ...tails])].filter(Boolean);
+  return { tidy: [core, noLevel, plain].filter(Boolean), tails };
 }
 
 export function matchOccupation(title: string, index: OccupationIndex): OccupationMatch {
-  for (const t of candidates(title)) {
+  const { tidy, tails } = candidates(title);
+  // The modern-title table only sees the tidied title, never a shortened one: "physical security
+  // engineer" isn't a "security engineer".
+  for (const t of tidy) {
+    const code = MODERN_TITLES.find(([re]) => re.test(t))?.[1];
+    const occupation = code && index.occupations.get(code);
+    if (occupation) return { result: "matched", matched_title: t, occupation };
+  }
+  for (const t of new Set([...tidy, ...tails])) {
     const codes = index.titles.get(t);
     if (!codes) continue;
     const occs = codes.map((c) => index.occupations.get(c)).filter((o): o is OccupationInfo => !!o);

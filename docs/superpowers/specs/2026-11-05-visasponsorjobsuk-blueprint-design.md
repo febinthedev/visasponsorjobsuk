@@ -106,6 +106,9 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
 - Job type is read from the title, and from the ad text only when stated outright ("This is a part-time role"), because ad text is full of company boilerplate. Internships count as temporary contracts. Stated hours under 30 a week count as part-time.
 - Occupation: the title is tidied (team names, brackets, levels and seniority words removed, then leading words dropped, never past "assistant", "deputy" and similar) until it's in the ONS index. A title with several codes that are all eligible is checked against the **highest** going rate; eligible and ineligible codes mixed means unclear.
 - Going rates are for 37.5 hours a week, so more stated hours raise the bar.
+- A small table of modern tech titles the 2020 index lacks or splits with a manual trade ("backend engineer", "data engineer", "security engineer", "site reliability engineer"…) maps them to the IT code ONS uses. Generic titles ("Manager", "Associate", "Product Manager", "Engineering Manager") stay unclear. **(Founder, 2026-11-29)**
+- Placeholder ads ("General Application", "Talent Pool", "Expression of Interest", test posts) are never stored. **(Founder, 2026-11-29)**
+- Later, if needed: minimal AI to choose between a generic title's codes, only for jobs where it can change the label (salary stated, sponsorship not refused). **(Founder, 2026-11-29: considered later, not now)**
 
 ## 6. Job collection
 
