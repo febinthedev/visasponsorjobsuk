@@ -27,20 +27,25 @@ const FOREIGN_CITIES = [
 const ABROAD = new Set([...FOREIGN_NAMES, ...FOREIGN_CITIES].filter((p) => p !== "us" && !UK_PLACES.has(p)));
 const UK_WORDS = new Set(["uk", "united kingdom", "great britain", "britain", "england", "scotland", "wales", "northern ireland"]);
 
-// Does the phrase name a place abroad, and does it name the UK? Checks every run of 1–4 words.
-export function placesIn(phrase: string): { abroad: boolean; uk: boolean } {
+// Every run of 1–4 words in the phrase, normalised like place names.
+function wordRuns(phrase: string): string[] {
   const words = normPlace(phrase).split(" ").filter(Boolean);
-  let abroad = /\bU\.?S\.?A?\b/.test(phrase); // "US", "USA", "U.S." (but not the word "us")
-  let uk = false;
-  for (let n = 1; n <= 4; n++) {
-    for (let i = 0; i + n <= words.length; i++) {
-      const g = words.slice(i, i + n).join(" ");
-      if (ABROAD.has(g)) abroad = true;
-      if (UK_WORDS.has(g) || (UK_PLACES.has(g) && !LOOKALIKES.has(g))) uk = true;
-    }
-  }
+  const runs: string[] = [];
+  for (let n = 1; n <= 4; n++) for (let i = 0; i + n <= words.length; i++) runs.push(words.slice(i, i + n).join(" "));
+  return runs;
+}
+const isUkPlace = (g: string) => UK_PLACES.has(g) && !LOOKALIKES.has(g);
+
+// Does the phrase name a place abroad, and does it name the UK?
+export function placesIn(phrase: string): { abroad: boolean; uk: boolean } {
+  const runs = wordRuns(phrase);
+  const abroad = /\bU\.?S\.?A?\b/.test(phrase) || runs.some((g) => ABROAD.has(g)); // "US", "USA", "U.S." (not "us")
+  const uk = runs.some((g) => UK_WORDS.has(g) || isUkPlace(g));
   return { abroad, uk };
 }
+
+// The UK towns and places a phrase names, e.g. "Barista | Ealing" → ["ealing"].
+export const ukPlacesNamed = (phrase: string): string[] => [...new Set(wordRuns(phrase).filter(isUkPlace))].sort();
 
 const BASED_FOR_THE_JOB =
   /\b(?:you(?:['’]ll| will| would|['’]d)? be|you are|role is|role will be|position is|position will be|job is|job will be|must be|should be|needs? to be)\s+(?:primarily\s+|fully\s+|permanently\s+|ideally\s+|currently\s+)?based\s+(?:in|at|out of|from)\s+([^.;:()\n]{2,60})/gi;

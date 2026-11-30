@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readAshby } from "./ashby";
 import { fakeFetch, fixtureJson } from "./test-helpers";
 
-const API = "https://api.ashbyhq.com/posting-api/job-board/deliveroo";
+const API = "https://api.ashbyhq.com/posting-api/job-board/deliveroo?includeCompensation=true";
 const PAGE = "https://jobs.ashbyhq.com/deliveroo";
 
 describe("readAshby (Deliveroo's real board, saved 2026-11-16)", () => {
@@ -40,7 +40,17 @@ describe("readAshby (Deliveroo's real board, saved 2026-11-16)", () => {
     expect((await readAshby("deliveroo", fetchFn))!.jobs).toHaveLength(2);
   });
 
+  // Shape from OpenAI's real board (2026-11-30).
+  it("keeps the salary Ashby stores apart from the ad, in pounds only", async () => {
+    const data = fixtureJson("ashby.json");
+    data.jobs[0].compensation = { summaryComponents: [{ compensationType: "Salary", interval: "1 YEAR", currencyCode: "GBP", minValue: 194000, maxValue: 280000 }, { compensationType: "EquityCashValue", interval: "1 YEAR", currencyCode: "GBP", minValue: null, maxValue: null }] };
+    data.jobs[1].compensation = { summaryComponents: [{ compensationType: "Salary", interval: "1 YEAR", currencyCode: "USD", minValue: 290000, maxValue: 426300 }] };
+    const fetchFn = (async (url: string) => (url === API ? new Response(JSON.stringify(data)) : new Response("<title>Deliveroo Jobs</title>"))) as unknown as typeof fetch;
+    const jobs = (await readAshby("deliveroo", fetchFn))!.jobs;
+    expect(jobs.map((j) => j.listed_salary)).toEqual(["Salary: £194,000 - £280,000 per year", null, null]);
+  });
+
   it("returns null when the board doesn't exist", async () => {
-    expect(await readAshby("nope", fakeFetch({ "https://api.ashbyhq.com/posting-api/job-board/nope": 404 }))).toBeNull();
+    expect(await readAshby("nope", fakeFetch({ "https://api.ashbyhq.com/posting-api/job-board/nope?includeCompensation=true": 404 }))).toBeNull();
   });
 });

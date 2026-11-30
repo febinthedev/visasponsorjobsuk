@@ -30,6 +30,17 @@ describe("readSmartRecruiters (Wise's real postings, saved 2026-11-16)", () => {
     expect(job.posted_at).toEqual(new Date(raw.releasedDate));
   });
 
+  // Shape from Sysco GB's real posting (2026-11-30).
+  it("keeps the compensation SmartRecruiters stores apart from the ad", async () => {
+    const detail = fixtureJson("smartrecruiters-detail.json");
+    detail.compensation = { min: 50000, max: 60000, currency: "GBP", period: "YEARLY" };
+    const fetchFn = (async (url: string) =>
+      url.endsWith("/744000161866279") ? new Response(JSON.stringify(detail)) : new Response(JSON.stringify(fixtureJson(routes[url as keyof typeof routes])))) as unknown as typeof fetch;
+    const jobs = (await readSmartRecruiters("wise", fetchFn))!.jobs;
+    // The second is Wise's real saved posting, which already holds £87,000 - £111,000.
+    expect(jobs.map((j) => j.listed_salary)).toEqual(["Salary: £50,000 - £60,000 per year", "Salary: £87,000 - £111,000 per year"]);
+  });
+
   it("builds the description from the ad's sections, with their headings", async () => {
     const [job] = (await readSmartRecruiters("wise", fakeFetch(routes)))!.jobs;
     expect(job.description_html).toContain("<h3>Job Description</h3>");

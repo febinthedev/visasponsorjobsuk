@@ -235,7 +235,10 @@ export const jobs = pgTable.withRLS(
 
     // Job category for browsing, e.g. healthcare, software_it (empty until the job is read/labelled).
     category: text(),
-    // Salary exactly as written in the ad.
+    // Salary the hiring system stores apart from the ad (Ashby, Lever, SmartRecruiters), e.g.
+    // "Salary: £95,796 - £177,907 per year"; the labeller reads it before the ad text.
+    listed_salary: text(),
+    // Salary exactly as written in the ad (or the listed salary, when there is one).
     salary_text: text(),
     // Lower end of the salary, converted to £ per year (used for the threshold check).
     salary_min: integer(),
@@ -276,6 +279,9 @@ export const jobs = pgTable.withRLS(
     last_seen_at: createdAt(),
     // When the job disappeared from the feed (empty = live). Deleted 7 days later.
     closed_at: ts(),
+    // When the job was posted to the Telegram channel (empty = not posted). Only Sponsorship offered
+    // and Likely eligible jobs are posted (founder 2026-11-30).
+    channel_posted_at: ts(),
     // Fingerprint of the ad's content, to spot when the employer edits it.
     content_hash: text().notNull(),
 

@@ -93,6 +93,9 @@ describe("getJob", () => {
     await inRollback(async (tx) => {
       const [first, , , unlabelled, closed] = await seed(tx);
       expect(await getJob(tx, first)).toMatchObject({ title: `Data Engineer ${WORD}`, employer: "ZZ Query", legal_name: "ZZ QUERY CO LIMITED", system: "greenhouse" });
+      // For the "Asks for" line (founder 2026-11-30).
+      expect(await getJob(tx, first)).toHaveProperty("min_years_experience");
+      expect(typeof (await getJob(tx, first))?.description_text).toBe("string");
       expect(await getJob(tx, unlabelled)).toBeNull();
       expect(await getJob(tx, closed)).toBeNull();
     });

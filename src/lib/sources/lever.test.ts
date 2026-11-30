@@ -31,6 +31,16 @@ describe("readLever (Palantir's real postings, saved 2026-11-16)", () => {
     expect(jobs[0].remote).toBe(false);
   });
 
+  // Shape from a real Lever posting (2026-11-30).
+  it("keeps the salary range Lever stores apart from the ad, in pounds only", async () => {
+    const raw = fixtureJson("lever.json");
+    raw[0].salaryRange = { min: 48000, max: 53000, currency: "GBP", interval: "per-year-salary" };
+    raw[1].salaryRange = { min: 150000, max: 200000, currency: "SGD", interval: "per-year-salary" };
+    const fetchFn = (async (url: string) => (url === GLOBAL_API ? new Response(JSON.stringify(raw)) : new Response("<title>Palantir Technologies</title>"))) as unknown as typeof fetch;
+    const jobs = (await readLever("palantir", fetchFn))!.jobs;
+    expect(jobs.map((j) => j.listed_salary)).toEqual(["Salary: £48,000 - £53,000 per year", null, null]);
+  });
+
   it("joins the description, its lists and the closing section", async () => {
     const raw = fixtureJson("lever.json")[0];
     const [job] = (await readLever("palantir", fetchFn()))!.jobs;

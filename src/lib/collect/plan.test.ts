@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { BoardJob } from "@/lib/sources/types";
 import { planBoard, ukJobRows, type ExistingJob } from "./plan";
@@ -38,6 +39,22 @@ describe("ukJobRows", () => {
     const [c] = ukJobRows([job("1", { description_html: "<p>Build other things</p>" })]).rows;
     expect(a.content_hash).toBe(b.content_hash);
     expect(c.content_hash).not.toBe(a.content_hash);
+  });
+
+  it("keeps the salary the hiring system lists, and treats a change to it as an edit", () => {
+    const [a] = ukJobRows([job("1", { listed_salary: "Salary: £50,000 - £60,000 per year" })]).rows;
+    const [b] = ukJobRows([job("1", { listed_salary: "Salary: £55,000 - £65,000 per year" })]).rows;
+    expect(a.listed_salary).toBe("Salary: £50,000 - £60,000 per year");
+    expect(b.content_hash).not.toBe(a.content_hash);
+  });
+
+  it("doesn't change the fingerprint of jobs with no listed salary (no mass re-update)", () => {
+    const [row] = ukJobRows([job("1")]).rows;
+    const before = createHash("sha256")
+      .update(JSON.stringify([row.title, row.description_html, row.apply_url, row.locations, row.is_remote, row.posted_at]))
+      .digest("hex");
+    expect(row.listed_salary).toBeNull();
+    expect(row.content_hash).toBe(before);
   });
 
   it("leaves out unpaid volunteer roles (founder decision 2026-11-28) and ads without a title or apply link", () => {
@@ -108,6 +125,46 @@ describe("ukJobRows", () => {
   it("keeps one role recruited in several towns as separate jobs, each with its own apply link", () => {
     const town = (id: string, place: string) => job(id, { title: "Temporary Sales Assistant", description_text: "Same ad", locations: [`${place}, UK`] });
     expect(ukJobRows([town("1", "York"), town("2", "Gloucester")]).rows).toHaveLength(2);
+  });
+
+  // Private Equity Insights (2026-11-30): one ad posted 495 times under different titles
+  // ("Head of Investor Relations", "Head of Investor Engagement", …). Founder: "do what is best".
+  describe("one ad reposted under many titles", () => {
+    const ad = "Investor Relations at Private Equity Insights. ".repeat(10);
+    const spin = (id: string, title: string, extra: Partial<BoardJob> = {}) => job(id, { title, description_text: ad, locations: ["London, United Kingdom"], ...extra });
+
+    it("is shown once (lowest ID) when 4 or more titles share the same full ad and places", () => {
+      const { rows, excluded } = ukJobRows([
+        spin("30", "Head of Investor Relations"),
+        spin("12", "Head of Investor Engagement"),
+        spin("25", "Head of Investor Development"),
+        spin("40", "Head of Investor Recruitment"),
+      ]);
+      expect(rows.map((r) => r.external_id)).toEqual(["12"]);
+      expect(excluded).toBe(3);
+    });
+
+    it("keeps up to 3 different roles that share one ad (Data Analyst / Fraud Analyst)", () => {
+      expect(ukJobRows([spin("1", "Data Analyst"), spin("2", "Fraud Analyst"), spin("3", "Risk Analyst")]).rows).toHaveLength(3);
+    });
+
+    it("keeps shops named in the title apart (Blank Street baristas listed as 'London, UK')", () => {
+      const shops = ["Ealing", "Holborn", "Manchester", "Birmingham", "Leeds"].map((s, i) => spin(String(i), `Barista | ${s}`));
+      expect(ukJobRows(shops).rows).toHaveLength(5);
+      // London shops that aren't towns: the part after " | " names the shop.
+      const london = ["Marble Arch", "Covent Garden", "Battersea Power Station", "Kensington High Street", "Westfield White City"].map((s, i) => spin(String(i), `Barista | ${s}`));
+      expect(ukJobRows(london).rows).toHaveLength(5);
+    });
+
+    it("keeps ads whose description is empty or too short to tell (Cezanne HR lists no text)", () => {
+      const empty = ["Supervisor", "QA Engineer", "Chef", "Driver"].map((t, i) => job(String(i), { title: t, description_text: "", locations: ["London, UK"] }));
+      expect(ukJobRows(empty).rows).toHaveLength(4);
+    });
+
+    it("keeps the same ad in different places separate (one role recruited in several towns)", () => {
+      const towns = ["York", "Leeds", "Hull", "Bath"].map((t, i) => spin(String(i), `Care Assistant ${i}`, { locations: [`${t}, UK`] }));
+      expect(ukJobRows(towns).rows).toHaveLength(4);
+    });
   });
 
   it("keeps the first copy when a board lists the same job twice", () => {

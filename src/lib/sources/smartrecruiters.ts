@@ -4,6 +4,7 @@
 // The API answers 200 even for names that don't exist, so "no postings" is treated as no board.
 import { htmlToText } from "./html";
 import { getJson } from "./http";
+import { listedSalary } from "./pay";
 import type { BoardJob, BoardReader } from "./types";
 
 const API = "https://api.smartrecruiters.com/v1/companies";
@@ -20,6 +21,7 @@ type Detail = {
   releasedDate?: string;
   location?: Location;
   jobAd?: { sections?: Record<string, Section> };
+  compensation?: { min?: number; max?: number; currency?: string; period?: string } | null;
 };
 
 const SECTION_ORDER = ["companyDescription", "jobDescription", "qualifications", "additionalInformation"];
@@ -42,6 +44,7 @@ function toJob(d: Detail): BoardJob {
     countries: d.location?.country ? [d.location.country] : [],
     remote: d.location?.remote ?? null,
     posted_at: d.releasedDate ? new Date(d.releasedDate) : null,
+    listed_salary: d.compensation ? listedSalary(d.compensation) : null,
   };
 }
 

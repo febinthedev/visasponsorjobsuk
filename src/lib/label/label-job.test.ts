@@ -37,6 +37,22 @@ describe("labelJob", () => {
     });
   });
 
+  // Founder 2026-11-30: read the salary the hiring system already holds (OpenAI's Ashby board).
+  it("uses the salary the hiring system lists when the ad gives none", () => {
+    const job = { title: "Software Engineer", description_text: "Join our team.", listed_salary: "Salary: £194,000 - £280,000 per year" };
+    expect(labelJob(job, sponsor, ctx)).toMatchObject({ salary_min: 194000, salary_max: 280000, label: "likely_eligible", label_evidence: "£194,000 - £280,000 per year" });
+  });
+
+  it("prefers the listed salary to a figure in the ad text", () => {
+    const job = { title: "Software Engineer", description_text: "Salary: £30,000 per annum", listed_salary: "Salary: £60,000 - £70,000 per year" };
+    expect(labelJob(job, sponsor, ctx)).toMatchObject({ salary_min: 60000, label: "likely_eligible" });
+  });
+
+  it("falls back to the ad text when the listed salary can't be read", () => {
+    const job = { title: "Software Engineer", description_text: "Salary: £60,000 per annum", listed_salary: null };
+    expect(labelJob(job, sponsor, ctx)).toMatchObject({ salary_min: 60000, label: "likely_eligible" });
+  });
+
   it("stores no occupation code when the title isn't a confident match", () => {
     const r = labelJob({ title: "Chief Vibes Officer", description_text: "" }, sponsor, ctx);
     expect(r).toMatchObject({ soc_code: null, label: "open_to_all", label_reason: "occupation_not_found" });

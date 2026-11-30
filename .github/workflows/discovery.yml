@@ -31,6 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350 # GitHub's limit is 360
     steps:
+      # When this run started, so the Telegram report never picks up an older run.
+      - run: echo "STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
@@ -46,3 +49,12 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SOURCE: ${{ inputs.source || 'guess' }}
           MINUTES: ${{ inputs.minutes || 330 }}
+
+      # Report to the founder on Telegram, whatever happened above.
+      - name: Report to Telegram
+        if: always()
+        run: npm run notify -- --kind=discovery --outcome=${{ job.status }} --since="$STARTED_AT"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

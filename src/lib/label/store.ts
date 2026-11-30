@@ -29,7 +29,7 @@ export type LabelStats = { labelled: number; by_label: Record<string, number>; b
 // tracks the rule set, not the code).
 export async function labelJobs(conn: Db, ctx: LabelContext, now: Date, opts: { jobIds?: number[]; all?: boolean } = {}): Promise<LabelStats> {
   const due = await conn
-    .select({ id: jobs.id, title: jobs.title, description_text: jobs.description_text, rating: sponsors.rating, routes: sponsors.routes })
+    .select({ id: jobs.id, title: jobs.title, description_text: jobs.description_text, listed_salary: jobs.listed_salary, rating: sponsors.rating, routes: sponsors.routes })
     .from(jobs)
     .innerJoin(sponsors, eq(sponsors.id, jobs.sponsor_id))
     .where(

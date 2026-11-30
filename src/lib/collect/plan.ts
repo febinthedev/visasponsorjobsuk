@@ -2,7 +2,7 @@
 // since the last read (new, edited, unchanged, gone).
 import { createHash } from "node:crypto";
 import type { BoardJob } from "@/lib/sources/types";
-import { jobPlacedAbroad } from "@/lib/uk/abroad";
+import { jobPlacedAbroad, ukPlacesNamed } from "@/lib/uk/abroad";
 import { ukCheck } from "@/lib/uk/location";
 
 export type JobRow = {
@@ -14,6 +14,7 @@ export type JobRow = {
   locations: string[]; // UK places only
   is_remote: boolean;
   posted_at: Date | null;
+  listed_salary: string | null; // pay the hiring system stores apart from the ad
   content_hash: string; // fingerprint of the fields above, to spot edits
 };
 
@@ -61,9 +62,11 @@ export function ukJobRows(jobs: BoardJob[]): { rows: JobRow[]; dropped: number; 
       locations: uk.ukLocations,
       is_remote: j.remote === true,
       posted_at: j.posted_at,
+      listed_salary: j.listed_salary ?? null,
     };
     const content_hash = createHash("sha256")
-      .update(JSON.stringify([row.title, row.description_html, row.apply_url, row.locations, row.is_remote, row.posted_at]))
+      // A listed salary joins the fingerprint only when there is one, so other jobs keep theirs.
+      .update(JSON.stringify([row.title, row.description_html, row.apply_url, row.locations, row.is_remote, row.posted_at, ...(row.listed_salary ? [row.listed_salary] : [])]))
       .digest("hex");
     rows.push({ ...row, content_hash });
   }
@@ -78,8 +81,34 @@ export function ukJobRows(jobs: BoardJob[]): { rows: JobRow[]; dropped: number; 
     if (!kept || lowerId(r.external_id, kept.external_id)) keep.set(key, r);
   }
   const kept = new Set(keep.values());
-  const unique = rows.filter((r) => kept.has(r));
+  const exact = rows.filter((r) => kept.has(r));
+  const unique = withoutRepostedTitles(exact);
   return { rows: unique, dropped, excluded: excluded + rows.length - unique.length };
+}
+
+// One ad reposted under many titles (Private Equity Insights posted one ad as "Head of Investor
+// Relations", "Head of Investor Engagement" and 493 more; founder 2026-11-30) is shown once,
+// keeping the lowest ID. Up to 3 different roles may share one ad (seen live: "Data Analyst" and
+// "Fraud Analyst"), so only 4 or more copies count. Ads stay apart when their places differ, or
+// their titles name different UK places or shops ("Care Assistant - Dover", "Barista | Marble
+// Arch": the part after " | "), and ads too short to tell apart (no description) never count.
+const REPOSTS = 4;
+const MIN_AD_LENGTH = 300;
+const afterBar = (title: string) => (title.includes(" | ") ? title.slice(title.lastIndexOf(" | ") + 3).trim().toLowerCase() : "");
+function withoutRepostedTitles(rows: JobRow[]): JobRow[] {
+  const groups = new Map<string, JobRow[]>();
+  for (const r of rows) {
+    if (r.description_text.trim().length < MIN_AD_LENGTH) continue;
+    const key = JSON.stringify([r.description_text, [...r.locations].sort(), ukPlacesNamed(r.title), afterBar(r.title)]);
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  const hidden = new Set<JobRow>();
+  for (const g of groups.values()) {
+    if (g.length < REPOSTS) continue;
+    const first = g.reduce((a, b) => (lowerId(b.external_id, a.external_id) ? b : a));
+    for (const r of g) if (r !== first) hidden.add(r);
+  }
+  return rows.filter((r) => !hidden.has(r));
 }
 
 // Numeric IDs compare as numbers ("9" < "10"), anything else as text.

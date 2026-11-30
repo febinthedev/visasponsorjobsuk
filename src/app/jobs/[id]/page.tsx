@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getJobById, getRecentJobIds } from "@/lib/jobs/data";
 import { formatDate, formatJobTypes, formatPlaces, formatSalary } from "@/lib/jobs/format";
+import { readRequirements } from "@/lib/jobs/requirements";
 import { explainLabel, LABEL_INFO, NEW_ENTRANT_HELP } from "@/lib/jobs/labels";
 import type { JobDetail } from "@/lib/jobs/queries";
 import { sanitizeDescription } from "@/lib/jobs/sanitize";
@@ -61,6 +62,8 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
     ["Salary", formatSalary(job.salary_min, job.salary_max)],
     ["Job type", formatJobTypes(job.employment_types, job.contract_months)],
     ["Hours", job.hours_text],
+    // What the employer asks of candidates; the visa label judges the job only (founder 2026-11-30).
+    ["Asks for", readRequirements(job.description_text, job.min_years_experience).join(", ") || null],
     ["Posted", formatDate(job.posted)],
   ].filter((f): f is [string, string] => !!f[1]);
 

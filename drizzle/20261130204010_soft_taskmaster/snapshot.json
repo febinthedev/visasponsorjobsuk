@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "78c72133-ff19-4a92-8a94-f48ce283bd30",
+  "prevIds": [
+    "f6070e05-9bc3-478a-b5cd-77c81500576a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "channel_posted_at"
+      ],
+      "writes": [
+        "s|col|public.jobs.channel_posted_at",
+        "n|col|public.jobs.channel_posted_at",
+        "e|col|public.jobs.channel_posted_at"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jobs",
+        "name": "channel_posted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

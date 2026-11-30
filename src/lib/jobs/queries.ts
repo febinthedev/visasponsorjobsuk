@@ -6,10 +6,10 @@ import { db } from "@/db";
 import { discovery_checks, job_sources, jobs, occupations, rule_sets, sponsors } from "@/db/schema";
 import type { Filters, Label } from "./filters";
 
-type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 export const PAGE_SIZE = 25;
-const brand = sql<string>`coalesce(${discovery_checks.company_name}, ${sponsors.name})`;
+export const brand = sql<string>`coalesce(${discovery_checks.company_name}, ${sponsors.name})`;
 const newest = sql`coalesce(${jobs.posted_at}, ${jobs.first_seen_at})`;
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
@@ -25,7 +25,7 @@ function where(f: Filters, skip?: "labels" | "category"): SQL {
   return and(...c)!;
 }
 
-const fromJobs = (conn: Db, fields: Parameters<Db["select"]>[0]) =>
+export const fromJobs = (conn: Db, fields: Parameters<Db["select"]>[0]) =>
   conn
     .select(fields)
     .from(jobs)
@@ -102,6 +102,8 @@ export async function getJob(conn: Db, id: number) {
     hours_text: jobs.hours_text,
     employment_types: jobs.employment_types,
     contract_months: jobs.contract_months,
+    description_text: jobs.description_text,
+    min_years_experience: jobs.min_years_experience,
     label: jobs.label,
     label_reason: jobs.label_reason,
     label_evidence: jobs.label_evidence,
@@ -137,6 +139,8 @@ export type JobDetail = {
   hours_text: string | null;
   employment_types: string[];
   contract_months: number | null;
+  description_text: string; // for what the ad asks of candidates
+  min_years_experience: number | null;
   label: Label;
   label_reason: string;
   label_evidence: string | null;

@@ -1,7 +1,9 @@
 // Collects jobs from every matched board in job_sources (Stage D). For each board: read it, keep
 // UK jobs, add new ones, update edited ones (they're re-labelled), close ones that disappeared.
 // Also closes jobs of employers that left the register or became agencies, and deletes jobs
-// closed more than 7 days ago, then labels new and edited jobs (src/lib/label).
+// closed more than 7 days ago, then labels new and edited jobs (src/lib/label), then posts new
+// Sponsorship offered and Likely eligible jobs to the Telegram channel (when TELEGRAM_BOT_TOKEN and
+// TELEGRAM_CHANNEL_ID are set).
 //
 //   npm run collect                 dry run: read the boards and report UK job counts, write nothing
 //   npm run collect -- --apply      write
@@ -14,6 +16,8 @@ import { closeJobsOfIneligibleEmployers, collectSource, deleteClosedJobs, loadSo
 import { runQueues } from "@/lib/discovery/runner";
 import { labelJobs, loadLabelContext } from "@/lib/label/store";
 import { READERS, type SourceSystem } from "@/lib/sources";
+import { postNewJobs } from "@/lib/telegram/channel";
+import { sendTelegram } from "@/lib/telegram/send";
 
 const arg = (name: string, fallback: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? fallback;
 const apply = process.argv.includes("--apply");
@@ -69,6 +73,12 @@ async function main(): Promise<number> {
     const deleted = apply ? await deleteClosedJobs(db, new Date(Date.now() - KEEP_CLOSED_DAYS * 86_400_000)) : 0;
     // Label new and edited jobs (and all jobs after a rules change) straight away.
     const labels = apply ? await labelJobs(db, await loadLabelContext(), new Date()) : null;
+    // Post new visa-relevant jobs to the channel; a Telegram problem never fails the collection.
+    const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHANNEL_ID: channel } = process.env;
+    const posted =
+      apply && token && channel
+        ? await postNewJobs(db, (html) => sendTelegram({ token, chatId: channel, html }), new Date()).catch((e) => ({ posted: 0, waiting: null, error: (e as Error).message }))
+        : null;
 
     const sum = (k: "added" | "updated" | "closed" | "not_uk" | "excluded") => results.reduce((n, r) => n + r[k], 0);
     const count = (res: CollectResult["result"]) => results.filter((r) => r.result === res).length;
@@ -86,6 +96,7 @@ async function main(): Promise<number> {
       closed_ineligible: closedIneligible,
       deleted,
       labels,
+      channel: posted,
       queues: summary,
       error_boards: results.filter((r) => r.result === "error").map((r) => ({ board: r.board, error: r.error })),
     };

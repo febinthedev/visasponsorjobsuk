@@ -15,7 +15,9 @@
     "discover": "tsx --env-file-if-exists=.env.local scripts/discover.ts",
     "collect": "tsx --env-file-if-exists=.env.local scripts/collect.ts",
     "rules:import": "tsx --env-file-if-exists=.env.local scripts/rules-import.ts",
-    "label": "tsx --env-file-if-exists=.env.local scripts/label.ts"
+    "label": "tsx --env-file-if-exists=.env.local scripts/label.ts",
+    "notify": "tsx --env-file-if-exists=.env.local scripts/notify.ts",
+    "channel:post": "tsx --env-file-if-exists=.env.local scripts/channel-post.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

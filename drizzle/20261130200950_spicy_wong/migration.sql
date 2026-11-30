@@ -1,0 +1,1 @@
+ALTER TABLE "jobs" ADD COLUMN "listed_salary" text;

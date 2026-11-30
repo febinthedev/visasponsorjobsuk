@@ -10,6 +10,7 @@ export type BoardJob = {
   countries: string[]; // country values exactly as given (codes like "GB" or names like "United Kingdom"); [] if none
   offices?: string[]; // the hiring system's own office names, where it has them (Greenhouse), to catch jobs based abroad
   remote: boolean | null; // the system's own remote flag; null if it has none
+  listed_salary?: string | null; // pay the system stores apart from the ad, as "Salary: £X - £Y per year" (see pay.ts)
   posted_at: Date | null;
 };
 

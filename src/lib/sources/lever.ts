@@ -3,6 +3,7 @@
 // then the EU one. The API gives no company name, so it comes from the board page's <title>.
 import { htmlToText, pageTitle } from "./html";
 import { getJson, getText } from "./http";
+import { listedSalary } from "./pay";
 import type { BoardJob, BoardReader } from "./types";
 
 const HOSTS = [
@@ -21,6 +22,7 @@ type LeverPosting = {
   description?: string;
   lists?: { text: string; content: string }[];
   additional?: string;
+  salaryRange?: { min?: number; max?: number; currency?: string; interval?: string } | null;
 };
 
 function toJob(p: LeverPosting): BoardJob {
@@ -43,6 +45,7 @@ function toJob(p: LeverPosting): BoardJob {
     countries: p.country ? [p.country] : [],
     remote: type === "remote" ? true : type && type !== "unspecified" ? false : null,
     posted_at: p.createdAt ? new Date(p.createdAt) : null,
+    listed_salary: p.salaryRange ? listedSalary({ ...p.salaryRange, period: p.salaryRange.interval }) : null,
   };
 }
 
