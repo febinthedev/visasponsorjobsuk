@@ -1,0 +1,100 @@
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { db } from "@/db";
+import { discovery_checks, job_sources, jobs, sponsors } from "@/db/schema";
+import { DEFAULT_FILTERS, type Filters } from "./filters";
+import { getJob, labelCounts, searchJobs } from "./queries";
+
+// Searches scan the real jobs table: slower than Vitest's 5 s default when the whole suite runs.
+vi.setConfig({ testTimeout: 60_000 });
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+class Rollback extends Error {}
+async function inRollback(fn: (tx: Tx) => Promise<void>) {
+  await expect(
+    db.transaction(async (tx) => {
+      await fn(tx);
+      throw new Rollback();
+    }),
+  ).rejects.toBeInstanceOf(Rollback);
+}
+afterAll(async () => {
+  await db.$client.end();
+});
+
+const WORD = "zzqxvjob"; // made-up word, so only this test's jobs match the search
+// labels: [] = every label (the site's default shows only Sponsorship offered).
+const f = (extra: Partial<Filters> = {}): Filters => ({ ...DEFAULT_FILTERS, q: WORD, labels: [], ...extra });
+
+async function seed(tx: Tx) {
+  const [s] = await tx
+    .insert(sponsors)
+    .values({ name: "ZZ QUERY CO LIMITED", name_normalised: "zz query co", town: "Testtown", rating: "a", routes: ["Skilled Worker"] })
+    .returning({ id: sponsors.id });
+  const [src] = await tx.insert(job_sources).values({ sponsor_id: s.id, system: "greenhouse", board_key: "zz-query-co" }).returning({ id: job_sources.id });
+  await tx.insert(discovery_checks).values({ system: "greenhouse", board_key: "zz-query-co", result: "matched", company_name: "ZZ Query", checked_at: new Date() });
+  const base = { source_id: src.id, sponsor_id: s.id, description_html: `<p>${WORD}</p>`, description_text: WORD, apply_url: "https://example.com", content_hash: "x", rules_version: "r-test", label_reason: "test" };
+  const rows = await tx
+    .insert(jobs)
+    .values([
+      { ...base, external_id: "1", title: `Data Engineer ${WORD}`, locations: ["London, UK"], label: "likely_eligible", category: "software_it", salary_min: 85000, salary_max: 105000, posted_at: new Date("2026-11-20") },
+      { ...base, external_id: "2", title: `Care Assistant ${WORD}`, locations: ["Leeds, UK"], label: "open_to_all", category: "healthcare", posted_at: new Date("2026-11-25") },
+      { ...base, external_id: "3", title: `Remote Engineer ${WORD}`, locations: ["United Kingdom"], is_remote: true, label: "sponsorship_offered", category: "software_it", posted_at: new Date("2026-11-22") },
+      { ...base, external_id: "4", title: `Unlabelled ${WORD}`, locations: ["London, UK"] }, // not labelled yet: never shown
+      { ...base, external_id: "5", title: `Closed ${WORD}`, locations: ["London, UK"], label: "open_to_all", closed_at: new Date() }, // closed: never shown
+    ])
+    .returning({ id: jobs.id });
+  return rows.map((r) => r.id);
+}
+
+describe("searchJobs", () => {
+  it("lists live, labelled jobs, newest first, with the employer's brand name", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx);
+      const r = await searchJobs(tx, f());
+      expect(r.total).toBe(3);
+      expect(r.jobs.map((j) => j.title)).toEqual([`Care Assistant ${WORD}`, `Remote Engineer ${WORD}`, `Data Engineer ${WORD}`]);
+      expect(r.jobs[2]).toMatchObject({ employer: "ZZ Query", locations: ["London, UK"], salary_min: 85000, label: "likely_eligible" });
+    });
+  });
+
+  it("filters by label, category, salary, location and remote", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx);
+      const titles = async (extra: Partial<Filters>) => (await searchJobs(tx, f(extra))).jobs.map((j) => j.title.split(" ")[0]);
+      expect(await titles({ labels: ["likely_eligible", "sponsorship_offered"] })).toEqual(["Remote", "Data"]);
+      expect(await titles({ category: "healthcare" })).toEqual(["Care"]);
+      expect(await titles({ salary: 60000 })).toEqual(["Data"]);
+      expect(await titles({ location: "leeds" })).toEqual(["Care"]);
+      expect(await titles({ remote: true })).toEqual(["Remote"]);
+    });
+  });
+
+  it("pages through results", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx);
+      const page2 = await searchJobs(tx, f({ page: 2 }), 2);
+      expect(page2).toMatchObject({ total: 3 });
+      expect(page2.jobs.map((j) => j.title.split(" ")[0])).toEqual(["Data"]);
+    });
+  });
+});
+
+describe("labelCounts", () => {
+  it("counts jobs per label for the current search, ignoring the label filter itself", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx);
+      expect(await labelCounts(tx, f({ labels: ["open_to_all"] }))).toEqual({ likely_eligible: 1, sponsorship_offered: 1, open_to_all: 1 });
+    });
+  });
+});
+
+describe("getJob", () => {
+  it("returns a live labelled job with its employer, and nothing for unlabelled or closed ones", async () => {
+    await inRollback(async (tx) => {
+      const [first, , , unlabelled, closed] = await seed(tx);
+      expect(await getJob(tx, first)).toMatchObject({ title: `Data Engineer ${WORD}`, employer: "ZZ Query", legal_name: "ZZ QUERY CO LIMITED", system: "greenhouse" });
+      expect(await getJob(tx, unlabelled)).toBeNull();
+      expect(await getJob(tx, closed)).toBeNull();
+    });
+  });
+});

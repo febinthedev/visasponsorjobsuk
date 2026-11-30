@@ -12,6 +12,7 @@ type GreenhouseJob = {
   content: string; // HTML, sent escaped ("&lt;p&gt;…")
   absolute_url: string;
   location?: { name?: string } | null;
+  offices?: { name?: string }[] | null;
   first_published?: string | null;
   updated_at?: string | null;
 };
@@ -27,6 +28,7 @@ function toJob(j: GreenhouseJob): BoardJob {
     apply_url: j.absolute_url,
     locations: j.location?.name ? [j.location.name.trim()] : [],
     countries: [],
+    offices: (j.offices ?? []).map((o) => o.name?.trim() ?? "").filter(Boolean),
     remote: null,
     posted_at: published ? new Date(published) : null,
   };

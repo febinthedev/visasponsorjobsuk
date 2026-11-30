@@ -2,6 +2,7 @@
 // since the last read (new, edited, unchanged, gone).
 import { createHash } from "node:crypto";
 import type { BoardJob } from "@/lib/sources/types";
+import { jobPlacedAbroad } from "@/lib/uk/abroad";
 import { ukCheck } from "@/lib/uk/location";
 
 export type JobRow = {
@@ -37,7 +38,7 @@ export function ukJobRows(jobs: BoardJob[]): { rows: JobRow[]; dropped: number; 
   const rows: JobRow[] = [];
   const ids = new Set<string>();
   let dropped = 0; // not in the UK
-  let excluded = 0;
+  let excluded = 0; // not listed at all, or an exact duplicate
   for (const j of jobs) {
     if (ids.has(j.external_id)) continue;
     if (isExcluded(j)) {
@@ -45,7 +46,8 @@ export function ukJobRows(jobs: BoardJob[]): { rows: JobRow[]; dropped: number; 
       continue;
     }
     const uk = ukCheck(j);
-    if (!uk.uk) {
+    // Listed in the UK but the ad (or the office, with a second sign) places it abroad.
+    if (!uk.uk || jobPlacedAbroad(j)) {
       dropped++;
       continue;
     }
@@ -65,8 +67,23 @@ export function ukJobRows(jobs: BoardJob[]): { rows: JobRow[]; dropped: number; 
       .digest("hex");
     rows.push({ ...row, content_hash });
   }
-  return { rows, dropped, excluded };
+
+  // The same ad posted more than once for the same places (Anduril's three identical "London"
+  // copies) is stored once, keeping the lowest ID so the choice never flips between reads. One role
+  // recruited in several towns stays as separate jobs: each place has its own apply link.
+  const keep = new Map<string, JobRow>();
+  for (const r of rows) {
+    const key = JSON.stringify([r.title.trim().toLowerCase(), r.description_text, [...r.locations].sort()]);
+    const kept = keep.get(key);
+    if (!kept || lowerId(r.external_id, kept.external_id)) keep.set(key, r);
+  }
+  const kept = new Set(keep.values());
+  const unique = rows.filter((r) => kept.has(r));
+  return { rows: unique, dropped, excluded: excluded + rows.length - unique.length };
 }
+
+// Numeric IDs compare as numbers ("9" < "10"), anything else as text.
+const lowerId = (a: string, b: string) => (/^\d+$/.test(a) && /^\d+$/.test(b) ? BigInt(a) < BigInt(b) : a < b);
 
 export function planBoard(existing: ExistingJob[], rows: JobRow[]): BoardPlan {
   const byExternal = new Map(existing.map((e) => [e.external_id, e]));

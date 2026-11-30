@@ -25,10 +25,10 @@ const EXTRA_UK = [
   "newcastle", "hull", "stoke", "canary wharf", "city of london", "the city", "shoreditch", "soho", "mayfair",
   "kings cross", "holborn", "farringdon", "clerkenwell", "westminster", "greater london", "greater manchester",
 ];
-const UK_PLACES = new Set([...gbPlaces.names, ...NORTHERN_IRELAND, ...EXTRA_UK]);
+export const UK_PLACES = new Set([...gbPlaces.names, ...NORTHERN_IRELAND, ...EXTRA_UK]);
 
 // UK place names that are better known as foreign cities.
-const LOOKALIKES = new Set(["perth", "boston", "washington", "halifax", "hamilton", "victoria", "denver", "richmond"]);
+export const LOOKALIKES = new Set(["perth", "boston", "washington", "halifax", "hamilton", "victoria", "denver", "richmond"]);
 
 const UK_MARKER = /\b(united kingdom|uk|great britain|england|scotland|wales|northern ireland)\b/;
 const UK_COUNTRIES = new Set(["gb", "gbr", "uk", "united kingdom", "great britain", "england", "scotland", "wales", "northern ireland"]);

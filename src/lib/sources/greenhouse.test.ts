@@ -23,6 +23,7 @@ describe("readGreenhouse (Monzo's real board, saved 2026-11-16)", () => {
     expect(job.apply_url).toBe(raw.absolute_url);
     expect(job.locations).toEqual(["Cardiff, London or Remote (UK)"]);
     expect(job.countries).toEqual([]); // Greenhouse gives no country field
+    expect(job.offices).toEqual(["Cardiff, London or Remote (UK)"]); // the structured office, used to catch jobs really based abroad
     expect(job.remote).toBeNull(); // nor a remote flag
     expect(job.posted_at).toEqual(new Date(raw.first_published));
   });

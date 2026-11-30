@@ -8,6 +8,7 @@ export type BoardJob = {
   apply_url: string; // the job's page on the employer's hiring system
   locations: string[]; // place text exactly as given, one entry per place
   countries: string[]; // country values exactly as given (codes like "GB" or names like "United Kingdom"); [] if none
+  offices?: string[]; // the hiring system's own office names, where it has them (Greenhouse), to catch jobs based abroad
   remote: boolean | null; // the system's own remote flag; null if it has none
   posted_at: Date | null;
 };

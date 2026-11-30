@@ -81,6 +81,35 @@ describe("ukJobRows", () => {
     expect(ukJobRows([job("1", { title })]).excluded).toBe(0);
   });
 
+  // Anduril's UAE role, listed as London (found 2026-11-30).
+  it("leaves out jobs whose ad places them abroad, even when the listed location is in the UK", () => {
+    const uae = job("5308294007", {
+      title: "Flight Test Engineer UAE, Omen",
+      locations: ["London, England, United Kingdom"],
+      description_text: "You will be based in Abu Dhabi and travel regularly within the UAE.\n- Right to work in the UAE",
+    });
+    const { rows, dropped } = ukJobRows([uae, job("2")]);
+    expect(rows.map((r) => r.external_id)).toEqual(["2"]);
+    expect(dropped).toBe(1);
+  });
+
+  it("uses the hiring system's office as supporting evidence", () => {
+    const uae = job("1", { title: "Flight Test Engineer UAE", locations: ["London, UK"], offices: ["Abu Dhabi, UAE (UAE-01)"] });
+    expect(ukJobRows([uae]).rows).toEqual([]);
+  });
+
+  it("stores an ad posted several times for the same place once, keeping the lowest ID (founder 2026-11-30)", () => {
+    const copy = (id: string) => job(id, { title: "Flight Test Engineer", description_text: "Same ad", locations: ["London, UK"] });
+    const { rows, excluded } = ukJobRows([copy("5309508007"), copy("5308294007"), copy("5308296007")]);
+    expect(rows.map((r) => r.external_id)).toEqual(["5308294007"]);
+    expect(excluded).toBe(2);
+  });
+
+  it("keeps one role recruited in several towns as separate jobs, each with its own apply link", () => {
+    const town = (id: string, place: string) => job(id, { title: "Temporary Sales Assistant", description_text: "Same ad", locations: [`${place}, UK`] });
+    expect(ukJobRows([town("1", "York"), town("2", "Gloucester")]).rows).toHaveLength(2);
+  });
+
   it("keeps the first copy when a board lists the same job twice", () => {
     const { rows } = ukJobRows([job("1"), job("1", { title: "Duplicate" })]);
     expect(rows.map((r) => r.title)).toEqual(["Engineer 1"]);

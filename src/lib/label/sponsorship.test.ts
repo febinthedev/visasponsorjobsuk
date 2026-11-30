@@ -43,6 +43,20 @@ describe("readSponsorship", () => {
     expect(readSponsorship(text)).toEqual({ result: "none", evidence: null });
   });
 
+  // Found 2026-11-30: Anduril's UAE role was labelled Sponsorship offered from this sentence.
+  it.each([
+    "- Right to work in the UAE, or able to obtain a UAE residence visa sponsored by Anduril",
+    "We sponsor H-1B visas for this role.",
+    "Visa sponsorship is available for candidates relocating to our Berlin office.",
+    "We offer US visa sponsorship and green card support.",
+  ])("an offer of a foreign visa isn't UK sponsorship: %s", (text) => {
+    expect(readSponsorship(text).result).toBe("none");
+  });
+
+  it("an offer that includes the UK still counts", () => {
+    expect(readSponsorship("We can sponsor visas in the UK and the US.").result).toBe("offered");
+  });
+
   it("keeps the phrase that decided it, for checking labels", () => {
     expect(readSponsorship("Great team.\nWe do not sponsor visas.\nApply now.")).toEqual({ result: "denied", evidence: "We do not sponsor visas." });
   });

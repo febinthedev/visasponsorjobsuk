@@ -108,6 +108,10 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
 - Going rates are for 37.5 hours a week, so more stated hours raise the bar.
 - A small table of modern tech titles the 2020 index lacks or splits with a manual trade ("backend engineer", "data engineer", "security engineer", "site reliability engineer"…) maps them to the IT code ONS uses. Generic titles ("Manager", "Associate", "Product Manager", "Engineering Manager") stay unclear. **(Founder, 2026-11-29)**
 - Placeholder ads ("General Application", "Talent Pool", "Expression of Interest", test posts) are never stored. **(Founder, 2026-11-29)**
+- **Jobs listed in the UK but really based abroad are not stored (Founder, 2026-11-30).** Found with Anduril's "Flight Test Engineer UAE", listed as London. The ad's job-specific phrases ("you will be based in…", "this role is based in…", "right to work in…") decide: if they name only places abroad, the job is dropped. The hiring system's office (Greenhouse "offices") counts only with a second sign from the title or ad, because some employers list just their head office.
+- **An offer of a foreign visa isn't UK sponsorship (Founder, 2026-11-30):** "a UAE residence visa sponsored by…", "H-1B", "green card".
+- **Exact duplicates are shown once (Founder, 2026-11-30):** the same title, description and UK places posted more than once on a board. One role recruited in several towns stays as separate jobs, each with its own apply link.
+- **The home page shows only Sponsorship offered jobs (Founder, 2026-11-30);** the other labels are one click away in the label key.
 - Later, if needed: minimal AI to choose between a generic title's codes, only for jobs where it can change the label (salary stated, sponsorship not refused). **(Founder, 2026-11-29: considered later, not now)**
 
 ## 6. Job collection
