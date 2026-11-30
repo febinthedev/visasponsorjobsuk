@@ -1,9 +1,13 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { job_sources, jobs, sponsors } from "@/db/schema";
 import type { Board, BoardJob, BoardReader } from "@/lib/sources/types";
 import { closeJobsOfIneligibleEmployers, collectSource, deleteClosedJobs, loadSourcesToCollect, type Source } from "./store";
+
+// Closing an employer's jobs touches the real jobs table; under the full suite's load it took just
+// over Vitest's 5 s default (2026-11-30).
+vi.setConfig({ testTimeout: 60_000 });
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 class Rollback extends Error {}

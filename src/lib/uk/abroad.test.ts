@@ -44,6 +44,27 @@ describe("jobPlacedAbroad", () => {
     expect(jobPlacedAbroad(job(text))).toBeNull();
   });
 
+  // Real wording from live ads (2026-11-30, founder-approved): a move abroad is part of the job.
+  it.each([
+    ["- Willingness to relocate to Abu Dhabi", "Senior Software Engineer, Modelling & Simulation"],
+    ["An exciting opportunity to relocate to Auckland and work side by side with the team.", "Social & Content Manager"],
+    ["Join our team.", "Global Head of People & Culture (relocation to New Zealand)"],
+    ["Join our team.", "Digital Planning Manager (relocation to Auckland, New Zealand)"],
+  ])("a move abroad places the job abroad: %s / %s", (text, title) => {
+    expect(jobPlacedAbroad(job(text, { title }))).toMatch(/relocat/i);
+  });
+
+  it.each([
+    ["We can help you relocate to London.", "Engineer"],
+    ["Relocation support is available.", "Engineer"],
+    ["Join our team.", "Engineer (relocation to London, UK)"],
+    ["You will be based in our London office. Relocation to Berlin is not required.", "Engineer"],
+    // Preply (2026-11-30): London is one of the options in the same sentence.
+    ["- You’re fluent in English and ready to work from Barcelona, London, or Kyiv, or open to relocating to join us in Barcelona.", "Talent Acquisition Partner"],
+  ])("keeps UK jobs that mention relocating: %s / %s", (text, title) => {
+    expect(jobPlacedAbroad(job(text, { title }))).toBeNull();
+  });
+
   it("uses the hiring system's office only with a second sign from the title or ad", () => {
     // Offices alone can be just the head office (Anthropic lists San Francisco on London roles).
     expect(jobPlacedAbroad(job("Join our London team.", { title: "Staff Software Engineer", offices: ["San Francisco, CA"] }))).toBeNull();

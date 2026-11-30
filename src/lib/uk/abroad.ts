@@ -45,7 +45,12 @@ export function placesIn(phrase: string): { abroad: boolean; uk: boolean } {
 const BASED_FOR_THE_JOB =
   /\b(?:you(?:['’]ll| will| would|['’]d)? be|you are|role is|role will be|position is|position will be|job is|job will be|must be|should be|needs? to be)\s+(?:primarily\s+|fully\s+|permanently\s+|ideally\s+|currently\s+)?based\s+(?:in|at|out of|from)\s+([^.;:()\n]{2,60})/gi;
 const RIGHT_TO_WORK = /\bright to work in\s+([^.;:()\n]{2,50})/gi;
-const BASED_ANYWHERE = /\bbased\s+(?:in|at|out of)\s+([^.;:()\n]{2,60})/gi;
+// A move abroad that is part of the job: "Willingness to relocate to Abu Dhabi", "(relocation to
+// Auckland, New Zealand)" in the title (founder-approved 2026-11-30). Reads the sentence up to the
+// destination, so "ready to work from Barcelona, London, or Kyiv, or open to relocating to join us
+// in Barcelona" (Preply) keeps the London option.
+const RELOCATE = /([^.!?\n]*\breloca(?:te|ting|tion)\s+to\s+[^.;:()\n]{2,50})/gi;
+const BASED_ANYWHERE =/\bbased\s+(?:in|at|out of)\s+([^.;:()\n]{2,60})/gi;
 
 // The first matching phrase if the matches name only places abroad; null if any names the UK.
 function abroadPhrase(text: string, patterns: RegExp[]): string | null {
@@ -62,8 +67,10 @@ function abroadPhrase(text: string, patterns: RegExp[]): string | null {
 
 // Why the job is really abroad (the ad's own words, or the office), or null if nothing says so.
 export function jobPlacedAbroad(job: { title: string; description_text: string; offices?: string[] }): string | null {
-  const fromAd = abroadPhrase(job.description_text, [BASED_FOR_THE_JOB, RIGHT_TO_WORK]);
+  const fromAd = abroadPhrase(job.description_text, [BASED_FOR_THE_JOB, RIGHT_TO_WORK, RELOCATE]);
   if (fromAd) return fromAd;
+  const fromTitle = abroadPhrase(job.title, [RELOCATE]);
+  if (fromTitle) return fromTitle;
 
   const offices = job.offices ?? [];
   const officesAbroad = offices.length > 0 && offices.every((o) => { const p = placesIn(o); return p.abroad && !p.uk; });
