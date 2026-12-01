@@ -282,6 +282,9 @@ export const jobs = pgTable.withRLS(
     // When the job was posted to the Telegram channel (empty = not posted). Only Sponsorship offered
     // and Likely eligible jobs are posted (founder 2026-11-30).
     channel_posted_at: ts(),
+    // The post's message ID in the channel, so the post can be deleted later. Empty for jobs posted
+    // before 2026-12-01, when IDs weren't kept.
+    channel_message_id: integer(),
     // Fingerprint of the ad's content, to spot when the employer edits it.
     content_hash: text().notNull(),
 

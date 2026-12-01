@@ -1,0 +1,1 @@
+ALTER TABLE "jobs" ADD COLUMN "channel_message_id" integer;

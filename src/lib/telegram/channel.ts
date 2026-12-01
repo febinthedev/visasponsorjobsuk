@@ -1,5 +1,6 @@
 // Posts new Sponsorship offered and Likely eligible jobs to the Telegram channel after each
-// collection (founder 2026-11-30). A job is posted once: channel_posted_at records it. Jobs go out
+// collection (founder 2026-11-30). A job is posted once: channel_posted_at records it, with the
+// post's message ID so the post can be deleted later (founder 2026-12-01). Jobs go out
 // oldest first, at most `limit` per run with a pause between them (Telegram allows about 20
 // messages a minute in a channel); a failure stops the run and the rest wait for the next one.
 import { and, asc, count, eq, inArray, isNull } from "drizzle-orm";
@@ -11,7 +12,7 @@ export type ChannelResult = { posted: number; waiting: number; error: string | n
 
 const due = and(isNull(jobs.closed_at), isNull(jobs.channel_posted_at), inArray(jobs.label, POSTED_LABELS));
 
-export async function postNewJobs(conn: Db, send: (html: string) => Promise<void>, now: Date, opts: { limit?: number; pauseMs?: number } = {}): Promise<ChannelResult> {
+export async function postNewJobs(conn: Db, send: (html: string) => Promise<number>, now: Date, opts: { limit?: number; pauseMs?: number } = {}): Promise<ChannelResult> {
   const { limit = 20, pauseMs = 3_000 } = opts;
   const rows = (await fromJobs(conn, {
     id: jobs.id,
@@ -35,13 +36,14 @@ export async function postNewJobs(conn: Db, send: (html: string) => Promise<void
   let error: string | null = null;
   for (const row of rows) {
     if (posted > 0 && pauseMs > 0) await new Promise((r) => setTimeout(r, pauseMs));
+    let messageId: number;
     try {
-      await send(jobPost(row));
+      messageId = await send(jobPost(row));
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
       break;
     }
-    await conn.update(jobs).set({ channel_posted_at: now }).where(eq(jobs.id, row.id));
+    await conn.update(jobs).set({ channel_posted_at: now, channel_message_id: messageId }).where(eq(jobs.id, row.id));
     posted++;
   }
   const [{ n }] = await conn.select({ n: count() }).from(jobs).where(due);

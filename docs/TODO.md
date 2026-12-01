@@ -5,3 +5,46 @@
 - [ ] **Terms of Service page.** Create the page and point the "Terms of Service" link in `src/components/login-form.tsx` to it. The link currently goes to `#`.
 - [ ] **Data attribution.** Show the Open Government Licence attribution on the site, for example on the About or Terms page: "Contains public sector information licensed under the Open Government Licence v3.0. Source: Office for National Statistics; contains OS data © Crown copyright and database right 2024." This covers the UK place names in `src/lib/uk/data/gb-places.json` and the Home Office register of sponsors.
 - [ ] **Privacy Policy page.** Create the page and point the "Privacy Policy" link in `src/components/login-form.tsx` to it. The link currently goes to `#`. A privacy policy is required under UK GDPR, because premium profiles hold personal data.
+
+## Labeller fixes from the Sponsorship offered audit (2026-12-01)
+
+Checked all 212 live Sponsorship offered jobs: 193 right, 17 wrong, 2 unclear. Each fix gets a test built from the ads' own sentences, then all 212 jobs are checked again so only the intended labels change.
+
+- [ ] **Refusals written after the word "sponsor" (12 jobs).** Read "visa sponsorship is not available" (Affirm, New Relic, FloQast), "will not be provided" (Systemiq), "not currently hiring individuals… who now or in the future require sponsorship" (Lincoln International) and "not currently in a position to help candidates… if they require visa sponsorship" (HelmGuard) as refusals. Count "an existing right to work in the UK" as a requirement. Monzo's "We can sponsor visas for the UK (not Spain)" must stay an offer.
+- [ ] **Job duties are not offers (5 jobs).** A sentence about doing sponsorship work is not an offer: "coordinate visa and sponsorship processes" (algo1), "Familiarity with UK HR compliance and visa sponsorship" (Level Zero Health), "visa sponsorship administration" (Lupa Pets), "Own work permit, visa and sponsorship casework" (Neko Health), "Own visa sponsorship, renewals" (Rogo).
+- [ ] **Decide: "should discuss this with the hiring manager" (Neudata, 2 jobs).** Proposed: treat it as saying nothing about sponsorship, so the job becomes Open to all.
+- [ ] **Don't quote a question.** When choosing the sentence to quote, skip questions such as "Can you sponsor visas?" (Tracebit).
+- [ ] **Delete the wrong posts from the Telegram channel.** By hand, since they were posted before message IDs were stored: Affirm, New Relic, FloQast, Systemiq, Lincoln International, HelmGuard, algo1, Level Zero Health, Lupa Pets, Neko Health, Rogo, and Neudata if it changes.
+- [ ] **Remove channel posts automatically.** When a posted job closes or loses its visa label, delete its post using the stored message ID.
+
+## Labeller fixes from the Likely eligible and new entrant audit (2026-12-01)
+
+Checked all 132 live jobs (112 Likely eligible, 20 new entrants): 124 right, 1 wrong, 7 unclear. 10 of the 124 have a wrong occupation code that doesn't change the label.
+
+- [ ] **Deal sizes are not pay (1 job).** BlueOptima's Enterprise Sales Director was read as paying £100k to £200k from "selling £100k to £200k ARR deals". The ad gives no salary, so it should be Open to all.
+- [ ] **Commission and bonus are not salary (4 jobs).** The Home Office counts guaranteed basic pay only. "OTE £106,000 - £127,500" (Grafana Labs), "£65-80K OTE" (Zen Educate) and "£100K - £130K total compensation (base salary + bonus)" (Galatea, 2 jobs) give no basic pay. Proposed: a figure given only as OTE or total compensation doesn't count as salary.
+- [ ] **Jobs with no ad text (2 jobs).** Zen Educate's CRM Marketing Manager and Retention & Growth Marketing Manager have empty descriptions, so they were labelled from the title and listed salary alone. Find out why the Lever reader got no text, and decide whether a job with no ad text can get a visa label.
+- [ ] **Wrong occupation codes (11 jobs), to fix with better title matching (4b).** "Partner" → solicitors (Outset, Waymo ×2, Autotrader's Data Protection Business Partner); "product engineer" → production engineers (Attio ×2, Risk Ledger); "operations engineer" → mechanical engineers (Risk Ledger's Security Operations Engineer); "validation manager" → IT managers (Monzo ×2); "learning manager" → education managers (Duolingo). Labels are right today because the salaries clear every rate, except possibly Autotrader's.
+- [ ] **Must stay as it is: Omnea's legal note (4 jobs).** "Where roles have hard-specified requirements (e.g. [X] days in office, unable to provide visas, etc)…" is a general note, not a refusal. Add it as a test with the refusal fix.
+
+## Findings from the Open to all audit (2026-12-01)
+
+Read the 426 Open to all ads that mention sponsorship, visas or work permits but weren't read as an offer or a refusal, and a sample of 50 "job not eligible" jobs.
+
+- [ ] **Missed offers (2 jobs).** Offers worded without "sponsor": "ControlAI can provide visa assistance for exceptional candidates we hire into the UK, but not the US" and "Neo4j can provide visa support for exceptional international applications". Both employers are A-rated, so both should be Sponsorship offered.
+- [ ] **Refusals not read (about 165 jobs).** None changes a label today, because these jobs are already Open to all for other reasons. They would start to matter once more titles are matched (4b). The wordings: "You must have a UK work permit" and "UK, US or EU work permit" (Private Equity Insights, FirstMind); "have a work permit (if applicable)" (Indie Campers); "sponsorship is not available" (Lead Forensics); "We cannot sponsor this role" (Ekimetrics); "only able to accept applications from those based in the UK or who have sponsorship to live and work in the UK" (Jamf, 2 jobs); "unable to accept applications from candidates on dependent VISA's, Student Tier-4 VISA's, Tier-2 Skilled worker VISA's…" (Frasers Group).
+- [ ] **Must stay ignored.** Add these as tests with the sponsorship fixes:
+  - "unable to sponsor or obtain export licenses" (Cirrus Logic, 32 jobs);
+  - "For US based roles only… support future H-1B sponsorship" (Roblox);
+  - Visa the card scheme;
+  - executive, event and clinical-trial sponsors;
+  - company-sponsored benefits.
+- [ ] **One-word title matches hide eligible jobs (4b).** When the full title isn't in the index, the matcher falls back to its last word and accepts any code. Examples:
+  - "Financial Resource Management Specialist" (Jane Street), "Software Quality Operations Specialist" (Waymo) and "EWRA Specialist" (Binance) → business sales executives;
+  - "Content & Communications Strategist" (PhysicsX) → business associate professionals;
+  - "Store Manager" (Frasers Group) → betting shop managers;
+  - "Configuration Manager" (SCALIAN) → IT technicians;
+  - "Senior Legal Operations Executive" (Binance) → travel agents.
+
+  7 of the 50 sampled may be eligible jobs wrongly marked not eligible, which scales to roughly 250 of the 1,871. Proposed: a match on a single generic word ("specialist", "strategist", "assistant", "representative", "supervisor", "executive") counts as unclear, not as a match.
+- [ ] **Placeholder ad not caught.** "Test Job C" (Cezanne HR) is live. Add it to the placeholder rule.

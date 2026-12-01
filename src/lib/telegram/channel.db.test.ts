@@ -62,7 +62,7 @@ describe("postNewJobs", () => {
         { title: "Already posted", label: "sponsorship_offered", posted: true, seen: "2026-11-30T09:00:00Z" },
       ]);
       const sent: string[] = [];
-      const r = await postNewJobs(tx, async (html) => void sent.push(html), now, { pauseMs: 0 });
+      const r = await postNewJobs(tx, async (html) => { sent.push(html); return 1; }, now, { pauseMs: 0 });
 
       expect(r).toEqual({ posted: 3, waiting: 0, error: null });
       expect(sent.map((h) => h.match(/\n<b>(.+)<\/b>\n/)![1])).toEqual(["Eligible", "Offered", "Entrant"]);
@@ -71,10 +71,21 @@ describe("postNewJobs", () => {
     });
   });
 
+  // So a post can be deleted later when its job closes or its label was wrong (founder 2026-12-01).
+  it("records the Telegram message ID of each post", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx, ["A", "B"].map((t, i) => ({ title: t, label: "likely_eligible", seen: `2026-11-30T0${i}:00:00Z` })));
+      let id = 500;
+      await postNewJobs(tx, async () => ++id, now, { pauseMs: 0 });
+      const rows = await tx.select({ t: jobs.title, m: jobs.channel_message_id }).from(jobs).where(eq(jobs.channel_posted_at, now)).orderBy(jobs.title);
+      expect(rows).toEqual([{ t: "A", m: 501 }, { t: "B", m: 502 }]);
+    });
+  });
+
   it("posts at most the limit per run; the rest wait for the next run", async () => {
     await inRollback(async (tx) => {
       await seed(tx, ["A", "B", "C"].map((t, i) => ({ title: t, label: "likely_eligible", seen: `2026-11-30T0${i}:00:00Z` })));
-      const r = await postNewJobs(tx, async () => {}, now, { pauseMs: 0, limit: 2 });
+      const r = await postNewJobs(tx, async () => 1, now, { pauseMs: 0, limit: 2 });
       expect(r).toEqual({ posted: 2, waiting: 1, error: null });
     });
   });
@@ -83,7 +94,7 @@ describe("postNewJobs", () => {
     await inRollback(async (tx) => {
       await seed(tx, ["A", "B"].map((t, i) => ({ title: t, label: "likely_eligible", seen: `2026-11-30T0${i}:00:00Z` })));
       let calls = 0;
-      const r = await postNewJobs(tx, async () => { if (++calls === 2) throw new Error("Telegram: Too Many Requests"); }, now, { pauseMs: 0 });
+      const r = await postNewJobs(tx, async () => { if (++calls === 2) throw new Error("Telegram: Too Many Requests"); return calls; }, now, { pauseMs: 0 });
       expect(r).toEqual({ posted: 1, waiting: 1, error: "Telegram: Too Many Requests" });
       expect(await postedTitles(tx)).toEqual(["A"]);
     });

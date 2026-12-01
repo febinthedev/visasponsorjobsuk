@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1de3b40b-41f1-4910-88ea-0aa98578a701",
+  "prevIds": [
+    "78c72133-ff19-4a92-8a94-f48ce283bd30"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "channel_message_id"
+      ],
+      "writes": [
+        "s|col|public.jobs.channel_message_id",
+        "n|col|public.jobs.channel_message_id",
+        "e|col|public.jobs.channel_message_id"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jobs",
+        "name": "channel_message_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
