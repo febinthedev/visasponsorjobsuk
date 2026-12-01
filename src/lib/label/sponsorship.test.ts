@@ -65,6 +65,63 @@ describe("readSponsorship", () => {
     expect(readSponsorship("Relocation support and visa sponsorship.\nYou must have the right to work in the UK.").result).toBe("denied");
   });
 
+  // Found in the 2026-12-01 audit of every Sponsorship offered job: refusals written after the word
+  // "sponsor", or too far from it, were read as offers.
+  it.each([
+    "Please note that visa sponsorship is not available for this position.", // Affirm
+    "*Visa sponsorship is NOT available at this time", // FloQast
+    "Visa sponsorship / relocation costs will not be provided.", // Systemiq
+    "This role requires you to be based in the UK and sponsorship is not available.", // Lead Forensics
+    "Lincoln International is not currently hiring individuals for this position who now or in the future require sponsorship for employment visa status.",
+    "We are not currently in a position to help candidates relocate to London from outside the country if they require visa sponsorship.", // HelmGuard
+    "- Having an existing right to work in the UK", // HelmGuard
+    "We cannot sponsor this role.", // Ekimetrics
+    "However, we do require you to have a UK work permit.", // Private Equity Insights
+    "- Have an UK work permit",
+    "- UK, US or EU work permit", // FirstMind
+    "- Have a UK working visa, or will obtain one by the start date",
+    "We are only able to accept applications from those based in the UK or who have sponsorship to live and work in the UK.", // Jamf
+    "We are only able to accept applications for those based in the UK and have sponsorship to live and work in the UK #LI-Hybrid",
+    "*Subject to having the right to work in the country of choice", // Zopa
+    "We are unable to accept applications from candidates on dependent VISA’s, Student Tier-4 VISA’s, Tier-2 Skilled worker VISA’s, or those holding a post-Study work VISA.", // Frasers Group
+  ])("denied (audit 2026-12-01): %s", (text) => {
+    expect(readSponsorship(text).result).toBe("denied");
+  });
+
+  it("a refusal's 'not' must not reach into brackets: Monzo sponsors for the UK, not Spain", () => {
+    expect(readSponsorship("We can sponsor visas for the UK (not Spain).").result).toBe("offered");
+  });
+
+  it.each([
+    "ControlAI can provide visa assistance for exceptional candidates we hire into the UK, but not the US.",
+    "Neo4j can provide visa support for exceptional international applications.",
+  ])("offered without the word 'sponsor' (audit 2026-12-01): %s", (text) => {
+    expect(readSponsorship(text).result).toBe("offered");
+  });
+
+  // People Operations jobs whose work involves visas, and an ad that leaves sponsorship to a talk
+  // with the hiring manager (founder 2026-12-01: that says nothing either way).
+  it.each([
+    "- Partner with the leadership team to coordinate visa and sponsorship processes", // algo1
+    "- Familiarity with UK HR compliance and visa sponsorship", // Level Zero Health
+    "- Payroll, benefits and visa sponsorship administration", // Lupa Pets
+    "- Own work permit, visa and sponsorship casework", // Neko Health
+    "- Own visa sponsorship, renewals, and international relocations", // Rogo
+    "- Experience supporting UK visa and sponsorship processes, including Skilled Worker sponsor licence requirements.", // algo1
+    "Further information on Skilled Worker sponsorship can be found here https://www.gov.uk/skilled-worker-visa/your-job.", // Neudata
+    "Candidates who may require visa sponsorship should discuss this with the hiring manager.", // Neudata
+    "Should you be shortlisted you will be asked to produce your right to work documents at your interview.", // UWE
+    "- Successful candidates will be required to complete Right to Work checks prior to commencing employment.", // Aramark
+    "- Unable to sponsor or obtain export licenses for this role.", // Cirrus Logic: export control, not visas
+  ])("says nothing either way (audit 2026-12-01): %s", (text) => {
+    expect(readSponsorship(text)).toEqual({ result: "none", evidence: null });
+  });
+
+  it("quotes an answer rather than a question (Tracebit)", () => {
+    const ad = "Can you sponsor visas?\nYes, we sponsor Skilled Worker visas for all our engineering roles.";
+    expect(readSponsorship(ad)).toEqual({ result: "offered", evidence: "Yes, we sponsor Skilled Worker visas for all our engineering roles." });
+  });
+
   it("doesn't treat 'not for every role' as a denial when the ad offers sponsorship", () => {
     const ad = "Visa sponsorship: We do sponsor visas! However, we aren't able to successfully sponsor visas for every role and every candidate.";
     expect(readSponsorship(ad).result).toBe("offered");
