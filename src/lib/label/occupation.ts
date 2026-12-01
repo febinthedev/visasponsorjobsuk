@@ -2,7 +2,8 @@
 // Titles are tidied in steps until one is in the index: drop brackets and anything after a
 // separator ("Senior Software Engineer - Payments, UK" → "Senior Software Engineer"), drop a level
 // ("II"), drop seniority words ("senior software engineer" → "software engineer"), then drop
-// leading words ("female care assistant" → "care assistant").
+// leading words ("female care assistant" → "care assistant"). A single word left at the end
+// counts only if it names one job (ONE_WORD_JOBS).
 //
 // Confidence (blueprint: no confident match → can't be Likely eligible):
 // - one code → that code;
@@ -43,13 +44,32 @@ const MODERN_TITLES: [RegExp, string][] = [
   [/^(software|ai|ml|machine learning|applied ai|data|software development) engineering manager$|^software development manager$/, "2132"],
 ];
 
+// A single word names one job only for these (found in live titles 2026-12-01): "MSK Physiotherapist"
+// is a physiotherapist, but "Client Partner" isn't a solicitor and "Financial Resource Management
+// Specialist" isn't a sales executive. Any other single word is unclear (blueprint: no confident
+// match), so a word missing from this list errs on the safe side.
+const ONE_WORD_JOBS =
+  /^(?:chef|cook|barista|bartender|waiter|waitress|steward|cashier|cleaner|butcher|receptionist|driver|welder|fitter|assembler|machinist|scaffolder|steelworker|electrician|physiotherapist|psychotherapist|sonographer|midwife|nurse|dietitian|paediatrician|oncologist|geophysicist|economist|statistician|accountant|paraplanner|underwriter|structurer|lawyer|solicitor|attorney|paralegal|copywriter|translator|buyer|valuer|animator|compositor|dba|teacher|surveyor)$/;
+
 const SENIORITY_WORDS = /^(?:(?:senior|sr|junior|jr|lead|principal|staff|graduate|trainee|mid level|entry level)\s+)+/;
+
+// "Manager, Software Engineering" → "software engineering manager": when the part before the comma
+// is a single role word, it goes after what it's in. Otherwise the part before the comma is the title.
+// Not for "Associate, Finance": an associate's job isn't clear from the title (founder 2026-11-29).
+function roleFirst(title: string): string {
+  const [head, spec] = title.split(",");
+  const h = normTitle(head);
+  const seniority = h.match(SENIORITY_WORDS)?.[0] ?? "";
+  const role = h.slice(seniority.length);
+  return spec && role && !role.includes(" ") && role !== "associate" ? `${seniority}${spec} ${role}` : head;
+}
 
 // The tidied title (three steps), then shorter versions with leading words dropped.
 function candidates(title: string): { tidy: string[]; tails: string[] } {
   const noYear = title.replace(/^\W*(19|20)\d\d\b\W*/, ""); // "2027 – Internship, …"
-  const core = normTitle(noYear.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").split(/\s[|–—-]\s|,|\s@\s|:|\s\/\s/)[0]);
-  const noLevel = core.replace(/\s+(?:i{1,3}|iv|[1-4])$/, "");
+  const main = noYear.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").split(/\s[|–—-]\s|\s@\s|:|\s\/\s/)[0];
+  const core = normTitle(roleFirst(main));
+  const noLevel = core.replace(/\s+(?:i{1,3}|iv|[1-4]|c[1-9])$/, ""); // "II", "C2"
   const plain = noLevel.replace(SENIORITY_WORDS, "");
   // Then drop leading words one at a time: the job is the last words ("female care assistant").
   // Never past a word that changes the job: an assistant or deputy manager isn't a manager.
@@ -72,6 +92,7 @@ export function matchOccupation(title: string, index: OccupationIndex): Occupati
   for (const t of new Set([...tidy, ...tails])) {
     const codes = index.titles.get(t);
     if (!codes) continue;
+    if (!t.includes(" ") && !ONE_WORD_JOBS.test(t)) return { result: "unclear", matched_title: t, codes: [...codes].sort() };
     const occs = codes.map((c) => index.occupations.get(c)).filter((o): o is OccupationInfo => !!o);
     if (occs.length === 0) continue;
     if (occs.length === 1 || occs.every((o) => !o.is_eligible)) return { result: "matched", matched_title: t, occupation: occs[0] };

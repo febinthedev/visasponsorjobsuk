@@ -56,6 +56,28 @@ describe("readSalary", () => {
     expect(readSalary("Salary: £40,000 - 5 days a week")).toMatchObject({ min: 40000, max: 40000 });
   });
 
+  // Found in the 2026-12-01 audit of every Likely eligible job: commission-only pay, a deal size and
+  // total compensation were read as basic pay, which the Home Office counts alone (founder 2026-12-01).
+  it.each([
+    "In the UK, the OTE (On-Target Earnings) compensation range for this role is £106,000 - £127,500.", // Grafana Labs
+    "Type: Full-time Salary: £65-80K OTE *If your salary expectations do not meet our banding, please do still apply", // Zen Educate
+    "Compensation £100K - £130K total compensation (base salary + bonus)", // Galatea
+    "Run a team of four enterprise Account Executives selling £100k to £200k ARR deals to CTOs and CFOs", // BlueOptima
+    "- At least three years leading enterprise SaaS sales teams closing £100k+ ARR deals",
+  ])("ignores pay that isn't basic salary (audit 2026-12-01): %s", (text) => {
+    expect(readSalary(text)).toBeNull();
+  });
+
+  it.each([
+    ["Base Salary Range £45,000—£75,000 GBP On-Target Earnings £56,250—£93,750 GBP", 45000],
+    ["Base Salary Range\n£45,000—£75,000 GBP\n\nOn-Target Earnings\n£56,250—£93,750 GBP", 45000], // Hudl, as written
+    ["Base salary range: £62,400.00 – £93,600.00 + 30% OTE", 62400], // GoCardless
+    ["OTE £80,000, base salary £50,000", 50000],
+    ["Salary: £50,000 + OTE", 50000],
+  ])("still reads basic pay given next to OTE: %s", (text, min) => {
+    expect(readSalary(text)).toMatchObject({ min });
+  });
+
   it("takes the first real salary, skipping bonus figures before it", () => {
     expect(readSalary("- Uncapped £500 refer a friend scheme.\n- £24,000 per annum")).toMatchObject({ min: 24000 });
   });

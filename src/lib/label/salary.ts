@@ -9,8 +9,17 @@ const MONEY =
   /(up ?to|from|starting (?:at|from))?\s*£[ \t]?(\d[\d,]*(?:\.\d+)?)[ \t]*(k)?(?:[ \t]*(?:-|–|—|to)[ \t]*£?[ \t]?(\d[\d,]*(?:\.\d+)?)[ \t]*(k)?)?(\s*gbp)?(?:\s*(?:per|an?|\/|p\.?)\s*(annum|year|yr|hour|hr|day|week|wk|month)\b|\s*(p\.?a\.?)(?=\W|$))?/gi;
 
 // Words just before or after a figure that mean it isn't the salary.
-const NOISE_BEFORE = /refer|bonus|allowance|stipend|budget|fund|raised|revenue|turnover|insurance|excess|equity|shares?\b|\broi\b|econom|lunch|dinner|wellness|learning|training|home office|wfh|relocation|\bote\b|on[- ]target|total|first[- ]year|commission|worth|spend|cost|saving|price|fee/i;
-const NOISE_AFTER = /^\s*(m|bn|million|billion)\b|refer|bonus|allowance|budget|stipend|training|excess|cover|equity|share|funding|voucher|credit|discount/i;
+const NOISE_BEFORE = /refer|bonus|allowance|stipend|budget|fund|raised|revenue|turnover|insurance|excess|equity|shares?\b|\broi\b|econom|lunch|dinner|wellness|learning|training|home office|wfh|relocation|first[- ]year|commission|worth|spend|cost|saving|price|fee/i;
+// "£65-80K OTE", "£100K - £130K total compensation", "selling £100k to £200k ARR deals" (audit
+// 2026-12-01). Only on the figure's own line, and not when it labels the next figure: "£75,000 GBP
+// On-Target Earnings £56,250".
+const NOISE_AFTER =
+  /^\s*(?:m|bn|million|billion)\b|^[ \t]*(?:ote|on[- ]target|total)\b(?![^£\n]{0,25}£)|^\s*\+?\s*(?:arr|acv|tcv|mrr|deals?)\b|refer|bonus|allowance|budget|stipend|training|excess|cover|equity|share|funding|voucher|credit|discount/i;
+// The last pay word in the sentence before a figure says what it is: "the OTE (On-Target Earnings)
+// compensation range for this role is £106,000" isn't basic pay, but in "OTE £80,000, base salary
+// £50,000" the second figure is (audit 2026-12-01).
+const PAY_WORD = /\bote\b|on[- ]target|\btotal\b|\bbase\b|\bbasic\b|\bsalary\b/gi;
+const notBasicPay = (sentence: string) => /^(?:ote|on.target|total)$/i.test([...sentence.matchAll(PAY_WORD)].pop()?.[0] ?? "");
 const SALARY_BEFORE = /salary|base pay|basic pay|pay range|pay:|rate of pay|day rate|hourly rate|pay rate|compensation|wage|band \d|remuneration/i;
 const SALARY_AFTER = /^\s*\(?(?:base|basic|annual)?\s*(?:salary|pay\b)/i;
 
@@ -22,7 +31,8 @@ export function readSalary(text: string, hoursPerWeek?: number | null): Salary |
     const start = m.index! + whole.indexOf("£");
     const before = text.slice(Math.max(0, m.index! - 40), m.index!).split("\n").pop()!;
     const after = text.slice(m.index! + whole.length, m.index! + whole.length + 25);
-    if (NOISE_BEFORE.test(before) || NOISE_AFTER.test(after)) continue;
+    const sentence = text.slice(Math.max(0, m.index! - 150), m.index!).split(/\n|[.!?]\s/).pop()!;
+    if (NOISE_BEFORE.test(before) || NOISE_AFTER.test(after) || notBasicPay(sentence)) continue;
 
     const num = (s: string) => Number(s.replace(/,/g, ""));
     let lo = num(a);

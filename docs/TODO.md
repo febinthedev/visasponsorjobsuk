@@ -21,8 +21,8 @@ Checked all 212 live Sponsorship offered jobs: 193 right, 17 wrong, 2 unclear. E
 
 Checked all 132 live jobs (112 Likely eligible, 20 new entrants): 124 right, 1 wrong, 7 unclear. 10 of the 124 have a wrong occupation code that doesn't change the label.
 
-- [ ] **Deal sizes are not pay (1 job).** BlueOptima's Enterprise Sales Director was read as paying £100k to £200k from "selling £100k to £200k ARR deals". The ad gives no salary, so it should be Open to all.
-- [ ] **Commission and bonus are not salary (4 jobs).** The Home Office counts guaranteed basic pay only. "OTE £106,000 - £127,500" (Grafana Labs), "£65-80K OTE" (Zen Educate) and "£100K - £130K total compensation (base salary + bonus)" (Galatea, 2 jobs) give no basic pay. Proposed: a figure given only as OTE or total compensation doesn't count as salary.
+- [x] **Deal sizes are not pay (1 job).** BlueOptima's Enterprise Sales Director was read as paying £100k to £200k from "selling £100k to £200k ARR deals". The ad gives no salary, so it should be Open to all.
+- [x] **Commission and bonus are not salary (4 jobs).** The Home Office counts guaranteed basic pay only. "OTE £106,000 - £127,500" (Grafana Labs), "£65-80K OTE" (Zen Educate) and "£100K - £130K total compensation (base salary + bonus)" (Galatea, 2 jobs) give no basic pay. Proposed: a figure given only as OTE or total compensation doesn't count as salary.
 - [ ] **Jobs with no ad text (2 jobs).** Zen Educate's CRM Marketing Manager and Retention & Growth Marketing Manager have empty descriptions, so they were labelled from the title and listed salary alone. Find out why the Lever reader got no text, and decide whether a job with no ad text can get a visa label.
 - [ ] **Wrong occupation codes (11 jobs), to fix with better title matching (4b).** "Partner" → solicitors (Outset, Waymo ×2, Autotrader's Data Protection Business Partner); "product engineer" → production engineers (Attio ×2, Risk Ledger); "operations engineer" → mechanical engineers (Risk Ledger's Security Operations Engineer); "validation manager" → IT managers (Monzo ×2); "learning manager" → education managers (Duolingo). Labels are right today because the salaries clear every rate, except possibly Autotrader's.
 - [x] **Must stay as it is: Omnea's legal note (4 jobs).** "Where roles have hard-specified requirements (e.g. [X] days in office, unable to provide visas, etc)…" is a general note, not a refusal. Add it as a test with the refusal fix.
@@ -39,12 +39,23 @@ Read the 426 Open to all ads that mention sponsorship, visas or work permits but
   - Visa the card scheme;
   - executive, event and clinical-trial sponsors;
   - company-sponsored benefits.
-- [ ] **One-word title matches hide eligible jobs (4b).** When the full title isn't in the index, the matcher falls back to its last word and accepts any code. Examples:
+- [x] **One-word title matches hide eligible jobs (4b).** When the full title isn't in the index, the matcher falls back to its last word and accepts any code. Examples:
   - "Financial Resource Management Specialist" (Jane Street), "Software Quality Operations Specialist" (Waymo) and "EWRA Specialist" (Binance) → business sales executives;
   - "Content & Communications Strategist" (PhysicsX) → business associate professionals;
   - "Store Manager" (Frasers Group) → betting shop managers;
   - "Configuration Manager" (SCALIAN) → IT technicians;
   - "Senior Legal Operations Executive" (Binance) → travel agents.
 
-  7 of the 50 sampled may be eligible jobs wrongly marked not eligible, which scales to roughly 250 of the 1,871. Proposed: a match on a single generic word ("specialist", "strategist", "assistant", "representative", "supervisor", "executive") counts as unclear, not as a match.
+  7 of the 50 sampled may be eligible jobs wrongly marked not eligible, which scales to roughly 250 of the 1,871. Done 2026-12-01: a single word counts only if it names one job (a short list in `occupation.ts`); "Manager, Software Engineering" is read as "software engineering manager".
 - [ ] **Placeholder ad not caught.** "Test Job C" (Cezanne HR) is live. Add it to the placeholder rule.
+
+## Title matching still to decide (4b, 2026-12-01)
+
+312 live jobs have a qualifying salary and are held back only by their title. Most need a founder decision on which occupation code a title family gets. The families with the most jobs:
+
+- [ ] **Associate** (36 jobs), **product manager** (17), **account executive** (about 18), **engineering manager** (5). Kept unclear on purpose (founder 2026-11-29). Revisit?
+- [ ] **Account manager** (8): key, strategic, enterprise, territory and partner account managers.
+- [ ] **"… Lead", "Head of …", "VP …", "Director of …"** (about 40 not found): "Data Science Lead", "Head of Data", "VP, Sales EMEA".
+- [ ] **Product designer** (5): digital product design at software firms. The index gives a manufacturing design code.
+- [ ] **Researcher** (6): quantum and machine-learning researchers.
+- [ ] **Check:** "Director, Engineering, AI Search" (Algolia) is coded 1121, production managers in manufacturing, because that's how the ONS index codes "engineering director". The salary clears any plausible rate.

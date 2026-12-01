@@ -18,6 +18,8 @@ const index = buildOccupationIndex(
     { soc_code: "2136", is_eligible: true, going_rate: 41200, new_entrant_going_rate: 33400 },
     { soc_code: "2139", is_eligible: true, going_rate: 52300, new_entrant_going_rate: 36600 },
     { soc_code: "5242", is_eligible: false, going_rate: null, new_entrant_going_rate: null },
+    { soc_code: "3552", is_eligible: false, going_rate: null, new_entrant_going_rate: null },
+    { soc_code: "2412", is_eligible: true, going_rate: 51600, new_entrant_going_rate: 36100 },
   ],
   [
     { title_normalised: "software engineer", soc_code: "2134" },
@@ -34,6 +36,10 @@ const index = buildOccupationIndex(
     { title_normalised: "data engineer", soc_code: "5242" },
     { title_normalised: "engineer", soc_code: "2134" },
     { title_normalised: "engineer", soc_code: "5242" },
+    { title_normalised: "specialist", soc_code: "3552" },
+    { title_normalised: "partner", soc_code: "2412" },
+    { title_normalised: "qa engineer", soc_code: "2136" },
+    { title_normalised: "finance associate", soc_code: "2433" },
   ],
 );
 
@@ -94,6 +100,33 @@ describe("matchOccupation", () => {
     ["Machine Learning Engineering Manager", "2132"],
   ])("knows the modern title %s → %s", (title, code) => {
     expect(matchOccupation(title, index)).toMatchObject({ result: "matched", occupation: { soc_code: code } });
+  });
+
+  // Found 2026-12-01: dropping words down to one generic word gave confident wrong codes, such as
+  // "Financial Resource Management Specialist" → sales executive and "Client Partner" → solicitor.
+  it.each(["Financial Resource Management Specialist", "Senior Product Solutions Partner", "Partner", "Specialist"])(
+    "a single generic word isn't a confident match: %s",
+    (title) => {
+      expect(matchOccupation(title, index)).toMatchObject({ result: "unclear" });
+    },
+  );
+
+  it("a single word that names one job still matches, alone or after other words", () => {
+    expect(matchOccupation("Chef", index)).toMatchObject({ result: "matched", matched_title: "chef" });
+    expect(matchOccupation("Senior MSK Physiotherapist - Wakefield", index)).toMatchObject({ result: "matched", matched_title: "physiotherapist" });
+  });
+
+  it("reads 'Manager, Software Engineering' the usual way round, as 'software engineering manager'", () => {
+    expect(matchOccupation("Senior Engineer, Software - Payments", index)).toMatchObject({ result: "matched", matched_title: "software engineer" });
+    expect(matchOccupation("Manager, Software Engineering (Identity)", index)).toMatchObject({ result: "matched", occupation: { soc_code: "2132" } });
+  });
+
+  it("but not 'Associate, …': an associate's job isn't clear from the title (founder 2026-11-29)", () => {
+    expect(matchOccupation("Associate, Finance (Accounts Payable)", index).result).not.toBe("matched");
+  });
+
+  it("drops a grade like C2 at the end, as it drops II", () => {
+    expect(matchOccupation("QA Engineer C2", index)).toMatchObject({ result: "matched", matched_title: "qa engineer" });
   });
 
   it.each(["Engineering Manager", "Product Manager", "Research Engineer", "Engineer", "Physical Security Engineer"])("still doesn't guess at %s", (title) => {
