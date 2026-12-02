@@ -165,7 +165,8 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 
 - Sign in with Supabase Auth, using Google or an email magic link. **(Call)**
 - **Profile form:** highest education level and subject, total years of experience, job titles held or wanted (chosen from suggestions), one or more categories, and current visa situation. **(Founder: education and experience; Call: field breakdown)**
-- **Personal page:** only matched jobs, newest first, with Sponsorship offered first. Location and salary are **filters only**, not matching factors. **(Founder: filters; Call: ordering)**
+- **Personal page:** a separate premium section with only matched jobs, newest first. Location and salary are **filters only**, not matching factors. **(Founder: filters; Call: ordering)**
+  - **It shows only Sponsorship offered jobs, with a checkbox to also show jobs that don't offer sponsorship (Open to all).** **(Founder, 2026-12-02)** With the box ticked, Sponsorship offered jobs still come first. **(Call)**
 - **Matching (code, no AI):** a job matches when all of these hold:
   - its category is one of the user's categories;
   - its title matches one of their job titles;
@@ -175,7 +176,6 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
     3. if there's neither, seniority isn't used for matching.
 
     For display and filters, a job that only states years gets a level from these bands: 0–1 junior, 2–4 mid, 5–7 senior, 8+ lead. `graduate` comes only from words in the ad. **(Founder)**
-  - its label fits their visa situation. **To decide before premium is built:** this was written for four labels. With two, does someone who needs a visa see only Sponsorship offered jobs, or Open to all jobs too? `profiles.visa_status` is kept for this.
 
   **(Founder: education and experience including level; Call: the mechanics)**
 - **"Asks for" line (Founder, 2026-11-30):** labels judge the job, not the candidate, so channel posts and job pages also show what the employer asks for: the years of experience the labeller read, and common certificates (ACA/ACCA/CIMA as one accountancy qualification, CIPD, PRINCE2, PMP, CFA, NEBOSH, IOSH, CSCS, and Food Safety / HACCP with a level). Certificates the ad calls optional are left out. Degrees are not shown yet: ads mention them in founder bios and "nice to haves", so the reading was wrong too often. Not part of the label.
