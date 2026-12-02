@@ -14,7 +14,7 @@ import { runs } from "@/db/schema";
 import { ukJobRows } from "@/lib/collect/plan";
 import { closeJobsOfIneligibleEmployers, collectSource, deleteClosedJobs, loadSourcesToCollect, type CollectResult, type Source } from "@/lib/collect/store";
 import { runQueues } from "@/lib/discovery/runner";
-import { labelJobs, loadLabelContext } from "@/lib/label/store";
+import { labelJobs } from "@/lib/label/store";
 import { READERS, type SourceSystem } from "@/lib/sources";
 import { postNewJobs } from "@/lib/telegram/channel";
 import { sendTelegram } from "@/lib/telegram/send";
@@ -71,8 +71,8 @@ async function main(): Promise<number> {
     );
 
     const deleted = apply ? await deleteClosedJobs(db, new Date(Date.now() - KEEP_CLOSED_DAYS * 86_400_000)) : 0;
-    // Label new and edited jobs (and all jobs after a rules change) straight away.
-    const labels = apply ? await labelJobs(db, await loadLabelContext(), new Date()) : null;
+    // Label new and edited jobs (and all jobs after a labeller version change) straight away.
+    const labels = apply ? await labelJobs(db, new Date()) : null;
     // Post new visa-relevant jobs to the channel; a Telegram problem never fails the collection.
     const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHANNEL_ID: channel } = process.env;
     const posted =

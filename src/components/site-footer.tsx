@@ -12,7 +12,7 @@ export function SiteFooter() {
           >
             Open Government Licence v3.0
           </a>
-          : the Home Office register of licensed sponsors, the Immigration Rules, and the ONS occupation classification and place names.
+          : the Home Office register of licensed sponsors and the ONS place names.
         </p>
       </div>
     </footer>

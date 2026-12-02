@@ -1,25 +1,24 @@
-// Labels collected jobs (blueprint step 4) with the active rule set. Collection runs this too, after
-// each 6-hourly read; run it by hand to review labels or after a rules import.
+// Labels collected jobs (blueprint step 4). Collection runs this too, after each 6-hourly read; run
+// it by hand to review labels.
 //
 //   npm run label                    dry run: label every live job in memory, report, write nothing
-//   npm run label -- --apply         label the jobs that need it (new, edited, or older rule set)
-//   npm run label -- --apply --all   relabel every live job (after changing the labeller's code)
+//   npm run label -- --apply         label the jobs that need it (new, edited, or older labeller version)
+//   npm run label -- --apply --all   relabel every live job
 //   options: --samples=5 (example jobs shown per label in the dry run)
 import { isNull, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { jobs, sponsors } from "@/db/schema";
-import { labelJob } from "@/lib/label/label-job";
-import { labelJobs, loadLabelContext } from "@/lib/label/store";
+import { LABELLER_VERSION, labelJob } from "@/lib/label/label-job";
+import { labelJobs } from "@/lib/label/store";
 
 const apply = process.argv.includes("--apply");
 const samples = Number(process.argv.find((a) => a.startsWith("--samples="))?.split("=")[1] ?? "5");
 
 async function main(): Promise<number> {
-  const ctx = await loadLabelContext();
-  console.log(`Labelling with rule set ${ctx.version} — ${apply ? "APPLY" : "dry run"}`);
+  console.log(`Labelling with labeller version ${LABELLER_VERSION} — ${apply ? "APPLY" : "dry run"}`);
 
   if (apply) {
-    const stats = await labelJobs(db, ctx, new Date(), { all: process.argv.includes("--all") });
+    const stats = await labelJobs(db, new Date(), { all: process.argv.includes("--all") });
     console.log(stats);
     return 0;
   }
@@ -33,7 +32,7 @@ async function main(): Promise<number> {
   const byReason: Record<string, number> = {};
   const examples: Record<string, string[]> = {};
   for (const r of rows) {
-    const f = labelJob(r, r, ctx);
+    const f = labelJob(r, r);
     byLabel[f.label] = (byLabel[f.label] ?? 0) + 1;
     byReason[f.label_reason] = (byReason[f.label_reason] ?? 0) + 1;
     const list = (examples[f.label] ??= []);

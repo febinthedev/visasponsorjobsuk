@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { job_sources, jobs, sponsors } from "@/db/schema";
-import { buildOccupationIndex } from "./occupation";
+import { LABELLER_VERSION } from "./label-job";
 import { labelJobs } from "./store";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -17,14 +17,6 @@ async function inRollback(fn: (tx: Tx) => Promise<void>) {
 }
 afterAll(async () => {
   await db.$client.end();
-});
-
-const ctx = (version = "r-test") => ({
-  version,
-  index: buildOccupationIndex(
-    [{ soc_code: "2134", is_eligible: true, going_rate: 54700, new_entrant_going_rate: 38300 }],
-    [{ title_normalised: "software engineer", soc_code: "2134" }],
-  ),
 });
 
 async function addJobs(tx: Tx, rating: string, ads: { title: string; text: string }[]) {
@@ -55,11 +47,11 @@ describe("labelJobs", () => {
         { title: "Software Engineer", text: "We do not sponsor visas." },
       ]);
       const now = new Date("2026-11-28T12:00:00Z");
-      const r = await labelJobs(tx, ctx(), now, { jobIds: ids });
+      const r = await labelJobs(tx, now, { jobIds: ids });
       expect(r).toMatchObject({ labelled: 3, by_label: { sponsorship_offered: 1, open_to_all: 2 } });
 
       const [a, b, c] = await stored(tx, ids);
-      expect(a).toMatchObject({ label: "open_to_all", label_reason: "no_offer", salary_min: 60000, soc_code: "2134", rules_version: "r-test", labelled_at: now, category: "software_it" });
+      expect(a).toMatchObject({ label: "open_to_all", label_reason: "no_offer", salary_min: 60000, rules_version: LABELLER_VERSION, labelled_at: now, category: "software_it" });
       expect(b).toMatchObject({ label: "sponsorship_offered", label_evidence: "We do sponsor visas!" });
       expect(c).toMatchObject({ label: "open_to_all", label_reason: "sponsorship_denied" });
     });
@@ -68,26 +60,28 @@ describe("labelJobs", () => {
   it("uses the employer's licence rating", async () => {
     await inRollback(async (tx) => {
       const ids = await addJobs(tx, "b", [{ title: "Software Engineer", text: "We do sponsor visas!" }]);
-      await labelJobs(tx, ctx(), new Date(), { jobIds: ids });
+      await labelJobs(tx, new Date(), { jobIds: ids });
       expect((await stored(tx, ids))[0]).toMatchObject({ label: "open_to_all", label_reason: "employer_not_a_rated" });
     });
   });
 
-  it("leaves jobs labelled with the current rules alone, and relabels them when the rule set changes", async () => {
+  // Changing LABELLER_VERSION relabels every live job at the next collection.
+  it("leaves jobs labelled by this labeller version alone, and relabels those labelled by an older one", async () => {
     await inRollback(async (tx) => {
       const ids = await addJobs(tx, "a", [{ title: "Software Engineer", text: "Salary: £60,000 per annum" }]);
-      await labelJobs(tx, ctx("r-one"), new Date("2026-11-28"), { jobIds: ids });
-      expect((await labelJobs(tx, ctx("r-one"), new Date("2026-11-29"), { jobIds: ids })).labelled).toBe(0);
-      expect((await labelJobs(tx, ctx("r-two"), new Date("2026-11-30"), { jobIds: ids })).labelled).toBe(1);
-      expect((await stored(tx, ids))[0]).toMatchObject({ rules_version: "r-two", labelled_at: new Date("2026-11-30") });
+      await labelJobs(tx, new Date("2026-11-28"), { jobIds: ids });
+      expect((await labelJobs(tx, new Date("2026-11-29"), { jobIds: ids })).labelled).toBe(0);
+      await tx.update(jobs).set({ rules_version: "r-da16d18e" }).where(inArray(jobs.id, ids)); // the last rule set's version
+      expect((await labelJobs(tx, new Date("2026-11-30"), { jobIds: ids })).labelled).toBe(1);
+      expect((await stored(tx, ids))[0]).toMatchObject({ rules_version: LABELLER_VERSION, labelled_at: new Date("2026-11-30") });
     });
   });
 
   it("relabels every live job when asked (after a change to the labeller's own code)", async () => {
     await inRollback(async (tx) => {
       const ids = await addJobs(tx, "a", [{ title: "Software Engineer", text: "Salary: £60,000 per annum" }]);
-      await labelJobs(tx, ctx(), new Date("2026-11-28"), { jobIds: ids });
-      expect((await labelJobs(tx, ctx(), new Date("2026-11-29"), { jobIds: ids, all: true })).labelled).toBe(1);
+      await labelJobs(tx, new Date("2026-11-28"), { jobIds: ids });
+      expect((await labelJobs(tx, new Date("2026-11-29"), { jobIds: ids, all: true })).labelled).toBe(1);
     });
   });
 
@@ -95,7 +89,7 @@ describe("labelJobs", () => {
     await inRollback(async (tx) => {
       const ids = await addJobs(tx, "a", [{ title: "Software Engineer", text: "" }]);
       await tx.update(jobs).set({ closed_at: new Date() }).where(eq(jobs.id, ids[0]));
-      expect((await labelJobs(tx, ctx(), new Date(), { jobIds: ids })).labelled).toBe(0);
+      expect((await labelJobs(tx, new Date(), { jobIds: ids })).labelled).toBe(0);
     });
   });
 });

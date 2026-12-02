@@ -45,12 +45,10 @@ const pkCols = (table: string) => {
 };
 
 describe("schema", () => {
-  it("has exactly the 12 approved tables", () => {
+  // The going-rate and job-title tables went with Likely eligible (founder 2026-12-01).
+  it("has exactly the 9 approved tables", () => {
     expect(tables.map((t) => cfg(t).name).sort()).toEqual(
-      [
-        "alerts_sent", "discovery_checks", "job_sources", "jobs", "occupation_titles", "occupations",
-        "passes", "profiles", "rule_sets", "runs", "saved_jobs", "sponsors",
-      ].sort(),
+      ["alerts_sent", "discovery_checks", "job_sources", "jobs", "passes", "profiles", "runs", "saved_jobs", "sponsors"].sort(),
     );
   });
 
@@ -135,7 +133,7 @@ describe("schema", () => {
       for (const v of ["likely_eligible", "excluded"]) expect(s).not.toContain(v);
     });
 
-    it("records why a label was given and by which rules", () => {
+    it("records why a label was given and by which labeller version", () => {
       for (const c of ["label_reason", "rules_version", "labelled_at", "label_evidence"]) {
         expect(column("jobs", c), c).toBeDefined();
       }
@@ -170,20 +168,13 @@ describe("schema", () => {
       expect(column("jobs", "search_vector").generated).toBeDefined();
     });
 
+    it("has no occupation code (removed with Likely eligible)", () => {
+      expect(() => column("jobs", "soc_code")).toThrow(/not found/);
+    });
+
     it("cascades from its source and sponsor", () => {
       expect(fk("jobs", "source_id")).toEqual({ to: "job_sources", onDelete: "cascade" });
       expect(fk("jobs", "sponsor_id")).toEqual({ to: "sponsors", onDelete: "cascade" });
-    });
-  });
-
-  describe("rules data", () => {
-    it("allows only one active rule set", () => {
-      const idx = byName("rule_sets").indexes.find((i) => i.config.unique);
-      expect(idx?.config.where).toBeDefined();
-    });
-
-    it("links occupation titles to occupations", () => {
-      expect(fk("occupation_titles", "soc_code")).toEqual({ to: "occupations", onDelete: "cascade" });
     });
   });
 

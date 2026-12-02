@@ -71,20 +71,25 @@ Done 2026-12-02:
 ## Stage 2: remove the going-rate and title-coding machinery
 
 **Code**
-- [ ] Delete `src/lib/rules/` (`gov-uk`, `ons`, `store`, `xlsx` and their 4 test files) and `scripts/rules-import.ts`. Remove the `rules:import` script from `package.json`.
-- [ ] Delete `src/lib/label/occupation.ts` and its tests (title tidying, the modern-title table, the one-word list, `roleFirst`).
-- [ ] `src/lib/label/store.ts`: no more loading of rule sets or the occupation index. `rules_version` keeps its name, but stores a version number set in the labeller's code. Changing that number makes the next collection relabel every job, so `--all` is no longer needed after each labeller change.
-- [ ] `src/lib/label/category.ts`: categories from title words only (drop the occupation-code fallback). Measured on 2026-12-02: without the fallback, 198 of 7,529 live jobs (2 of the 202 Sponsorship offered) would move to Other (1,946 → 2,144). Add title words for the common ones first ("architect", "DBA", "product owner", "general practitioner", "support specialist", "relationship manager", "delivery manager", "bid manager"), each with a test, then measure again.
-- [ ] `scripts/label.ts`: no rule set to report.
-- [ ] `package.json`: remove `fflate` (only the rules import used it).
-- [ ] `src/components/site-footer.tsx`: credit only what's still used: the sponsor register and the ONS place names, no longer the Immigration Rules or the ONS occupation classification.
-- [ ] `src/db/schema.ts`: remove `rule_sets`, `occupations`, `occupation_titles` and `jobs.soc_code` (its index and its link to `occupations`).
-- [ ] Tests: update `label-job`, `category`, `label/store.db`, `queries.db`, `schema`.
+- [x] Delete `src/lib/rules/` (`gov-uk`, `ons`, `store`, `xlsx` and their 4 test files) and `scripts/rules-import.ts`. Remove the `rules:import` script from `package.json`.
+- [x] Delete `src/lib/label/occupation.ts` and its tests (title tidying, the modern-title table, the one-word list, `roleFirst`).
+- [x] `src/lib/label/store.ts`: no more loading of rule sets or the occupation index. `rules_version` keeps its name, but stores a version number set in the labeller's code. Changing that number makes the next collection relabel every job, so `--all` is no longer needed after each labeller change.
+- [x] `src/lib/label/category.ts`: categories from title words only (drop the occupation-code fallback). Measured on 2026-12-02: without the fallback, 198 of 7,529 live jobs (2 of the 202 Sponsorship offered) would move to Other (1,946 → 2,144). Add title words for the common ones first ("architect", "DBA", "product owner", "general practitioner", "support specialist", "relationship manager", "delivery manager", "bid manager"), each with a test, then measure again.
+  Done 2026-12-02:
+  - added words for architects, product owners, delivery managers, DBAs, information security, desktop and systems support; sonographers, dietitians, GPs and paediatricians; underwriters, paraplanners and credit managers; new business and bid managers, retail and shop assistants; community and campaign managers; naval architects, machinists, steelworkers and production planners;
+  - "relationship manager" was left out: in these ads it's sometimes lending, sometimes sales;
+  - "retail", "cashier" and "technical support" were tried and narrowed: they moved "Legal Cashier", "Senior Product Manager (Retail Media)" and hardware support engineers to the wrong category;
+  - measured on the 7,526 live jobs: Other goes from 1,953 to 2,058; no label or salary changes. Most of the jobs moving to Other had a wrong code ("Shift Leader" as healthcare, "Research Associate, Library" as engineering).
+- [x] `scripts/label.ts`: no rule set to report.
+- [x] `package.json`: remove `fflate` (only the rules import used it).
+- [x] `src/components/site-footer.tsx`: credit only what's still used: the sponsor register and the ONS place names, no longer the Immigration Rules or the ONS occupation classification.
+- [x] `src/db/schema.ts`: remove `rule_sets`, `occupations`, `occupation_titles` and `jobs.soc_code` (its index and its link to `occupations`).
+- [x] Tests: update `label-job`, `category`, `label/store.db`, `queries.db`, `schema`.
 
 **Data, in this order**
 1. You push the code.
-2. You run the migration: drop `jobs.soc_code`, then `occupation_titles`, `occupations` and `rule_sets`. I'll read the generated SQL before you run it, to check the order.
-3. Run `npm run label -- --apply` straight away, so the next collection run doesn't have to relabel 7,500 jobs. The version number changed, so every job is due.
+2. `npm run label -- --apply` straight away, so the next collection run doesn't have to relabel 7,500 jobs. The version number changed, so every job is due.
+3. You run the migration (`drizzle/20261202213808_gorgeous_wilson_fisk`). Checked: it drops the two links to `occupations`, then `occupation_titles`, `occupations` and `rule_sets`, then the `soc_code` index and column. Run it only after the push, and not while a collection run is going (they start at 00:30, 06:30, 12:30 and 18:30 UTC): the old code reads `rule_sets`.
 
 ## Stage 3: other unused columns and starter files
 

@@ -1,29 +1,17 @@
-// Database side of labelling: load the active rule set and occupation index, then label every live
-// job that needs it — new jobs, edited jobs (collection clears their label) and, when the active
-// rule set changes, every job labelled under the old one.
+// Database side of labelling: label every live job that needs it — new jobs, edited jobs
+// (collection clears their label) and, when LABELLER_VERSION changes, every job labelled by an
+// older version.
 import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { db } from "@/db";
-import { jobs, occupation_titles, occupations, rule_sets, sponsors } from "@/db/schema";
-import { labelJob, type LabelContext } from "./label-job";
-import { buildOccupationIndex } from "./occupation";
+import { jobs, sponsors } from "@/db/schema";
+import { LABELLER_VERSION, labelJob } from "./label-job";
 
 type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export async function loadLabelContext(conn: Db = db): Promise<LabelContext> {
-  const [active] = await conn.select().from(rule_sets).where(eq(rule_sets.is_active, true));
-  if (!active) throw new Error("No active rule set: run npm run rules:import -- --apply first");
-  const occs = await conn
-    .select({ soc_code: occupations.soc_code, is_eligible: occupations.is_eligible, going_rate: occupations.going_rate, new_entrant_going_rate: occupations.new_entrant_going_rate })
-    .from(occupations);
-  const titles = await conn.select({ title_normalised: occupation_titles.title_normalised, soc_code: occupation_titles.soc_code }).from(occupation_titles);
-  return { version: active.version, index: buildOccupationIndex(occs, titles) };
-}
-
 export type LabelStats = { labelled: number; by_label: Record<string, number>; by_reason: Record<string, number> };
 
-// all: relabel every live job, e.g. after a change to the labeller's own code (rules_version only
-// tracks the rule set, not the code).
-export async function labelJobs(conn: Db, ctx: LabelContext, now: Date, opts: { jobIds?: number[]; all?: boolean } = {}): Promise<LabelStats> {
+// all: relabel every live job, even those labelled by this version.
+export async function labelJobs(conn: Db, now: Date, opts: { jobIds?: number[]; all?: boolean } = {}): Promise<LabelStats> {
   const due = await conn
     .select({ id: jobs.id, title: jobs.title, description_text: jobs.description_text, listed_salary: jobs.listed_salary, rating: sponsors.rating })
     .from(jobs)
@@ -31,14 +19,14 @@ export async function labelJobs(conn: Db, ctx: LabelContext, now: Date, opts: { 
     .where(
       and(
         isNull(jobs.closed_at),
-        opts.all ? undefined : or(isNull(jobs.label), isNull(jobs.rules_version), ne(jobs.rules_version, ctx.version)),
+        opts.all ? undefined : or(isNull(jobs.label), isNull(jobs.rules_version), ne(jobs.rules_version, LABELLER_VERSION)),
         opts.jobIds ? inArray(jobs.id, opts.jobIds) : undefined,
       ),
     );
 
   const stats: LabelStats = { labelled: 0, by_label: {}, by_reason: {} };
   for (const job of due) {
-    const fields = labelJob(job, { rating: job.rating }, ctx);
+    const fields = labelJob(job, { rating: job.rating });
     await conn.update(jobs).set({ ...fields, labelled_at: now }).where(eq(jobs.id, job.id));
     stats.labelled++;
     stats.by_label[fields.label] = (stats.by_label[fields.label] ?? 0) + 1;

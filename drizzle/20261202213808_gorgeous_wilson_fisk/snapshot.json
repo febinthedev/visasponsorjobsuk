@@ -1,0 +1,272 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f474e292-de8a-4705-b655-7270d6cd52bb",
+  "prevIds": [
+    "415e2b81-9cd0-4133-b590-dc155d2c566e"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "jobs"
+      ],
+      "writes": [
+        "s|fk|public.jobs.jobs_soc_code_occupations_soc_code_fkey",
+        "n|fk|public.jobs.jobs_soc_code_occupations_soc_code_fkey",
+        "e|fk|public.jobs.jobs_soc_code_occupations_soc_code_fkey",
+        "n|con|public.jobs.jobs_soc_code_occupations_soc_code_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public",
+        "e|col|public.jobs.soc_code"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "occupation_titles"
+      ],
+      "writes": [
+        "s|fk|public.occupation_titles.occupation_titles_soc_code_occupations_soc_code_fkey",
+        "n|fk|public.occupation_titles.occupation_titles_soc_code_occupations_soc_code_fkey",
+        "e|fk|public.occupation_titles.occupation_titles_soc_code_occupations_soc_code_fkey",
+        "n|con|public.occupation_titles.occupation_titles_soc_code_occupations_soc_code_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.occupation_titles",
+        "n|sch|public",
+        "e|col|public.occupation_titles.soc_code"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "occupation_titles"
+      ],
+      "writes": [
+        "s|tbl|public.occupation_titles",
+        "n|tbl|public.occupation_titles",
+        "e|tbl|public.occupation_titles",
+        "n|rel|public.occupation_titles",
+        "n|type|public.occupation_titles"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "occupations"
+      ],
+      "writes": [
+        "s|tbl|public.occupations",
+        "n|tbl|public.occupations",
+        "e|tbl|public.occupations",
+        "n|rel|public.occupations",
+        "n|type|public.occupations"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "rule_sets"
+      ],
+      "writes": [
+        "s|tbl|public.rule_sets",
+        "n|tbl|public.rule_sets",
+        "e|tbl|public.rule_sets",
+        "n|rel|public.rule_sets",
+        "n|type|public.rule_sets"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "jobs",
+        "jobs_soc_code_index"
+      ],
+      "writes": [
+        "s|idx|public.jobs_soc_code_index",
+        "n|idx|public.jobs_soc_code_index",
+        "e|idx|public.jobs_soc_code_index",
+        "n|rel|public.jobs_soc_code_index"
+      ],
+      "reads": [
+        "e|tbl|public.jobs",
+        "n|sch|public",
+        "e|col|public.jobs.soc_code"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "soc_code"
+      ],
+      "writes": [
+        "s|col|public.jobs.soc_code",
+        "n|col|public.jobs.soc_code",
+        "e|col|public.jobs.soc_code"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"occupation_titles\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"occupations\"]"
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"rule_sets\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"jobs\",\"soc_code\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupation_titles\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupation_titles\",\"title_normalised\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupation_titles\",\"soc_code\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupations\",\"soc_code\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupations\",\"title\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupations\",\"is_eligible\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupations\",\"going_rate\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupations\",\"new_entrant_going_rate\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupations\",\"source_url\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"occupations\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rule_sets\",\"version\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rule_sets\",\"general_threshold\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rule_sets\",\"new_entrant_threshold\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rule_sets\",\"effective_from\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rule_sets\",\"source_url\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rule_sets\",\"notes\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rule_sets\",\"is_active\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"rule_sets\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"jobs_soc_code_index\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"occupation_titles_soc_code_index\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"rule_sets_one_active_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"jobs\",\"jobs_soc_code_occupations_soc_code_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"occupation_titles\",\"occupation_titles_soc_code_occupations_soc_code_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"occupation_titles\",\"occupation_titles_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"occupations\",\"occupations_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"rule_sets\",\"rule_sets_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"occupation_titles\",\"occupation_titles_title_normalised_soc_code_unique\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"occupations\",\"occupations_soc_code_check\"]"
+    }
+  ]
+}

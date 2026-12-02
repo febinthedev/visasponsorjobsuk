@@ -14,7 +14,6 @@ import {
   text,
   timestamp,
   unique,
-  uniqueIndex,
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
@@ -147,65 +146,6 @@ export const discovery_checks = pgTable.withRLS(
   ],
 );
 
-// ── C. Home Office rules (data, not code) ───────────────────────────────────
-
-export const rule_sets = pgTable.withRLS(
-  "rule_sets",
-  {
-    // Name of this set of Home Office figures, e.g. "2025-07"; stored on each job it labelled.
-    version: text().primaryKey(),
-    // Skilled Worker general minimum salary (£ per year).
-    general_threshold: integer().notNull(),
-    // Lower minimum salary for new entrants (£ per year).
-    new_entrant_threshold: integer().notNull(),
-    // Date these figures took effect.
-    effective_from: date().notNull(),
-    // gov.uk page the figures were copied from.
-    source_url: text().notNull(),
-    // Anything worth remembering about this rule set.
-    notes: text(),
-    // True for the one rule set currently used to label jobs.
-    is_active: boolean().notNull().default(false),
-    // When this rule set was added.
-    created_at: createdAt(),
-  },
-  (t) => [uniqueIndex("rule_sets_one_active_idx").on(t.is_active).where(sql`${t.is_active}`)],
-);
-
-export const occupations = pgTable.withRLS(
-  "occupations",
-  {
-    // 4-digit SOC 2020 occupation code.
-    soc_code: text().primaryKey(),
-    // Official occupation title for the code.
-    title: text().notNull(),
-    // True if this occupation can be sponsored under Skilled Worker.
-    is_eligible: boolean().notNull(),
-    // Minimum salary for this occupation (£ per year).
-    going_rate: integer(),
-    // Lower going rate for new entrants (£ per year).
-    new_entrant_going_rate: integer(),
-    // gov.uk page these figures came from.
-    source_url: text().notNull(),
-    // When this row was last updated.
-    updated_at: createdAt(),
-  },
-  (t) => [check("occupations_soc_code_check", sql`${t.soc_code} ~ '^[0-9]{4}$'`)],
-);
-
-export const occupation_titles = pgTable.withRLS(
-  "occupation_titles",
-  {
-    // Internal row ID.
-    id: id(),
-    // A job title from the ONS coding index, lowercased and cleaned for matching.
-    title_normalised: text().notNull(),
-    // The occupation code that job title maps to.
-    soc_code: text().notNull().references(() => occupations.soc_code, { onDelete: "cascade" }),
-  },
-  (t) => [unique().on(t.title_normalised, t.soc_code), index().on(t.soc_code)],
-);
-
 // ── B. Jobs ─────────────────────────────────────────────────────────────────
 
 export const jobs = pgTable.withRLS(
@@ -257,8 +197,6 @@ export const jobs = pgTable.withRLS(
     seniority: text().notNull().default("unknown"),
     // Years of experience the ad asks for, if stated.
     min_years_experience: integer(),
-    // Occupation code the job title was matched to (empty = no confident match).
-    soc_code: text().references(() => occupations.soc_code, { onDelete: "set null" }),
 
     // Sponsorship label: sponsorship_offered or open_to_all.
     // Empty = collected but not yet labelled; unlabelled jobs are hidden everywhere on the site.
@@ -267,7 +205,7 @@ export const jobs = pgTable.withRLS(
     label_reason: text(),
     // The phrase from the ad that triggered the label, if any.
     label_evidence: text(),
-    // Which rule set was used to label this job.
+    // Which version of the labeller labelled this job (LABELLER_VERSION in src/lib/label/label-job.ts).
     rules_version: text(),
     // When the label was last worked out.
     labelled_at: ts(),
@@ -298,7 +236,6 @@ export const jobs = pgTable.withRLS(
   (t) => [
     unique().on(t.source_id, t.external_id),
     index().on(t.sponsor_id),
-    index().on(t.soc_code),
     index("jobs_live_label_posted_idx").on(t.label, t.posted_at.desc()).where(sql`${t.closed_at} is null`),
     index("jobs_live_category_idx").on(t.category).where(sql`${t.closed_at} is null`),
     index("jobs_closed_at_idx").on(t.closed_at).where(sql`${t.closed_at} is not null`),
