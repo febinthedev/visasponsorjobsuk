@@ -63,6 +63,11 @@ The labeller, site and channel switch to two labels. The table structure doesn't
    4. You put its ID in `TELEGRAM_CHANNEL_ID`, in `.env.local` and in the GitHub secret.
    5. `npm run channel:post` posts the live Sponsorship offered jobs, one every 3.5 s, each with its message ID.
 
+Done 2026-12-02:
+- 7,526 live jobs relabelled: 200 Sponsorship offered, 7,326 Open to all. 11 closed jobs still had old labels, which would have failed the migration; the same labeller gave them Open to all.
+- Migration applied.
+- New channel: 200 posts, each with its message ID, none posted twice.
+
 ## Stage 2: remove the going-rate and title-coding machinery
 
 **Code**
