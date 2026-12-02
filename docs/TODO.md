@@ -1,5 +1,9 @@
 # To-do
 
+## Cleanup for the two-label site (2026-12-02)
+
+- [ ] Four stages, listed in [cleanup-plan.md](cleanup-plan.md): two labels; remove the going-rate and title-coding machinery; other unused columns and starter files; documents.
+
 ## Before deployment
 
 - [ ] **Terms of Service page.** Create the page and point the "Terms of Service" link in `src/components/login-form.tsx` to it. The link currently goes to `#`.
@@ -14,7 +18,7 @@ Checked all 212 live Sponsorship offered jobs: 193 right, 17 wrong, 2 unclear. E
 - [x] **Job duties are not offers (5 jobs).** A sentence about doing sponsorship work is not an offer: "coordinate visa and sponsorship processes" (algo1), "Familiarity with UK HR compliance and visa sponsorship" (Level Zero Health), "visa sponsorship administration" (Lupa Pets), "Own work permit, visa and sponsorship casework" (Neko Health), "Own visa sponsorship, renewals" (Rogo).
 - [x] **Decide: "should discuss this with the hiring manager" (Neudata, 2 jobs).** Decided (founder 2026-12-01): it says nothing about sponsorship, so the job is Open to all.
 - [x] **Don't quote a question.** When choosing the sentence to quote, skip questions such as "Can you sponsor visas?" (Tracebit).
-- [ ] **Delete the wrong posts from the Telegram channel.** By hand, since they were posted before message IDs were stored: Affirm, New Relic, FloQast, Systemiq, Lincoln International, HelmGuard, algo1, Level Zero Health, Lupa Pets, Neko Health, Rogo and Neudata (19 posts).
+- [ ] **Delete the wrong posts from the Telegram channel.** Updated 2026-12-01 after steps 2–4 were applied: 41 posts in all, 29 whose label changed and 12 whose job has closed. By hand, since they were posted before message IDs were stored: Affirm, New Relic, FloQast, Systemiq, Lincoln International, HelmGuard, algo1, Level Zero Health, Lupa Pets, Neko Health, Rogo and Neudata (19 posts).
 - [ ] **Remove channel posts automatically.** When a posted job closes or loses its visa label, delete its post using the stored message ID.
 
 ## Labeller fixes from the Likely eligible and new entrant audit (2026-12-01)
@@ -53,7 +57,15 @@ Read the 426 Open to all ads that mention sponsorship, visas or work permits but
 
 312 live jobs have a qualifying salary and are held back only by their title. Most need a founder decision on which occupation code a title family gets. The families with the most jobs:
 
-- [ ] **Associate** (36 jobs), **product manager** (17), **account executive** (about 18), **engineering manager** (5). Kept unclear on purpose (founder 2026-11-29). Revisit?
+Researched 2026-12-01 against the ONS coding index and the Home Office going rates:
+
+- [ ] **Product manager** (about 17 jobs). ONS gives six codes (IT, R&D and sales managers, financial and production directors, and retail sales supervisor) and codes "product owner" as IT managers only. Proposed: IT managers (2132, £55,000; new entrant £38,500).
+- [ ] **"X Lead" read as "X manager", "Head of X" as "X manager", "VP/Director of X" as "X director"**, then the usual index lookup. 15 jobs find a code, about 12 of them as Likely eligible (marketing leads ×5, implementation, client delivery, compliance, business development, bid, internal audit).
+- [ ] **Key, strategic, enterprise, territory and partner account managers** (about 5). ONS codes key and national account managers as sales accounts and business development managers only. Proposed: 3556 (£55,200).
+- [ ] **Researchers in a science or tech field** (about 4: quantum, machine learning). ONS gives science and engineering codes, plus HR officers and market research interviewers. Proposed: leave out the last two (except "market", "user" and "UX" researchers), so the strictest science rate applies (£58,700).
+- [ ] **Product designer** (5). ONS codes it as a non-eligible design code (3429) meant for physical products; UX and UI designers are web design professionals (2141, £43,800). Proposed: 2141 when the ad is about digital design (mentions UX, UI or Figma).
+- [ ] **Account executive** (about 18). ONS codes "enterprise account executive" as business sales executives (3552), which isn't eligible. Proposed: not eligible, as ONS has it.
+- [ ] **Associate** (36) and **engineering manager** (5): kept unclear (founder 2026-11-29). ONS mixes solicitor, finance and warehouse work for the first, and IT, factory and garage for the second.
 - [ ] **Account manager** (8): key, strategic, enterprise, territory and partner account managers.
 - [ ] **"… Lead", "Head of …", "VP …", "Director of …"** (about 40 not found): "Data Science Lead", "Head of Data", "VP, Sales EMEA".
 - [ ] **Product designer** (5): digital product design at software firms. The index gives a manufacturing design code.
