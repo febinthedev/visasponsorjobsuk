@@ -2,8 +2,8 @@
 // UK jobs, add new ones, update edited ones (they're re-labelled), close ones that disappeared.
 // Also closes jobs of employers that left the register or became agencies, and deletes jobs
 // closed more than 7 days ago, then labels new and edited jobs (src/lib/label), then posts new
-// Sponsorship offered and Likely eligible jobs to the Telegram channel (when TELEGRAM_BOT_TOKEN and
-// TELEGRAM_CHANNEL_ID are set).
+// Sponsorship offered jobs to the Telegram channel (when TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID
+// are set).
 //
 //   npm run collect                 dry run: read the boards and report UK job counts, write nothing
 //   npm run collect -- --apply      write

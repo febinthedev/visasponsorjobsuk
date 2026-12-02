@@ -1,0 +1,1 @@
+ALTER TABLE "jobs" DROP CONSTRAINT "jobs_label_check", ADD CONSTRAINT "jobs_label_check" CHECK ("label" in ('sponsorship_offered', 'open_to_all'));

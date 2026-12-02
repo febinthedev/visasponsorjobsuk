@@ -21,7 +21,6 @@ afterAll(async () => {
 
 const ctx = (version = "r-test") => ({
   version,
-  rules: { general_threshold: 41700, new_entrant_threshold: 33400 },
   index: buildOccupationIndex(
     [{ soc_code: "2134", is_eligible: true, going_rate: 54700, new_entrant_going_rate: 38300 }],
     [{ title_normalised: "software engineer", soc_code: "2134" }],
@@ -57,10 +56,10 @@ describe("labelJobs", () => {
       ]);
       const now = new Date("2026-11-28T12:00:00Z");
       const r = await labelJobs(tx, ctx(), now, { jobIds: ids });
-      expect(r).toMatchObject({ labelled: 3, by_label: { likely_eligible: 1, sponsorship_offered: 1, open_to_all: 1 } });
+      expect(r).toMatchObject({ labelled: 3, by_label: { sponsorship_offered: 1, open_to_all: 2 } });
 
       const [a, b, c] = await stored(tx, ids);
-      expect(a).toMatchObject({ label: "likely_eligible", label_reason: "meets_threshold", salary_min: 60000, soc_code: "2134", rules_version: "r-test", labelled_at: now, category: "software_it" });
+      expect(a).toMatchObject({ label: "open_to_all", label_reason: "no_offer", salary_min: 60000, soc_code: "2134", rules_version: "r-test", labelled_at: now, category: "software_it" });
       expect(b).toMatchObject({ label: "sponsorship_offered", label_evidence: "We do sponsor visas!" });
       expect(c).toMatchObject({ label: "open_to_all", label_reason: "sponsorship_denied" });
     });

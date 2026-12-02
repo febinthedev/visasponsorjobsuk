@@ -8,16 +8,16 @@ import { matchOccupation, type OccupationIndex } from "./occupation";
 import { readSalary } from "./salary";
 import { readSponsorship } from "./sponsorship";
 
-export type LabelContext = { version: string; rules: { general_threshold: number; new_entrant_threshold: number }; index: OccupationIndex };
+export type LabelContext = { version: string; index: OccupationIndex };
 
-export function labelJob(job: { title: string; description_text: string; listed_salary?: string | null }, sponsor: { rating: string | null; routes: string[] }, ctx: LabelContext) {
+export function labelJob(job: { title: string; description_text: string; listed_salary?: string | null }, sponsor: { rating: string | null }, ctx: LabelContext) {
   const jobType = readJobType(job.title, job.description_text);
   // The salary the hiring system lists apart from the ad comes first (founder 2026-11-30).
   const listed = job.listed_salary ? readSalary(job.listed_salary, jobType.hours_per_week) : null;
   const salary = listed ?? readSalary(`${job.title}\n${job.description_text}`, jobType.hours_per_week);
   const occupation = matchOccupation(job.title, ctx.index);
   const soc_code = occupation.result === "matched" ? occupation.occupation.soc_code : null;
-  const decision = decideLabel({ sponsor, sponsorship: readSponsorship(job.description_text), occupation, salary, jobType, rules: ctx.rules });
+  const decision = decideLabel({ sponsor, sponsorship: readSponsorship(job.description_text) });
 
   return {
     category: readCategory(job.title, soc_code),

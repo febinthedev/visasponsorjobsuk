@@ -30,7 +30,8 @@ export const CATEGORIES = ["healthcare", "software_it", "engineering", "finance"
 // Empty list = the ad did not say. Combinations are allowed, e.g. {full_time, fixed_term}.
 export const EMPLOYMENT_TYPES = ["full_time", "part_time", "fixed_term", "zero_hours", "freelance", "early_careers"] as const;
 export const SENIORITIES = ["graduate", "junior", "mid", "senior", "lead", "unknown"] as const;
-export const LABELS = ["sponsorship_offered", "likely_eligible", "likely_eligible_new_entrant", "open_to_all"] as const;
+// Two labels only (founder 2026-12-01): Likely eligible and its new-entrant version were dropped.
+export const LABELS = ["sponsorship_offered", "open_to_all"] as const;
 export const ROLES = ["user", "admin"] as const;
 export const EDUCATION_LEVELS = ["gcse", "a_level", "bachelors", "masters", "phd", "other"] as const;
 export const VISA_STATUSES = ["student", "graduate", "skilled_worker", "other_visa", "no_visa_needed"] as const;
@@ -67,7 +68,7 @@ export const sponsors = pgTable.withRLS(
     // Rating of the Worker licence (the one covering Skilled Worker): a (incl. Premium / SME+),
     // b (downgraded; generally can't sponsor new workers) or provisional (UK Expansion Worker).
     // Empty = only a Temporary Worker licence, or a rating we didn't recognise. Only "a" can earn
-    // the Sponsorship offered / Likely eligible labels.
+    // the Sponsorship offered label.
     rating: text(),
     // True if this employer is a recruitment/staffing agency; agencies are never scraped.
     is_agency: boolean().notNull().default(false),
@@ -259,7 +260,7 @@ export const jobs = pgTable.withRLS(
     // Occupation code the job title was matched to (empty = no confident match).
     soc_code: text().references(() => occupations.soc_code, { onDelete: "set null" }),
 
-    // Sponsorship label: sponsorship_offered, likely_eligible, likely_eligible_new_entrant or open_to_all.
+    // Sponsorship label: sponsorship_offered or open_to_all.
     // Empty = collected but not yet labelled; unlabelled jobs are hidden everywhere on the site.
     label: text(),
     // Which rule decided the label.
@@ -280,7 +281,7 @@ export const jobs = pgTable.withRLS(
     // When the job disappeared from the feed (empty = live). Deleted 7 days later.
     closed_at: ts(),
     // When the job was posted to the Telegram channel (empty = not posted). Only Sponsorship offered
-    // and Likely eligible jobs are posted (founder 2026-11-30).
+    // jobs are posted (founder 2026-12-01).
     channel_posted_at: ts(),
     // The post's message ID in the channel, so the post can be deleted later. Empty for jobs posted
     // before 2026-12-01, when IDs weren't kept.

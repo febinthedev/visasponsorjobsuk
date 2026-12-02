@@ -4,12 +4,12 @@ import { filtersHref, type Filters } from "@/lib/jobs/filters";
 import { LABEL_INFO } from "@/lib/jobs/labels";
 import { JobLabel } from "./job-label";
 
-// The four labels with what each means and how many jobs have it right now. Each is a link that
+// The two labels with what each means and how many jobs have it right now. Each is a link that
 // shows that label's jobs (the home page starts on Sponsorship offered).
 export function LabelKey({ filters, counts }: { filters: Filters; counts: Record<string, number> }) {
   return (
     <nav aria-label="Filter by sponsorship label">
-      <ul className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2">
         {LABELS.map((label) => {
           const active = filters.labels.length === 1 && filters.labels[0] === label;
           const n = counts[label] ?? 0;

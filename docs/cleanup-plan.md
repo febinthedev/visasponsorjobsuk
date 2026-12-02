@@ -39,24 +39,29 @@ Nothing removed is user data. The going rates and ONS job titles can be download
 The labeller, site and channel switch to two labels. The table structure doesn't change yet.
 
 **Code**
-- [ ] `src/lib/label/decide.ts`: keep the first three rules (refusal → Open to all; employer not A-rated → Open to all; offer → Sponsorship offered). Anything else is Open to all with a new reason such as `no_offer`. Remove the Likely eligible rules: Skilled Worker route, occupation, going rate, full time, contract length, salary thresholds, and the 37.5-hour week.
-- [ ] `src/lib/label/label-job.ts`: pass the decision only what it still needs. The occupation match stays until stage 2, for the category and `soc_code`.
-- [ ] `src/db/schema.ts`: `LABELS` becomes `sponsorship_offered`, `open_to_all`. Update the label column comments and the channel comment.
-- [ ] `src/lib/jobs/labels.ts`: remove the two Likely eligible entries from `LABEL_INFO`, `NEW_ENTRANT_HELP`, and the explanations that use going rates and thresholds (`meets_threshold`, `meets_new_entrant_threshold`, `no_skilled_worker_route`, `occupation_*`, `no_going_rate`, `not_full_time`, `contract_too_short`, `no_salary`, `salary_below_threshold`). Add the explanation for the new reason.
-- [ ] `src/app/jobs/[id]/page.tsx`: remove the new-entrant help, the occupation and threshold inputs, and the £41,700 / £33,400 fallbacks. Reword the "A guide, not immigration advice" note: labels no longer use the Home Office rules.
-- [ ] `src/lib/jobs/queries.ts`: remove the joins to `occupations` and `rule_sets`, and the fields they fill: `occupation_title`, `going_rate`, `new_entrant_going_rate`, the two thresholds, and the unused `labelled_at`.
-- [ ] `src/components/jobs/job-label.tsx`, `src/components/ui/badge.tsx`, `src/app/globals.css`: remove the `eligible` and `entrant` variants, icons and colours.
-- [ ] `src/components/jobs/label-key.tsx`: two boxes instead of four.
-- [ ] `src/app/page.tsx`: the intro still says "and which meet the Skilled Worker rules"; reword it.
-- [ ] `src/lib/telegram/job-post.ts`: post Sponsorship offered only. Remove the 🔵 and 🟣 marks and the non-offer explanation.
-- [ ] `src/lib/telegram/channel.ts`, `src/lib/telegram/run-report.ts`, `scripts/collect.ts`: update the label lists and the comments.
-- [ ] Tests: update `decide`, `label-job`, `labels`, `filters`, `job-post`, `run-report`, `channel.db` and `queries.db`.
+- [x] `src/lib/label/decide.ts`: keep the first three rules (refusal → Open to all; employer not A-rated → Open to all; offer → Sponsorship offered). Anything else is Open to all with a new reason such as `no_offer`. Remove the Likely eligible rules: Skilled Worker route, occupation, going rate, full time, contract length, salary thresholds, and the 37.5-hour week.
+- [x] `src/lib/label/label-job.ts`: pass the decision only what it still needs. The occupation match stays until stage 2, for the category and `soc_code`.
+- [x] `src/db/schema.ts`: `LABELS` becomes `sponsorship_offered`, `open_to_all`. Update the label column comments and the channel comment.
+- [x] `src/lib/jobs/labels.ts`: remove the two Likely eligible entries from `LABEL_INFO`, `NEW_ENTRANT_HELP`, and the explanations that use going rates and thresholds (`meets_threshold`, `meets_new_entrant_threshold`, `no_skilled_worker_route`, `occupation_*`, `no_going_rate`, `not_full_time`, `contract_too_short`, `no_salary`, `salary_below_threshold`). Add the explanation for the new reason.
+- [x] `src/app/jobs/[id]/page.tsx`: remove the new-entrant help, the occupation and threshold inputs, and the £41,700 / £33,400 fallbacks. Reword the "A guide, not immigration advice" note: labels no longer use the Home Office rules.
+- [x] `src/lib/jobs/queries.ts`: remove the joins to `occupations` and `rule_sets`, and the fields they fill: `occupation_title`, `going_rate`, `new_entrant_going_rate`, the two thresholds, and the unused `labelled_at`.
+- [x] `src/components/jobs/job-label.tsx`, `src/components/ui/badge.tsx`, `src/app/globals.css`: remove the `eligible` and `entrant` variants, icons and colours.
+- [x] `src/components/jobs/label-key.tsx`: two boxes instead of four.
+- [x] `src/app/page.tsx`: the intro still says "and which meet the Skilled Worker rules"; reword it.
+- [x] `src/lib/telegram/job-post.ts`: post Sponsorship offered only. Remove the 🔵 and 🟣 marks and the non-offer explanation.
+- [x] `src/lib/telegram/channel.ts`, `src/lib/telegram/run-report.ts`, `scripts/collect.ts`: update the label lists and the comments.
+- [x] Tests: update `decide`, `label-job`, `labels`, `filters`, `job-post`, `run-report`, `channel.db` and `queries.db`.
 
 **Data, in this order**
 1. You push the code.
 2. `npm run label -- --apply --all` relabels every live job. Expected: about 202 Sponsorship offered; all the rest Open to all.
 3. You run the migration, which narrows the label check to the two labels. It fails if any job still has an old label, so it must come after step 2.
-4. The channel: see "Your calls" below.
+4. The channel (founder 2026-12-02: delete it and start again):
+   1. You delete the old channel.
+   2. I clear the "posted" marks on every job. This comes before the new channel ID is set: until then, a collection run's posts fail, so nothing gets marked and nothing is posted twice.
+   3. You create the new channel and add the bot as an admin that can post.
+   4. You put its ID in `TELEGRAM_CHANNEL_ID`, in `.env.local` and in the GitHub secret.
+   5. `npm run channel:post` posts the live Sponsorship offered jobs, one every 3.5 s, each with its message ID.
 
 ## Stage 2: remove the going-rate and title-coding machinery
 
@@ -81,7 +86,7 @@ The labeller, site and channel switch to two labels. The table structure doesn't
 These were unused before the label change.
 
 - [ ] `profiles.birth_month` and its check: only for "under 26" new entrants. Never filled, and no code uses it. `visa_status` stays for premium.
-- [ ] `sponsors.company_number`, `company_number_status`, `company_checked_at`, their index and check, `COMPANY_NUMBER_STATUSES`, and the `companies_house` run kind. A Companies House lookup was never built: all 128,336 rows are empty. (Your call, below.)
+- [ ] `sponsors.company_number`, `company_number_status`, `company_checked_at`, their index and check, `COMPANY_NUMBER_STATUSES`, and the `companies_house` run kind. A Companies House lookup was never built: all 128,336 rows are empty. Founder 2026-12-02: remove.
 - [ ] `jobs.hours_per_week`: written but never read. The hours still convert hourly pay to yearly while labelling, and `hours_text` is still shown.
 - [ ] `README.md`: the create-next-app starter text. Replace it with a short one: what the project is, the npm commands, and the environment keys it needs.
 - [ ] `public/file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`: starter images; nothing uses them.
@@ -104,16 +109,15 @@ These were unused before the label change.
 - [ ] `docs/superpowers/plans/2026-11-16-job-sources-plan.md`: the finished plan for step 3, still marked "draft for founder review". Check that its founder decisions are in the blueprint, then delete it (git history keeps it).
 - [ ] **You, in `.env.local` and Vercel** (I don't touch secrets): `ANTHROPIC_API_KEY` and `PASSWORD` aren't used by any code. Remove them if nothing else needs them. `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CONTACT_EMAIL` aren't used yet either, but the Terms and Privacy pages will likely need them.
 
-## Your calls
+## Decisions (founder 2026-12-02)
 
-1. **The channel.** 173 of the 375 posts no longer fit: 168 aren't Sponsorship offered, and 5 are for jobs that have closed. Only 20 posts have a stored message ID, so the rest can only be removed by hand. Options:
-   - **(a) recommended:** delete every post (Telegram desktop can select many at once), then repost the 202 live Sponsorship offered jobs with `npm run channel:post`. Every post then has an ID, so later removals can be automatic;
-   - **(b):** delete only the 173 posts by hand.
-2. **Companies House columns** (stage 3): remove (recommended; easy to add back if that lookup is ever built), or keep.
+1. **The channel:** delete the whole channel and start a new one with Sponsorship offered jobs only (steps in stage 1).
+2. **Companies House columns:** remove (stage 3).
+3. **Database size:** the project moves to Supabase Pro soon, so the size below isn't a concern.
 
 ## Not cleanup, but you should know
 
-**Database size: 422 MB.** Supabase's free plan allows 500 MB. If you're on that plan, it's close.
+**Database size: 422 MB.** Supabase's free plan allows 500 MB. The project moves to Pro soon (founder 2026-12-02).
 - `discovery_checks` is the largest table: 175 MB, almost all of it 1.1 million "no board here" checks. They are kept so discovery doesn't ask again for 90 days.
 - `jobs` is 168 MB and `sponsors` 63 MB.
 - Stage 2 frees only about 5 MB.

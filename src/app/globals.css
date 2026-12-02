@@ -47,8 +47,6 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --color-label-offered: var(--label-offered);
-  --color-label-eligible: var(--label-eligible);
-  --color-label-entrant: var(--label-entrant);
   --color-label-open: var(--label-open);
 }
 
@@ -88,8 +86,6 @@
   /* Label colours: the one strong colour on the site, one per sponsorship label. Each passes
      4.5:1 contrast as text on the page background and on its own 8% tint. */
   --label-offered: #0b6b4b;
-  --label-eligible: #1c5fa0;
-  --label-entrant: #8f5b00;
   --label-open: #566175;
 }
 
@@ -126,8 +122,6 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
   --label-offered: #4fc79a;
-  --label-eligible: #7db4ea;
-  --label-entrant: #e2b45c;
   --label-open: #a3adbd;
 }
 

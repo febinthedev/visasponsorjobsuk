@@ -3,7 +3,7 @@
 // their careers board uses ("Airbnb"), with the register's legal name on the job page.
 import { and, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { discovery_checks, job_sources, jobs, occupations, rule_sets, sponsors } from "@/db/schema";
+import { discovery_checks, job_sources, jobs, sponsors } from "@/db/schema";
 import type { Filters, Label } from "./filters";
 
 export type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -107,16 +107,8 @@ export async function getJob(conn: Db, id: number) {
     label: jobs.label,
     label_reason: jobs.label_reason,
     label_evidence: jobs.label_evidence,
-    labelled_at: jobs.labelled_at,
     posted: sql<Date>`${newest}`.mapWith((v) => new Date(v)),
-    occupation_title: occupations.title,
-    going_rate: occupations.going_rate,
-    new_entrant_going_rate: occupations.new_entrant_going_rate,
-    general_threshold: rule_sets.general_threshold,
-    new_entrant_threshold: rule_sets.new_entrant_threshold,
   })
-    .leftJoin(occupations, eq(occupations.soc_code, jobs.soc_code))
-    .leftJoin(rule_sets, eq(rule_sets.version, jobs.rules_version))
     .where(and(eq(jobs.id, id), isNull(jobs.closed_at), isNotNull(jobs.label)));
   return (row ?? null) as JobDetail | null;
 }
@@ -144,13 +136,7 @@ export type JobDetail = {
   label: Label;
   label_reason: string;
   label_evidence: string | null;
-  labelled_at: Date;
   posted: Date;
-  occupation_title: string | null;
-  going_rate: number | null;
-  new_entrant_going_rate: number | null;
-  general_threshold: number | null;
-  new_entrant_threshold: number | null;
 };
 
 // The newest jobs, to prerender at build time (Cache Components needs at least one).

@@ -20,7 +20,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">Will this job sponsor your visa?</h1>
         <p className="max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
           Every job here comes from the careers page of an employer licensed by the Home Office to sponsor visas. Each one is labelled, so you can see
-          which jobs offer sponsorship and which meet the Skilled Worker rules.
+          which jobs say they offer sponsorship.
         </p>
       </header>
 

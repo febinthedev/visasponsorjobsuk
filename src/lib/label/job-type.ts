@@ -12,7 +12,6 @@ export type JobType = {
   hours_text: string | null;
   seniority: (typeof SENIORITIES)[number];
   min_years_experience: number | null;
-  evidence: string | null; // the phrase behind a type that blocks Likely eligible
 };
 
 const EARLY = /\b(graduate|intern(ship)?|apprentice(ship)?|trainee|placement|entry[- ]level|early careers?|class of 20\d\d|20\d\d start)\b/i;
@@ -65,17 +64,10 @@ export function readJobType(title: string, text: string): JobType {
   const hours = hoursMatch && Number(hoursMatch[1]) >= 4 && Number(hoursMatch[1]) <= 60 ? Number(hoursMatch[1]) : null;
 
   const found = new Set<EmploymentType>();
-  let evidence: string | null = null;
   for (const r of RULES) {
-    const m = (r.title && title.match(r.title)) || (r.text && text.match(r.text));
-    if (!m) continue;
-    found.add(r.type);
-    if (!evidence && r.type !== "full_time" && r.type !== "early_careers") evidence = m[0];
+    if ((r.title && r.title.test(title)) || (r.text && r.text.test(text))) found.add(r.type);
   }
-  if (hours !== null && hours < 30 && !found.has("full_time")) {
-    found.add("part_time");
-    evidence ??= hoursMatch![0];
-  }
+  if (hours !== null && hours < 30 && !found.has("full_time")) found.add("part_time");
 
   let contract_months: number | null = null;
   if (found.has("fixed_term")) {
@@ -98,6 +90,5 @@ export function readJobType(title: string, text: string): JobType {
     hours_text: hours !== null ? hoursMatch![0] : null,
     seniority: seniorityFrom(title, min_years_experience),
     min_years_experience,
-    evidence,
   };
 }

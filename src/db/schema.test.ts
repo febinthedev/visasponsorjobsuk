@@ -129,12 +129,10 @@ describe("schema", () => {
       expect(uniqueCols("jobs")).toContain("source_id,external_id");
     });
 
-    it("has the four labels and no 'excluded' label", () => {
+    it("has the two labels only (founder 2026-12-01)", () => {
       const s = checkSql("jobs", "jobs_label_check");
-      for (const v of ["sponsorship_offered", "likely_eligible", "likely_eligible_new_entrant", "open_to_all"]) {
-        expect(s).toContain(`'${v}'`);
-      }
-      expect(s).not.toContain("excluded");
+      for (const v of ["sponsorship_offered", "open_to_all"]) expect(s).toContain(`'${v}'`);
+      for (const v of ["likely_eligible", "excluded"]) expect(s).not.toContain(v);
     });
 
     it("records why a label was given and by which rules", () => {

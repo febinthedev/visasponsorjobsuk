@@ -35,10 +35,6 @@ describe("readJobType: employment types", () => {
   it("stated weekly hours under 30 mean part-time", () => {
     expect(read("Care Assistant", "Hours: 16 hours per week").employment_types).toEqual(["part_time"]);
   });
-
-  it("keeps the phrase that set a blocking type, for checking labels", () => {
-    expect(read("Pharmacist", "Great team. This is a part-time role, 20 hours per week.").evidence).toBe("part-time role");
-  });
 });
 
 describe("readJobType: hours", () => {

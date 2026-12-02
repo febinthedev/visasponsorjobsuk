@@ -8,18 +8,19 @@ describe("parseFilters", () => {
 
   it("reads every filter from the URL", () => {
     expect(
-      parseFilters({ q: "  data engineer ", location: "London", label: ["sponsorship_offered", "likely_eligible"], category: "software_it", salary: "41700", remote: "1", page: "3" }),
-    ).toEqual({ q: "data engineer", location: "London", labels: ["sponsorship_offered", "likely_eligible"], category: "software_it", salary: 41700, remote: true, page: 3 });
+      parseFilters({ q: "  data engineer ", location: "London", label: ["sponsorship_offered", "open_to_all"], category: "software_it", salary: "41700", remote: "1", page: "3" }),
+    ).toEqual({ q: "data engineer", location: "London", labels: ["sponsorship_offered", "open_to_all"], category: "software_it", salary: 41700, remote: true, page: 3 });
   });
 
   it("accepts a single label as a plain string", () => {
     expect(parseFilters({ label: "open_to_all" }).labels).toEqual(["open_to_all"]);
   });
 
+  // Old links to the dropped Likely eligible labels (founder 2026-12-01) are ignored too.
   it("ignores values that aren't allowed, instead of failing", () => {
-    expect(parseFilters({ label: ["nope", "likely_eligible", "likely_eligible"], category: "astrology", salary: "lots", page: "-2", remote: "maybe" })).toEqual({
+    expect(parseFilters({ label: ["nope", "likely_eligible", "open_to_all", "open_to_all"], category: "astrology", salary: "lots", page: "-2", remote: "maybe" })).toEqual({
       ...DEFAULT_FILTERS,
-      labels: ["likely_eligible"],
+      labels: ["open_to_all"],
     });
     expect(parseFilters({ page: "999999" }).page).toBe(500);
     expect(parseFilters({ q: "x".repeat(300) }).q).toHaveLength(100);
@@ -42,7 +43,7 @@ describe("home page default (founder decision 2026-11-30)", () => {
 describe("filtersHref", () => {
   it("builds a link with only the filters that are set", () => {
     expect(filtersHref(DEFAULT_FILTERS)).toBe("/");
-    expect(filtersHref({ ...DEFAULT_FILTERS, q: "nurse", labels: ["likely_eligible"], salary: 41700 })).toBe("/?q=nurse&label=likely_eligible&salary=41700");
+    expect(filtersHref({ ...DEFAULT_FILTERS, q: "nurse", labels: ["open_to_all"], salary: 41700 })).toBe("/?q=nurse&label=open_to_all&salary=41700");
   });
 
   it("goes back to page 1 when a filter changes, but keeps the page when only the page changes", () => {

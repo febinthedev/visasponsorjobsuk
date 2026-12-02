@@ -41,40 +41,29 @@ describe("formatJobTypes", () => {
 });
 
 describe("labels", () => {
-  it("names every label and says what it means in one sentence", () => {
+  it("has the two labels, each named and explained in one sentence (founder 2026-12-01)", () => {
+    expect(Object.keys(LABEL_INFO)).toEqual(["sponsorship_offered", "open_to_all"]);
     for (const info of Object.values(LABEL_INFO)) {
       expect(info.name).toBeTruthy();
       expect(info.meaning).toMatch(/\.$/);
     }
   });
 
-  const rules = { general_threshold: 41700, new_entrant_threshold: 33400 };
-  const occupation = { title: "Programmers and software development professionals", going_rate: 54700, new_entrant_going_rate: 38300 };
-
   it("quotes the ad when the ad decided the label", () => {
-    expect(explainLabel({ reason: "sponsorship_offered", evidence: "We do sponsor visas!", salary_min: null, occupation: null, rules })).toEqual({
+    expect(explainLabel({ reason: "sponsorship_offered", evidence: "We do sponsor visas!" })).toEqual({
       text: "The ad says the employer can sponsor a visa.",
       quote: "We do sponsor visas!",
     });
-    expect(explainLabel({ reason: "sponsorship_denied", evidence: "We do not sponsor visas.", salary_min: null, occupation: null, rules }).quote).toBe("We do not sponsor visas.");
+    expect(explainLabel({ reason: "sponsorship_denied", evidence: "We do not sponsor visas." }).quote).toBe("We do not sponsor visas.");
   });
 
-  it("shows the figures when the salary decided it", () => {
-    expect(explainLabel({ reason: "meets_threshold", evidence: "£85,000 - £105,000", salary_min: 85000, occupation, rules })).toEqual({
-      text: "The job matches an eligible occupation (programmers and software development professionals). Its salary of at least £85,000 meets both the £41,700 general threshold and the £54,700 going rate for that occupation.",
-      quote: null,
-    });
-    expect(explainLabel({ reason: "meets_new_entrant_threshold", evidence: "£40,000", salary_min: 40000, occupation, rules }).text).toContain("£33,400 and £38,300");
+  it("says when the ad doesn't offer sponsorship", () => {
+    expect(explainLabel({ reason: "no_offer", evidence: null })).toEqual({ text: "The ad doesn't say the employer can sponsor a visa.", quote: null });
   });
 
   it("explains every reason the labeller can give", () => {
-    const reasons = [
-      "sponsorship_offered", "sponsorship_denied", "employer_not_a_rated", "no_skilled_worker_route", "occupation_not_found", "occupation_unclear",
-      "occupation_not_eligible", "no_going_rate", "not_full_time", "contract_too_short", "no_salary", "meets_threshold", "meets_new_entrant_threshold",
-      "salary_below_threshold",
-    ];
-    for (const reason of reasons) {
-      expect(explainLabel({ reason, evidence: "x", salary_min: 30000, occupation, rules }).text, reason).toMatch(/\.$/);
+    for (const reason of ["sponsorship_offered", "sponsorship_denied", "employer_not_a_rated", "no_offer"]) {
+      expect(explainLabel({ reason, evidence: "x" }).text, reason).toMatch(/\.$/);
     }
   });
 });

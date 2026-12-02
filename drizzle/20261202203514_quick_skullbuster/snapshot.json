@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "415e2b81-9cd0-4133-b590-dc155d2c566e",
+  "prevIds": [
+    "1de3b40b-41f1-4910-88ea-0aa98578a701"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "jobs"
+      ],
+      "writes": [
+        "s|ck|public.jobs.jobs_label_check"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public",
+        "n|col|public.jobs.label",
+        "e|col|public.jobs.label"
+      ],
+      "sqlHash": "9702216fae1c5b16"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"jobs\",\"jobs_label_check\"]",
+      "set": {
+        "value": "\"label\" in ('sponsorship_offered', 'open_to_all')"
+      }
+    }
+  ]
+}

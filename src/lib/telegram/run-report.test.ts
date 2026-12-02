@@ -2,18 +2,18 @@ import { describe, expect, it } from "vitest";
 import { runReport } from "./run-report";
 
 const url = "https://github.com/owner/repo/actions/runs/1";
-// Stats as the real runs recorded them on 2026-11-30.
+// Stats as the real runs record them (two labels since 2026-12-01).
 const jobsRun = {
   kind: "jobs",
   status: "succeeded",
   error: null,
   stats: {
     minutes: 6.4, boards: 746, read: 742, errors: 2, added: 4, updated: 1132, closed: 763,
-    labels: { by_label: { open_to_all: 1058, likely_eligible: 49, sponsorship_offered: 20, likely_eligible_new_entrant: 9 } },
+    labels: { by_label: { open_to_all: 1058, sponsorship_offered: 20 } },
     channel: { posted: 3, waiting: 0, error: null },
   },
 };
-const live = { sponsorship_offered: 213, likely_eligible: 116, likely_eligible_new_entrant: 21, open_to_all: 7171 };
+const live = { sponsorship_offered: 213, open_to_all: 7171 };
 
 describe("runReport", () => {
   it("summarises a job collection run", () => {
@@ -22,9 +22,9 @@ describe("runReport", () => {
         "✅ <b>Job collection</b> succeeded in 6.4 min",
         "Boards: 742 of 746 read, 2 errors",
         "Jobs: 4 added, 1,132 updated, 763 closed",
-        "Labelled: 20 Sponsorship offered, 49 Likely eligible, 9 New entrants, 1,058 Open to all",
+        "Labelled: 20 Sponsorship offered, 1,058 Open to all",
         "Channel: 3 posted, 0 waiting",
-        "Live now: 213 Sponsorship offered, 116 Likely eligible, 21 New entrants, 7,171 Open to all",
+        "Live now: 213 Sponsorship offered, 7,171 Open to all",
         `<a href="${url}">View the run</a>`,
       ].join("\n"),
     );

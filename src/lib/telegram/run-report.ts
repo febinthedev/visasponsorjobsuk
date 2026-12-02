@@ -15,8 +15,6 @@ export type ReportInput = {
 const n = (x: unknown) => (typeof x === "number" ? x.toLocaleString("en-GB") : "?");
 const LABELS: [string, string][] = [
   ["sponsorship_offered", "Sponsorship offered"],
-  ["likely_eligible", "Likely eligible"],
-  ["likely_eligible_new_entrant", "New entrants"],
   ["open_to_all", "Open to all"],
 ];
 const byLabel = (counts: Record<string, number> = {}) => LABELS.map(([k, name]) => `${n(counts[k] ?? 0)} ${name}`).join(", ");

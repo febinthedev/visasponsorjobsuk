@@ -20,8 +20,6 @@ const badgeVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         // Sponsorship labels, styled as an official stamp: tint, border and an inner hairline.
         offered: "rounded-sm border-label-offered/50 bg-label-offered/8 font-semibold text-label-offered outline-1 -outline-offset-3 outline-label-offered/25",
-        eligible: "rounded-sm border-label-eligible/50 bg-label-eligible/8 font-semibold text-label-eligible outline-1 -outline-offset-3 outline-label-eligible/25",
-        entrant: "rounded-sm border-label-entrant/50 bg-label-entrant/8 font-semibold text-label-entrant outline-1 -outline-offset-3 outline-label-entrant/25",
         open: "rounded-sm border-label-open/40 bg-transparent font-medium text-label-open",
       },
     },

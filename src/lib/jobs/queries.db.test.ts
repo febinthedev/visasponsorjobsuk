@@ -36,7 +36,7 @@ async function seed(tx: Tx) {
   const rows = await tx
     .insert(jobs)
     .values([
-      { ...base, external_id: "1", title: `Data Engineer ${WORD}`, locations: ["London, UK"], label: "likely_eligible", category: "software_it", salary_min: 85000, salary_max: 105000, posted_at: new Date("2026-11-20") },
+      { ...base, external_id: "1", title: `Data Engineer ${WORD}`, locations: ["London, UK"], label: "sponsorship_offered", category: "software_it", salary_min: 85000, salary_max: 105000, posted_at: new Date("2026-11-20") },
       { ...base, external_id: "2", title: `Care Assistant ${WORD}`, locations: ["Leeds, UK"], label: "open_to_all", category: "healthcare", posted_at: new Date("2026-11-25") },
       { ...base, external_id: "3", title: `Remote Engineer ${WORD}`, locations: ["United Kingdom"], is_remote: true, label: "sponsorship_offered", category: "software_it", posted_at: new Date("2026-11-22") },
       { ...base, external_id: "4", title: `Unlabelled ${WORD}`, locations: ["London, UK"] }, // not labelled yet: never shown
@@ -53,7 +53,7 @@ describe("searchJobs", () => {
       const r = await searchJobs(tx, f());
       expect(r.total).toBe(3);
       expect(r.jobs.map((j) => j.title)).toEqual([`Care Assistant ${WORD}`, `Remote Engineer ${WORD}`, `Data Engineer ${WORD}`]);
-      expect(r.jobs[2]).toMatchObject({ employer: "ZZ Query", locations: ["London, UK"], salary_min: 85000, label: "likely_eligible" });
+      expect(r.jobs[2]).toMatchObject({ employer: "ZZ Query", locations: ["London, UK"], salary_min: 85000, label: "sponsorship_offered" });
     });
   });
 
@@ -61,7 +61,7 @@ describe("searchJobs", () => {
     await inRollback(async (tx) => {
       await seed(tx);
       const titles = async (extra: Partial<Filters>) => (await searchJobs(tx, f(extra))).jobs.map((j) => j.title.split(" ")[0]);
-      expect(await titles({ labels: ["likely_eligible", "sponsorship_offered"] })).toEqual(["Remote", "Data"]);
+      expect(await titles({ labels: ["sponsorship_offered"] })).toEqual(["Remote", "Data"]);
       expect(await titles({ category: "healthcare" })).toEqual(["Care"]);
       expect(await titles({ salary: 60000 })).toEqual(["Data"]);
       expect(await titles({ location: "leeds" })).toEqual(["Care"]);
@@ -83,7 +83,7 @@ describe("labelCounts", () => {
   it("counts jobs per label for the current search, ignoring the label filter itself", async () => {
     await inRollback(async (tx) => {
       await seed(tx);
-      expect(await labelCounts(tx, f({ labels: ["open_to_all"] }))).toEqual({ likely_eligible: 1, sponsorship_offered: 1, open_to_all: 1 });
+      expect(await labelCounts(tx, f({ labels: ["open_to_all"] }))).toEqual({ sponsorship_offered: 2, open_to_all: 1 });
     });
   });
 });
