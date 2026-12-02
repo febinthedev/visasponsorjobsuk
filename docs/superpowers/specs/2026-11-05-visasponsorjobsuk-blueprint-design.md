@@ -1,7 +1,8 @@
 # VisaSponsorJobsUK — Product Blueprint
 
 Date: 2026-11-05
-Status: draft for founder review
+Updated: 2026-12-02, for two labels: Sponsorship offered and Open to all
+Status: in use, updated as decisions are made
 
 Labels used in this document:
 - **(Founder)**: decided by the founder.
@@ -16,13 +17,15 @@ LinkedIn, Indeed and other job boards are full of recruitment-agency posts, repo
 
 VisaSponsorJobsUK lists only **genuine jobs that UK employers publish on their own careers sites**. It shows each employer's **full job description** and sends the applicant **straight to the employer's own application page**. Every employer on the site holds a UK Home Office sponsor licence. **(Founder)**
 
-The main product answers one question for people who need a visa: **"Will this job sponsor me, or could it?"** **(Founder)**
+The main product answers one question for people who need a visa: **"Does this job offer visa sponsorship?"** **(Founder, 2026-12-01)**
+
+It used to be "Will this job sponsor me, or could it?" The "could it" half, the Likely eligible labels, was dropped: people would blame the site when a "likely" job didn't sponsor. The effort goes into finding more sponsors' careers pages instead. **(Founder, 2026-12-01)**
 
 ## 2. Who it serves
 
 | Audience | Who | What they need |
 |---|---|---|
-| **Primary** | Experienced workers switching from one sponsored job to another. Graduates moving off the Student or Graduate visa. | Jobs that state sponsorship, or that meet the sponsorship rules. |
+| **Primary** | Experienced workers switching from one sponsored job to another. Graduates moving off the Student or Graduate visa. | Jobs that state sponsorship. |
 | **Secondary** | Anyone with the right to work in the UK. | Genuine, employer-posted jobs with no agency noise. |
 
 **(Founder)**
@@ -44,7 +47,7 @@ The main product answers one question for people who need a visa: **"Will this j
 **Anti-goals: these would defeat the product even if it works**
 - Agency or third-party jobs appearing anywhere on the site. **(Call, from the founder's core promise)**
 - Non-UK jobs appearing on the site. **(Founder)**
-- A job labelled "Sponsorship offered" or "Likely eligible" when it isn't. A false green is worse than a missed one. **(Call)**
+- A job labelled "Sponsorship offered" when it isn't. A false green is worse than a missed one. **(Call)**
 - Hand-curating employers or jobs. Collection must be automated. The founder is solo. **(Founder, earlier session)**
 
 ## 4. Working rules for this project
@@ -58,7 +61,7 @@ These are the founder's rules. **(Founder)**
 
 ## 5. Job labels: the core of the product
 
-Each job gets exactly one label, checked in this order. **(Founder, with calls marked)**
+Each job gets one of two labels, checked in this order. **(Founder, with calls marked; two labels since 2026-12-01)**
 
 1. **Excluded: not listed at all.** Any of these applies:
    - the job is outside the UK;
@@ -67,39 +70,20 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
 
    **(Call, from the founder's rules)**
 2. **Sponsorship offered.** The ad explicitly says the employer will sponsor a visa, for example "visa sponsorship available" or "we can sponsor a Skilled Worker visa". This label applies **even if the salary isn't stated**. **(Founder)**
-3. **"No sponsorship" overrides the rule checks.** If the ad says "no sponsorship", "must already have the right to work in the UK" or similar, the job can only be **Open to all**. **(Founder approved)**
-4. **Likely eligible.** The ad doesn't mention sponsorship, but **all** of these are true:
-   - the job title maps to an **eligible occupation code** (SOC 2020) on the Home Office list of skilled occupations;
-   - a **salary is stated** and meets the threshold for that occupation, meaning both the general threshold and the occupation's going rate. **No stated salary means not Likely eligible.** **(Founder)**
-   - it is **full-time**: not part-time, bank, locum, sessional, zero-hours or casual. **(Founder)**
-   - it is **permanent, or fixed-term for 12 months or longer**. **(Founder)**
-
-   **Job type** is stored as a list, because a job can have more than one type, for example `{full_time, fixed_term}`. The allowed types are: `full_time`, `part_time`, `fixed_term` (fixed-term or temporary), `zero_hours`, `freelance` (freelance, consultant or contractor) and `early_careers` (apprenticeships, internships, graduate schemes). `part_time`, `zero_hours` and `freelance` block Likely eligible. `fixed_term` needs 12+ months stated. `early_careers` doesn't block on its own, and it's also a filter. An empty list means the ad didn't say. **(Founder)**
-
-   If the ad doesn't state the hours or the contract type, that does not block the label. Only these block it: a stated part-time or casual arrangement, a fixed-term contract shorter than 12 months, or a temporary contract with no length given. **(Founder approved; Call: a temporary contract with no length given blocks the label)**
-5. **Likely eligible for new entrants only.** Everything in rule 4 holds, except the salary meets only the lower **new-entrant** rate. The site shows a short "What's a new entrant?" explanation: under 26, switching from the Student or Graduate visa, recent graduates, or people working towards a professional qualification. **(Founder: label wording; Call: chose "new entrants" over "graduates")**
-6. **Open to all.** Every other job from a licensed, non-agency employer.
+3. **"No sponsorship" overrides an offer.** If the ad says "no sponsorship", "must already have the right to work in the UK" or similar, the job can only be **Open to all**. **(Founder approved)**
+4. **Open to all.** Every other job from a licensed, non-agency employer.
 
 **Edge cases (Call)**
-- Both "Likely eligible" labels also require the employer's sponsor licence to cover the Skilled Worker route (which includes Health and Care) on the register. An employer licensed only for other routes can't produce Likely eligible.
-- **Sponsorship offered** and both **Likely eligible** labels require the employer's **Worker licence to be A-rated** (`sponsors.rating = 'a'`; Premium and SME+ count as A). B-rated employers (downgraded for compliance problems, so they generally can't sponsor new workers), provisional UK Expansion Worker licences, and employers with only a Temporary Worker licence produce **Open to all** at most. **(Founder approved, 2026-11-16)**
+- **Sponsorship offered requires the employer's Worker licence to be A-rated** (`sponsors.rating = 'a'`; Premium and SME+ count as A). B-rated employers (downgraded for compliance problems, so they generally can't sponsor new workers), provisional UK Expansion Worker licences, and employers with only a Temporary Worker licence get **Open to all**. **(Founder approved, 2026-11-16)**
 - A job listed in several locations is kept if at least one is in the UK, and only the UK locations are shown.
 - "Remote – UK" counts as UK. A bare "Remote" with no country is treated as unclear and isn't listed.
 
-**Rules as data.** Thresholds, going rates, the list of eligible occupations and the new-entrant rules all live in database tables, so they can be updated without a code change. The builder must copy the current figures from gov.uk at build time and record the source and date. **(Call)**
-
-**Rules loaded (2026-11-19),** with `npm run rules:import` (read live from gov.uk and ONS each time it's run). **(Founder)**
-- Thresholds: £41,700 general; £33,400 new entrant, with 70% of the going rate.
-- Eligible occupations: Appendix Skilled Occupations **Table 1** (91 degree-level codes, with going rates) and **Table 3** (30 health and education codes, no going rate yet, so they can't be Likely eligible until pay bands are handled with NHS Jobs in Phase 2).
-- Not used: Tables 1a/2/2a/2aa/2b (only for people already sponsored), the Temporary Shortage List and Immigration Salary List (both end 31 December 2026), and the PhD options (they depend on the applicant, not the job).
-- Job titles: the ONS SOC 2020 coding index, every title → code pair; a title with several codes isn't a confident match.
+**Dropped (Founder, 2026-12-01).** Two more labels, **Likely eligible** and **Likely eligible for new entrants**, were worked out from the job title's occupation code (SOC 2020), the Home Office salary thresholds and going rates, and the job type. They were dropped for the reason in §1. The going-rate tables, the occupation codes and the title matching were removed with them on 2026-12-02 (`docs/cleanup-plan.md`); git history keeps them.
 
 **Reading the ad (Builder, within these constraints)**
-- Salary: work out the annual pay from the ad's stated salary, converting hourly, daily or monthly figures to a yearly amount. For a salary range, use the **lower end**. **(Call)**
-- Occupation code: match job titles against the ONS SOC 2020 coding index, a public table of job titles and their codes. If a title has no confident match, the job can't be Likely eligible. **(Call)**
-  - **A single word names a job only for a short list (Founder, 2026-12-01).** When the full title isn't in the index, leading words are dropped, but a single word left at the end counts only if it names one job (physiotherapist, chef, solicitor, welder…). "Client Partner" isn't a solicitor and "Financial Resource Management Specialist" isn't a sales executive, so generic words (partner, specialist, architect, manager…) are unclear. Grades like "C2" are dropped like "II".
-  - **"Manager, Software Engineering" reads as "software engineering manager"**, when the part before the comma is a single role word. "Associate, …" is the exception, since an associate's job isn't clear from the title (Founder, 2026-11-29).
-- Every label must be reproducible from the stored ad text and the rule version that produced it. Store which rule fired, and the matching phrase if there is one, so the founder can check any label. **(Call)**
+- Salary: work out the annual pay from the ad's stated salary, converting hourly, daily or monthly figures to a yearly amount. Both ends of a range are stored; the salary filter uses the **lower end**. **(Call)**
+- **Job type** is stored as a list, because a job can have more than one type, for example `{full_time, fixed_term}`. The allowed types are: `full_time`, `part_time`, `fixed_term` (fixed-term or temporary), `zero_hours`, `freelance` (freelance, consultant or contractor) and `early_careers` (apprenticeships, internships, graduate schemes). An empty list means the ad didn't say. It's shown on the job page; `early_careers` is meant to be a filter too. **(Founder)**
+- Every label must be reproducible from the stored ad text and the labeller version that produced it. Store which rule fired, and the matching phrase if there is one, so the founder can check any label. **(Call)**
 
 **Labeller as built (2026-11-28, `src/lib/label/`, runs after every collection).** **(Call, unless marked)**
 - Unpaid volunteer roles, and ads with no title or apply link, are never stored. **(Founder)**
@@ -107,19 +91,17 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
   - **Refusals are read wherever the negation sits (Founder, 2026-12-01).** This covers "visa sponsorship is not available" and "not currently hiring individuals… who now or in the future require sponsorship". A requirement to already hold a UK work permit or working visa also counts ("Have a UK work permit"), as does an existing right to work ("Having an existing right to work in the UK"). The routine right-to-work check every employer makes ("you will be asked to produce your right to work documents") is not a refusal.
   - **Offers include visa help worded without "sponsor"** ("can provide visa support for exceptional international applications"). Some sentences are never offers: the duties of a People team ("Own visa sponsorship, renewals", "visa sponsorship administration", "experience supporting UK visa processes"), "should discuss this with the hiring manager", and pointers to "further information". A question ("Can you sponsor visas?") is quoted only when the ad has no other offer sentence.
   - **Audit check set.** Every ad read in the 2026-12-01 audits (1,675 ads) is kept in `src/lib/label/sponsorship.checkset.json`, as its sponsorship sentences and the answer a person gave. A test fails if the reader gives a different answer for any of them.
-- Salary: only figures that read as pay. Referral bonuses, allowances, budgets, funding, OTE and "total first-year compensation" are skipped. Only guaranteed basic pay counts (Founder, 2026-12-01): the last pay word before a figure decides ("the OTE (On-Target Earnings) compensation range for this role is £106,000" is skipped; in "OTE £80,000, base salary £50,000" the base counts). So do "£65-80K OTE" and "£100K - £130K total compensation" on the same line, and deal sizes ("selling £100k to £200k ARR deals"). Hourly pay × stated weekly hours (37.5 if not stated) × 52; daily × 260; monthly × 12. "Up to £X" has no lower end, so it can't meet a threshold.
-- **Salary the hiring system lists (Founder, 2026-11-30):** Ashby, Lever and SmartRecruiters can hold pay apart from the ad. It is stored as `listed_salary` and read before the ad text. Only pounds; £0 placeholders and "per year" figures under £1,000 are ignored. Greenhouse is skipped (its pay field is almost never filled for UK jobs and has no pay period). Measured on 30 Nov: Likely eligible 83 → 116, new entrants 17 → 21.
+- Salary: only figures that read as pay. Referral bonuses, allowances, budgets, funding, OTE and "total first-year compensation" are skipped. Only guaranteed basic pay counts (Founder, 2026-12-01): the last pay word before a figure decides ("the OTE (On-Target Earnings) compensation range for this role is £106,000" is skipped; in "OTE £80,000, base salary £50,000" the base counts). So do "£65-80K OTE" and "£100K - £130K total compensation" on the same line, and deal sizes ("selling £100k to £200k ARR deals"). Hourly pay × stated weekly hours (37.5 if not stated) × 52; daily × 260; monthly × 12. "Up to £X" has no lower end.
+- **Salary the hiring system lists (Founder, 2026-11-30):** Ashby, Lever and SmartRecruiters can hold pay apart from the ad. It is stored as `listed_salary` and read before the ad text. Only pounds; £0 placeholders and "per year" figures under £1,000 are ignored. Greenhouse is skipped (its pay field is almost never filled for UK jobs and has no pay period).
 - Job type is read from the title, and from the ad text only when stated outright ("This is a part-time role"), because ad text is full of company boilerplate. Internships count as temporary contracts. Stated hours under 30 a week count as part-time.
-- Occupation: the title is tidied (team names, brackets, levels and seniority words removed, then leading words dropped, never past "assistant", "deputy" and similar) until it's in the ONS index. A title with several codes that are all eligible is checked against the **highest** going rate; eligible and ineligible codes mixed means unclear.
-- Going rates are for 37.5 hours a week, so more stated hours raise the bar.
-- A small table of modern tech titles the 2020 index lacks or splits with a manual trade ("backend engineer", "data engineer", "security engineer", "site reliability engineer"…) maps them to the IT code ONS uses. Generic titles ("Manager", "Associate", "Product Manager", "Engineering Manager") stay unclear. **(Founder, 2026-11-29)**
 - Placeholder ads ("General Application", "Talent Pool", "Expression of Interest", test posts) are never stored. **(Founder, 2026-11-29)**
 - **Jobs listed in the UK but really based abroad are not stored (Founder, 2026-11-30).** Found with Anduril's "Flight Test Engineer UAE", listed as London. The ad's job-specific phrases ("you will be based in…", "this role is based in…", "right to work in…") decide: if they name only places abroad, the job is dropped. A move abroad as part of the job also counts, in the ad or the title ("willingness to relocate to Abu Dhabi", "(relocation to Auckland, New Zealand)"), unless the same sentence offers a UK place. We only list jobs actually based in the UK: a job based abroad that only "considers" London is dropped too (Founder, 2026-11-30). The hiring system's office (Greenhouse "offices") counts only with a second sign from the title or ad, because some employers list just their head office.
 - **An offer of a foreign visa isn't UK sponsorship (Founder, 2026-11-30):** "a UAE residence visa sponsored by…", "H-1B", "green card".
 - **Exact duplicates are shown once (Founder, 2026-11-30):** the same title, description and UK places posted more than once on a board. One role recruited in several towns stays as separate jobs, each with its own apply link.
 - **One ad reposted under many titles is shown once (Founder, 2026-11-30: "do what is best").** Private Equity Insights posted one description 495 times under different titles. When 4 or more ads on a board share the same full description and places, only the lowest ID is kept. Titles naming different places or shops ("Barista | Marble Arch"), or language versions after " | ", stay apart; ads under 300 characters never count. Up to 3 genuinely different roles sharing a description are kept.
-- **The home page shows only Sponsorship offered jobs (Founder, 2026-11-30);** the other labels are one click away in the label key.
-- Later, if needed: minimal AI to choose between a generic title's codes, only for jobs where it can change the label (salary stated, sponsorship not refused). **(Founder, 2026-11-29: considered later, not now)**
+- **The home page shows only Sponsorship offered jobs (Founder, 2026-11-30);** Open to all is one click away in the label key.
+- **Category comes from title words only (2026-12-02).** It used to fall back on the occupation code. Each word list has tests, including titles that must not move ("Legal Cashier" stays Business).
+- **Labeller version.** `LABELLER_VERSION` in `src/lib/label/label-job.ts` is stored with each label (`jobs.rules_version`). Change it whenever what the labeller produces changes: the next collection then relabels every live job.
 
 ## 6. Job collection
 
@@ -132,20 +114,34 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
 - **Phase 2:** Workday, then the NHS sources (NHS Jobs and Trac), which are early priorities because healthcare is a major sponsorship sector.
 - **Later:** other hiring systems, one at a time.
 
-**Finding each employer's hiring system (Builder):** do it automatically. One approach is to try likely board names on each system's public feed and confirm the company name matches the register. Never match by hand.
+**Finding each employer's hiring system (Builder):** do it automatically, never by hand. Board names come from public web archives (Common Crawl) and from names guessed from the register name, tried on each system's public feed. Each name tried is recorded in `discovery_checks` (a table the founder approved), so it isn't asked for twice.
+
+**The matching rule (Founder, 2026-11-16).** A board belongs to an employer only if all of these hold:
+1. The board's company name, normalised the same way as register names, is the start of exactly one live employer's normalised name, in whole words: "monzo" matches "monzo bank", but "wise" doesn't match "wiseman".
+2. The board has at least one UK job.
+3. That employer isn't an agency.
+
+If two or more employers could match, the board is stored as `ambiguous` and skipped, never guessed. An exact name doesn't beat longer names that start with it: the register has "WISE", a different organisation from "Wise Payments". **(Call)**
+
+**Later, with separate approval (Founder):** search the web for the careers pages of employers still unmatched, starting with A-rated Skilled Worker employers, and detect the hiring system behind each page. The search service and its budget are decided first. Truly custom careers sites come after that, one at a time, and only for large employers.
+
+**Known gaps:** employers whose brand is unrelated to their legal name (Roofoods → Deliveroo) aren't found until the web search. Agencies with neutral names aren't caught by the name rule.
 
 **Industries:** no industry filter at the start. Take every UK job we can read. Sort each job into a category: Healthcare, Software & IT, Engineering, Finance, Business, Marketing, Sales, Design, Education, Other. The builder may refine this list. **(Founder; Call: exact list)**
 
 **Data kept per job:**
 - title, employer, UK location(s), salary as written plus the worked-out annual figure;
 - hours, contract type, the full description as written, the apply URL on the employer's site;
-- posting date, first seen, last seen, category, label, label reason, rule version.
+- posting date, first seen, last seen, category, label, label reason, labeller version.
 
 **(Founder approved)**
 
 **Freshness**
 - Collect jobs every 6 hours **(Call)**.
 - A job disappears from the site once it's no longer on the employer's feed.
+- Jobs are stored before they're labelled, and unlabelled jobs are hidden everywhere until they are. **(Founder approved)**
+- Closed jobs are deleted 7 days after they close. **(Founder, 2026-11-16)**
+- As built (2026-11-17): an edited ad loses its label and is relabelled in the same run. A board that fails to read is marked `error` and its jobs stay open; a board that no longer exists is marked `not_found` and its jobs close; both are tried again next run. Jobs of employers that leave the register or become agencies close at the start of each run, and a closed job that reappears reopens.
 - Remove duplicates across sources.
 
 **UK-only check:** be strict and handle place names that exist both in the UK and abroad (Melbourne, Perth, Cambridge MA, London ON). Use the feed's country field where there is one. When the location is unclear, don't list the job. **(Call)**
@@ -169,7 +165,7 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
 
 - Sign in with Supabase Auth, using Google or an email magic link. **(Call)**
 - **Profile form:** highest education level and subject, total years of experience, job titles held or wanted (chosen from suggestions), one or more categories, and current visa situation. **(Founder: education and experience; Call: field breakdown)**
-- **Personal page:** only matched jobs, newest first, with Sponsorship offered and Likely eligible first. Location and salary are **filters only**, not matching factors. **(Founder: filters; Call: ordering)**
+- **Personal page:** only matched jobs, newest first, with Sponsorship offered first. Location and salary are **filters only**, not matching factors. **(Founder: filters; Call: ordering)**
 - **Matching (code, no AI):** a job matches when all of these hold:
   - its category is one of the user's categories;
   - its title matches one of their job titles;
@@ -179,14 +175,15 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
     3. if there's neither, seniority isn't used for matching.
 
     For display and filters, a job that only states years gets a level from these bands: 0–1 junior, 2–4 mid, 5–7 senior, 8+ lead. `graduate` comes only from words in the ad. **(Founder)**
-  - its label fits their visa situation. "New entrants only" jobs are shown only to users who qualify.
+  - its label fits their visa situation. **To decide before premium is built:** this was written for four labels. With two, does someone who needs a visa see only Sponsorship offered jobs, or Open to all jobs too? `profiles.visa_status` is kept for this.
 
   **(Founder: education and experience including level; Call: the mechanics)**
 - **"Asks for" line (Founder, 2026-11-30):** labels judge the job, not the candidate, so channel posts and job pages also show what the employer asks for: the years of experience the labeller read, and common certificates (ACA/ACCA/CIMA as one accountancy qualification, CIPD, PRINCE2, PMP, CFA, NEBOSH, IOSH, CSCS, and Food Safety / HACCP with a level). Certificates the ad calls optional are left out. Degrees are not shown yet: ads mention them in founder bios and "nice to haves", so the reading was wrong too often. Not part of the label.
-- **Telegram channel (Founder, 2026-11-30, before going live):** after each collection, new Sponsorship offered and Likely eligible jobs (including new entrants) are posted to a public channel as they arrive, at most 20 per run, linking to the employer's own apply page. The jobs already live on 30 Nov are posted too, all at once with `npm run channel:post`, so new visitors have something to see (founder, 2026-11-30). The same bot sends the founder a report after every GitHub Actions run.
+- **Telegram channel (Founder, 2026-11-30, before going live):** after each collection, new Sponsorship offered jobs are posted to a public channel as they arrive, at most 20 per run, linking to the employer's own apply page. Each post's message ID is stored. The same bot sends the founder a report after every GitHub Actions run.
+  - **Restarted 2026-12-02 (Founder):** the old channel, which also had Likely eligible posts, was deleted and a new one started. The 200 live Sponsorship offered jobs were posted at once with `npm run channel:post`, so new visitors have something to see.
 - **Telegram alerts:**
   - The user links their account once, through a bot deep link.
-  - When a new matched job is labelled Sponsorship offered or either Likely eligible label, send a message with the title, employer, location, salary, label and link. Open to all jobs never trigger alerts. **(Founder)**
+  - When a new matched job is labelled Sponsorship offered, send a message with the title, employer, location, salary, label and link. Open to all jobs never trigger alerts. **(Founder)**
 - **Expiry (Call, founder approved):**
   - Send a Telegram reminder one day before a pass expires.
   - At expiry the personal page and alerts stop, but the profile is kept.
@@ -201,7 +198,7 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
 - Tailwind v4, and shadcn (`base-nova` style, Base UI) with lucide icons.
 - Supabase (Postgres and Auth via `@supabase/ssr`).
 - Drizzle ORM 1.0 RC with drizzle-kit and postgres-js.
-- Environment keys already set: Supabase, Anthropic, Telegram, site URL, contact email.
+- Environment keys: listed in `README.md`.
 
 **Next.js 16 warning:** this version differs from older Next.js. Read `node_modules/next/dist/docs/` before writing Next code (see AGENTS.md).
 
@@ -213,22 +210,22 @@ Each job gets exactly one label, checked in this order. **(Founder, with calls m
   - daily pass-expiry reminders.
 - Both sides use one Supabase database.
 
-**Testing:** add Vitest as the test runner. **(Call)** It's needed for the test-driven rule.
+**Testing:** Vitest. **(Call)** It's needed for the test-driven rule.
 
 **Migrations:** the founder runs database migrations themselves.
 
 **Known risks for the builder to watch and report on**
-- **GitHub Actions minutes.** A private repo gets 2,000 free minutes a month. Measure real run times early and report before this becomes a cost.
+- **GitHub Actions minutes.** A private repo gets 2,000 free minutes a month. The repo is public (checked 2026-12-02), so this matters only if it goes private. Measure real run times early and report before this becomes a cost.
 - **Scheduled runs start late.** GitHub's scheduler can start runs 10–30 minutes late. That's acceptable: alerts arrive "within hours".
 - **Showing full job descriptions.** Always credit the employer and link to the original ad.
 - **UK GDPR.** Premium profiles hold personal data, so the site needs a privacy policy and a way to delete an account.
 
 ## 9. Suggested build order (each step needs the founder's go-ahead)
 
-1. **Foundation:** Vitest, database schema, the rules-data tables loaded with current gov.uk figures.
+1. **Foundation:** Vitest and the database schema.
 2. **Sponsor register:** daily download and storage, with agencies excluded.
 3. **First source:** Greenhouse discovery and collection, with the UK-only check.
-4. **Labeller:** rules 1–6 in code, tested against a hand-checked sample of real ads.
+4. **Labeller:** the label rules in code, tested against a hand-checked sample of real ads.
 5. **Public site:** job list, filters, job detail page with full description and apply link.
 6. **More Phase 1 sources:** Lever, Ashby, Workable, SmartRecruiters.
 7. **Premium:** auth, profile form, Stripe passes, personal page, matching.

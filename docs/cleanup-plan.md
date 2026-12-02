@@ -107,20 +107,27 @@ These were unused before the label change.
 
 **Data:** you push, then run the migration (`drizzle/20261202215725_cute_avengers`). Checked: it drops the birth month and company number checks, the company number index, then `jobs.hours_per_week`, `profiles.birth_month` and the three Companies House columns, and removes `companies_house` from the run kinds (runs only hold discovery, jobs and register). Run it only after the push, and not while a collection run is going: the old code writes `hours_per_week`.
 
+Done 2026-12-02: migration applied (9 migrations); the five columns are gone.
+
 ## Stage 4: documents
 
-- [ ] **Blueprint:** rewrite for two labels.
+- [x] **Blueprint:** rewrite for two labels.
   - §5: remove rules 4 and 5 and the data sources (Table 1 and 3, going rates, ONS index), and keep the sponsorship rules.
   - §7: matching ("label fits their visa situation", "New entrants only"), alerts ("either Likely eligible label") and the channel.
   - §8: "Environment keys already set" still lists Anthropic.
   - §9 step 1: "rules-data tables".
-- [ ] **To-do list:**
+- [x] **To-do list:**
   - remove what no longer applies: the whole "Title matching still to decide (4b)" section, which also repeats five items, and "Wrong occupation codes";
   - reword "Jobs with no ad text": the Lever reader getting no text is still worth checking;
   - keep the placeholder ad;
   - update the channel items.
-- [ ] `docs/superpowers/plans/2026-11-16-job-sources-plan.md`: the finished plan for step 3, still marked "draft for founder review". Check that its founder decisions are in the blueprint, then delete it (git history keeps it).
+- [x] `docs/superpowers/plans/2026-11-16-job-sources-plan.md`: the finished plan for step 3, still marked "draft for founder review". Check that its founder decisions are in the blueprint, then delete it (git history keeps it).
 - [ ] **You, in `.env.local` and Vercel** (I don't touch secrets): `ANTHROPIC_API_KEY` and `PASSWORD` aren't used by any code. Remove them if nothing else needs them. `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CONTACT_EMAIL` aren't used yet either, but the Terms and Privacy pages will likely need them.
+
+Done 2026-12-02:
+- Blueprint: two labels in §1–3, §5, §7 and §9. The old labels are kept as a short "Dropped" note with the reason. Rule numbers 1 and 3 and step 4 are unchanged, since code comments cite them. Taken in from the step 3 plan: the board matching rule, the later web search, deleting closed jobs after 7 days, and hiding unlabelled jobs. The repo is public, so the Actions minutes limit doesn't apply.
+- One question for the founder is now in §7: with two labels, does someone who needs a visa see only Sponsorship offered jobs on their personal page, or Open to all too?
+- To-do list: rechecked on 2026-12-02. There are 25 live jobs with no ad text (not 2) and 10 "Test Job…" ads (not 1), mostly on HR-software companies' SmartRecruiters boards. Both items are updated; nothing is fixed yet.
 
 ## Decisions (founder 2026-12-02)
 
