@@ -91,18 +91,21 @@ Done 2026-12-02:
 2. `npm run label -- --apply` straight away, so the next collection run doesn't have to relabel 7,500 jobs. The version number changed, so every job is due.
 3. You run the migration (`drizzle/20261202213808_gorgeous_wilson_fisk`). Checked: it drops the two links to `occupations`, then `occupation_titles`, `occupations` and `rule_sets`, then the `soc_code` index and column. Run it only after the push, and not while a collection run is going (they start at 00:30, 06:30, 12:30 and 18:30 UTC): the old code reads `rule_sets`.
 
+Done 2026-12-02: all 7,526 live jobs relabelled with the new version (labels unchanged: 200 Sponsorship offered, 7,326 Open to all); migration applied, 9 tables left.
+
 ## Stage 3: other unused columns and starter files
 
 These were unused before the label change.
 
-- [ ] `profiles.birth_month` and its check: only for "under 26" new entrants. Never filled, and no code uses it. `visa_status` stays for premium.
-- [ ] `sponsors.company_number`, `company_number_status`, `company_checked_at`, their index and check, `COMPANY_NUMBER_STATUSES`, and the `companies_house` run kind. A Companies House lookup was never built: all 128,336 rows are empty. Founder 2026-12-02: remove.
-- [ ] `jobs.hours_per_week`: written but never read. The hours still convert hourly pay to yearly while labelling, and `hours_text` is still shown.
-- [ ] `README.md`: the create-next-app starter text. Replace it with a short one: what the project is, the npm commands, and the environment keys it needs.
-- [ ] `public/file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`: starter images; nothing uses them.
-- [ ] `src/index.ts`: an empty file from the first commit.
-- [ ] Tests: `schema` (birth month, company number).
-- Data: push, then you run one migration for the three tables' columns.
+- [x] `profiles.birth_month` and its check: only for "under 26" new entrants. Never filled, and no code uses it. `visa_status` stays for premium.
+- [x] `sponsors.company_number`, `company_number_status`, `company_checked_at`, their index and check, `COMPANY_NUMBER_STATUSES`, and the `companies_house` run kind. A Companies House lookup was never built: all 128,336 rows are empty. Founder 2026-12-02: remove.
+- [x] `jobs.hours_per_week`: written but never read. The hours still convert hourly pay to yearly while labelling, and `hours_text` is still shown. Its 614 values are all worked out from `hours_text`, so nothing is lost. The labeller's output is otherwise unchanged, so its version stays and no relabel is needed.
+- [x] `README.md`: the create-next-app starter text. Replace it with a short one: what the project is, the npm commands, and the environment keys it needs.
+- [x] `public/file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`: starter images; nothing uses them.
+- [x] `src/index.ts`: an empty file from the first commit.
+- [x] Tests: `schema` (birth month, company number, weekly hours, run kinds), `label-job`.
+
+**Data:** you push, then run the migration (`drizzle/20261202215725_cute_avengers`). Checked: it drops the birth month and company number checks, the company number index, then `jobs.hours_per_week`, `profiles.birth_month` and the three Companies House columns, and removes `companies_house` from the run kinds (runs only hold discovery, jobs and register). Run it only after the push, and not while a collection run is going: the old code writes `hours_per_week`.
 
 ## Stage 4: documents
 

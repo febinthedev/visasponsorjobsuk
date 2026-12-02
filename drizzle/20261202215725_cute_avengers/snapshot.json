@@ -1,0 +1,219 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a3ef9be3-eca2-4efe-a12f-4d02b36fef83",
+  "prevIds": [
+    "f474e292-de8a-4705-b655-7270d6cd52bb"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|public.profiles.profiles_birth_month_check",
+        "n|ck|public.profiles.profiles_birth_month_check",
+        "e|ck|public.profiles.profiles_birth_month_check",
+        "n|con|public.profiles.profiles_birth_month_check"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "e|col|public.profiles.birth_month"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sponsors"
+      ],
+      "writes": [
+        "s|ck|public.sponsors.sponsors_company_number_status_check",
+        "n|ck|public.sponsors.sponsors_company_number_status_check",
+        "e|ck|public.sponsors.sponsors_company_number_status_check",
+        "n|con|public.sponsors.sponsors_company_number_status_check"
+      ],
+      "reads": [
+        "n|tbl|public.sponsors",
+        "n|sch|public",
+        "e|col|public.sponsors.company_number_status"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sponsors",
+        "sponsors_company_number_index"
+      ],
+      "writes": [
+        "s|idx|public.sponsors_company_number_index",
+        "n|idx|public.sponsors_company_number_index",
+        "e|idx|public.sponsors_company_number_index",
+        "n|rel|public.sponsors_company_number_index"
+      ],
+      "reads": [
+        "e|tbl|public.sponsors",
+        "n|sch|public",
+        "e|col|public.sponsors.company_number"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jobs",
+        "hours_per_week"
+      ],
+      "writes": [
+        "s|col|public.jobs.hours_per_week",
+        "n|col|public.jobs.hours_per_week",
+        "e|col|public.jobs.hours_per_week"
+      ],
+      "reads": [
+        "n|tbl|public.jobs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "birth_month"
+      ],
+      "writes": [
+        "s|col|public.profiles.birth_month",
+        "n|col|public.profiles.birth_month",
+        "e|col|public.profiles.birth_month"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sponsors",
+        "company_number"
+      ],
+      "writes": [
+        "s|col|public.sponsors.company_number",
+        "n|col|public.sponsors.company_number",
+        "e|col|public.sponsors.company_number"
+      ],
+      "reads": [
+        "n|tbl|public.sponsors",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sponsors",
+        "company_number_status"
+      ],
+      "writes": [
+        "s|col|public.sponsors.company_number_status",
+        "n|col|public.sponsors.company_number_status",
+        "e|col|public.sponsors.company_number_status"
+      ],
+      "reads": [
+        "n|tbl|public.sponsors",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sponsors",
+        "company_checked_at"
+      ],
+      "writes": [
+        "s|col|public.sponsors.company_checked_at",
+        "n|col|public.sponsors.company_checked_at",
+        "e|col|public.sponsors.company_checked_at"
+      ],
+      "reads": [
+        "n|tbl|public.sponsors",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "runs"
+      ],
+      "writes": [
+        "s|ck|public.runs.runs_kind_check"
+      ],
+      "reads": [
+        "n|tbl|public.runs",
+        "n|sch|public",
+        "n|col|public.runs.kind",
+        "e|col|public.runs.kind"
+      ],
+      "sqlHash": "4639b9dbda3634d1"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"jobs\",\"hours_per_week\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"profiles\",\"birth_month\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"sponsors\",\"company_number\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"sponsors\",\"company_number_status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"sponsors\",\"company_checked_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"sponsors_company_number_index\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"profiles\",\"profiles_birth_month_check\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"sponsors\",\"sponsors_company_number_status_check\"]"
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"runs\",\"runs_kind_check\"]",
+      "set": {
+        "value": "\"kind\" in ('register', 'discovery', 'jobs', 'alerts', 'reminders')"
+      }
+    }
+  ]
+}

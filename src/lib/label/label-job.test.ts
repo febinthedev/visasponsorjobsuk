@@ -15,7 +15,6 @@ describe("labelJob", () => {
       salary_min: 65000,
       salary_max: 75000,
       hours_text: "37.5 hours per week",
-      hours_per_week: "37.5",
       employment_types: ["full_time"],
       contract_months: null,
       seniority: "senior",

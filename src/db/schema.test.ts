@@ -93,13 +93,11 @@ describe("schema", () => {
       expect(u?.nullsNotDistinct).toBe(true);
     });
 
-    it("does not make company_number unique (rows sharing a number are one employer)", () => {
-      expect(uniqueCols("sponsors")).not.toContain("company_number");
-    });
-
-    it("limits company_number_status to matched / not_found / ambiguous", () => {
-      const s = checkSql("sponsors", "sponsors_company_number_status_check");
-      for (const v of ["matched", "not_found", "ambiguous"]) expect(s).toContain(`'${v}'`);
+    // A Companies House lookup was never built (founder 2026-12-02: remove).
+    it("has no Companies House columns", () => {
+      for (const c of ["company_number", "company_number_status", "company_checked_at"]) {
+        expect(() => column("sponsors", c), c).toThrow(/not found/);
+      }
     });
 
     it("keeps agency flag and reason", () => {
@@ -172,6 +170,12 @@ describe("schema", () => {
       expect(() => column("jobs", "soc_code")).toThrow(/not found/);
     });
 
+    // Weekly hours were stored but never read; the hours as written are what the job page shows.
+    it("keeps the hours as written, without the weekly hours worked out from them", () => {
+      expect(column("jobs", "hours_text")).toBeDefined();
+      expect(() => column("jobs", "hours_per_week")).toThrow(/not found/);
+    });
+
     it("cascades from its source and sponsor", () => {
       expect(fk("jobs", "source_id")).toEqual({ to: "job_sources", onDelete: "cascade" });
       expect(fk("jobs", "sponsor_id")).toEqual({ to: "sponsors", onDelete: "cascade" });
@@ -191,12 +195,13 @@ describe("schema", () => {
       expect(s).toContain("'admin'");
     });
 
-    it("stores birth month (1st of the month) instead of a full date of birth", () => {
-      expect(checkSql("profiles", "profiles_birth_month_check")).toMatch(/extract\(day from/i);
+    // Only "under 26" new entrants needed it, and Likely eligible went (founder 2026-12-01).
+    it("has no birth month", () => {
+      expect(() => column("profiles", "birth_month")).toThrow(/not found/);
     });
 
     it("makes premium fields optional", () => {
-      for (const c of ["education_level", "years_experience", "visa_status", "birth_month"]) {
+      for (const c of ["education_level", "years_experience", "visa_status"]) {
         expect(column("profiles", c).notNull, c).toBe(false);
       }
     });
@@ -244,5 +249,13 @@ describe("schema", () => {
         expect(leading.has(col), `${c.name}.${col}`).toBe(true);
       }
     }
+  });
+
+  describe("runs", () => {
+    it("allows the kinds of run that exist or are planned, and no Companies House lookup", () => {
+      const s = checkSql("runs", "runs_kind_check");
+      for (const v of ["register", "discovery", "jobs", "alerts", "reminders"]) expect(s).toContain(`'${v}'`);
+      expect(s).not.toContain("companies_house");
+    });
   });
 });

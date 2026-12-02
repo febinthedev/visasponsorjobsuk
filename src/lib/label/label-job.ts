@@ -24,7 +24,6 @@ export function labelJob(job: { title: string; description_text: string; listed_
     salary_min: salary?.min ?? null,
     salary_max: salary?.max ?? null,
     hours_text: jobType.hours_text,
-    hours_per_week: jobType.hours_per_week === null ? null : String(jobType.hours_per_week), // numeric column
     employment_types: jobType.employment_types,
     contract_months: jobType.contract_months,
     seniority: jobType.seniority,

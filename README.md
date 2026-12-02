@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VisaSponsorJobsUK
 
-## Getting Started
+UK jobs from employers on the Home Office register of licensed sponsors, read from the employers' own careers boards. Each job gets one of two labels:
 
-First, run the development server:
+- **Sponsorship offered**: the ad says the employer can sponsor a visa.
+- **Open to all**: everything else.
+
+New Sponsorship offered jobs are also posted to the Telegram channel.
+
+The full design is in `docs/superpowers/specs/2026-11-05-visasponsorjobsuk-blueprint-design.md`; open work is in `docs/TODO.md`.
+
+## Stack
+
+Next.js (App Router), Drizzle ORM on Supabase Postgres, Vitest, GitHub Actions for the scheduled jobs.
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run db:migrate   # bring the database up to date
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` needs:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Key | Used for |
+| --- | --- |
+| `DATABASE_URL` | The app and scripts (Supabase transaction pooler, port 6543) |
+| `DIRECT_DATABASE_URL` | Migrations and the database tests (session pooler, port 5432) |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase sign-in |
+| `TELEGRAM_BOT_TOKEN` | The bot that posts to the channel and sends run reports |
+| `TELEGRAM_CHANNEL_ID` | The public jobs channel |
+| `TELEGRAM_CHAT_ID` | The founder's chat, for run reports |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The GitHub workflows need `DATABASE_URL` and the three Telegram keys as repository secrets.
 
-## Learn More
+## Commands
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+| --- | --- |
+| `npm test` | Run every test (the database tests run inside transactions that are rolled back) |
+| `npm run lint`, `npm run build` | Lint; production build |
+| `npm run db:generate` | Write a migration from changes to `src/db/schema.ts` |
+| `npm run db:migrate` | Apply migrations |
+| `npm run db:studio` | Browse the database |
+| `npm run register:sync` | Sync the sponsor register into `sponsors` |
+| `npm run discover` | Find employers' boards on Greenhouse, Lever, Ashby, Workable and SmartRecruiters |
+| `npm run collect` | Read every matched board, add, update and close jobs, label them, post to the channel |
+| `npm run label` | Label jobs (new, edited, or labelled by an older labeller version) |
+| `npm run channel:post` | Post every job waiting for the channel |
+| `npm run notify` | Send the founder a Telegram report at the end of a workflow |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The scripts are dry runs unless given `-- --apply`. Each script's options are listed at the top of its file in `scripts/`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Schedule (UTC)
 
-## Deploy on Vercel
+- 23:00: discovery (`.github/workflows/discovery.yml`)
+- 05:00: register sync (`register-sync.yml`)
+- 00:30, 06:30, 12:30, 18:30: job collection (`collect-jobs.yml`)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Don't run `npm run db:migrate` while a collection is running: a run started on older code may write to a column the migration removes.

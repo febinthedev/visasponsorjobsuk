@@ -4,11 +4,9 @@ import {
   boolean,
   check,
   customType,
-  date,
   index,
   integer,
   jsonb,
-  numeric,
   pgTable,
   primaryKey,
   text,
@@ -20,7 +18,6 @@ import {
 import { authUsers } from "drizzle-orm/supabase";
 
 // Allowed values for text columns (kept as text + check constraint, easier to change than enums).
-export const COMPANY_NUMBER_STATUSES = ["matched", "not_found", "ambiguous"] as const;
 export const RATINGS = ["a", "b", "provisional"] as const;
 export const SOURCE_SYSTEMS = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "workday", "nhs_jobs", "trac"] as const;
 export const SOURCE_STATUSES = ["active", "not_found", "error", "ambiguous"] as const;
@@ -35,7 +32,7 @@ export const ROLES = ["user", "admin"] as const;
 export const EDUCATION_LEVELS = ["gcse", "a_level", "bachelors", "masters", "phd", "other"] as const;
 export const VISA_STATUSES = ["student", "graduate", "skilled_worker", "other_visa", "no_visa_needed"] as const;
 export const PASS_KINDS = ["week", "month", "lifetime"] as const;
-export const RUN_KINDS = ["register", "companies_house", "discovery", "jobs", "alerts", "reminders"] as const;
+export const RUN_KINDS = ["register", "discovery", "jobs", "alerts", "reminders"] as const;
 export const RUN_STATUSES = ["running", "succeeded", "failed"] as const;
 
 const oneOf = (col: AnyPgColumn, values: readonly string[]): SQL =>
@@ -73,12 +70,6 @@ export const sponsors = pgTable.withRLS(
     is_agency: boolean().notNull().default(false),
     // Which rule flagged it as an agency, so a wrong flag can be traced and fixed.
     agency_reason: text(),
-    // Companies House number, when a single confident match was found.
-    company_number: text(),
-    // Result of the Companies House lookup: matched, not_found or ambiguous (empty = not checked yet).
-    company_number_status: text(),
-    // When the Companies House lookup last ran for this employer.
-    company_checked_at: ts(),
     // When this employer first appeared on the register.
     first_seen_at: createdAt(),
     // When this employer was last seen on the register.
@@ -88,8 +79,6 @@ export const sponsors = pgTable.withRLS(
   },
   (t) => [
     unique().on(t.name_normalised, t.town).nullsNotDistinct(),
-    index().on(t.company_number),
-    check("sponsors_company_number_status_check", oneOf(t.company_number_status, COMPANY_NUMBER_STATUSES)),
     check("sponsors_rating_check", oneOf(t.rating, RATINGS)),
   ],
 );
@@ -187,8 +176,6 @@ export const jobs = pgTable.withRLS(
     salary_max: integer(),
     // Working hours as written in the ad.
     hours_text: text(),
-    // Weekly hours worked out from the ad.
-    hours_per_week: numeric({ precision: 4, scale: 1 }),
     // Job type(s): full_time, part_time, fixed_term, zero_hours, freelance, early_careers (empty = not stated).
     employment_types: text().array().notNull().default(sql`'{}'`),
     // Length of a fixed-term contract in months (for the 12-month rule).
@@ -272,8 +259,6 @@ export const profiles = pgTable.withRLS(
     categories: text().array().notNull().default(sql`'{}'`),
     // Current situation: student, graduate, skilled_worker, other_visa or no_visa_needed.
     visa_status: text(),
-    // Month and year of birth (stored as the 1st), used to work out "under 26".
-    birth_month: date(),
     // The user's Telegram chat, once linked; alerts are sent here.
     telegram_chat_id: bigint({ mode: "number" }).unique(),
     // One-time code used to link the user's Telegram account.
@@ -290,7 +275,6 @@ export const profiles = pgTable.withRLS(
     check("profiles_education_level_check", oneOf(t.education_level, EDUCATION_LEVELS)),
     check("profiles_visa_status_check", oneOf(t.visa_status, VISA_STATUSES)),
     check("profiles_years_experience_check", sql`${t.years_experience} >= 0`),
-    check("profiles_birth_month_check", sql`extract(day from ${t.birth_month}) = 1`),
   ],
 );
 
@@ -357,7 +341,7 @@ export const runs = pgTable.withRLS(
   {
     // Internal row ID.
     id: id(),
-    // What ran: register, companies_house, discovery, jobs, alerts or reminders.
+    // What ran: register, discovery, jobs, alerts or reminders.
     kind: text().notNull(),
     // When the run started.
     started_at: createdAt(),
