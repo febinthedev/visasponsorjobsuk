@@ -142,6 +142,7 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 **Freshness**
 - Collect jobs every 6 hours **(Call)**.
 - A job disappears from the site once it's no longer on the employer's feed.
+- Ads posted more than 3 months ago are hidden: not on the site and not posted to the channel. They stay in the database, so changing the limit needs no new collection. **(Founder, 2026-12-03)**
 - Jobs are stored before they're labelled, and unlabelled jobs are hidden everywhere until they are. **(Founder approved)**
 - Closed jobs are deleted 7 days after they close. **(Founder, 2026-11-16)**
 - As built (2026-11-17): an edited ad loses its label and is relabelled in the same run. A board that fails to read is marked `error` and its jobs stay open; a board that no longer exists is marked `not_found` and its jobs close; both are tried again next run. Jobs of employers that leave the register or become agencies close at the start of each run, and a closed job that reappears reopens.

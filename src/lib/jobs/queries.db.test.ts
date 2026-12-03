@@ -25,6 +25,7 @@ const WORD = "zzqxvjob"; // made-up word, so only this test's jobs match the sea
 // labels: [] = every label (the site's default shows only Sponsorship offered).
 const f = (extra: Partial<Filters> = {}): Filters => ({ ...DEFAULT_FILTERS, q: WORD, labels: [], ...extra });
 
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
 async function seed(tx: Tx) {
   const [s] = await tx
     .insert(sponsors)
@@ -36,11 +37,12 @@ async function seed(tx: Tx) {
   const rows = await tx
     .insert(jobs)
     .values([
-      { ...base, external_id: "1", title: `Data Engineer ${WORD}`, locations: ["London, UK"], label: "sponsorship_offered", category: "software_it", salary_min: 85000, salary_max: 105000, posted_at: new Date("2026-11-20") },
-      { ...base, external_id: "2", title: `Care Assistant ${WORD}`, locations: ["Leeds, UK"], label: "open_to_all", category: "healthcare", posted_at: new Date("2026-11-25") },
-      { ...base, external_id: "3", title: `Remote Engineer ${WORD}`, locations: ["United Kingdom"], is_remote: true, label: "sponsorship_offered", category: "software_it", posted_at: new Date("2026-11-22") },
+      { ...base, external_id: "1", title: `Data Engineer ${WORD}`, locations: ["London, UK"], label: "sponsorship_offered", category: "software_it", salary_min: 85000, salary_max: 105000, posted_at: daysAgo(13) },
+      { ...base, external_id: "2", title: `Care Assistant ${WORD}`, locations: ["Leeds, UK"], label: "open_to_all", category: "healthcare", posted_at: daysAgo(8) },
+      { ...base, external_id: "3", title: `Remote Engineer ${WORD}`, locations: ["United Kingdom"], is_remote: true, label: "sponsorship_offered", category: "software_it", posted_at: daysAgo(11) },
       { ...base, external_id: "4", title: `Unlabelled ${WORD}`, locations: ["London, UK"] }, // not labelled yet: never shown
       { ...base, external_id: "5", title: `Closed ${WORD}`, locations: ["London, UK"], label: "open_to_all", closed_at: new Date() }, // closed: never shown
+      { ...base, external_id: "6", title: `Old ${WORD}`, locations: ["London, UK"], label: "sponsorship_offered", posted_at: daysAgo(100) }, // posted over 3 months ago: never shown (founder 2026-12-03)
     ])
     .returning({ id: jobs.id });
   return rows.map((r) => r.id);
@@ -91,7 +93,7 @@ describe("labelCounts", () => {
 describe("getJob", () => {
   it("returns a live labelled job with its employer, and nothing for unlabelled or closed ones", async () => {
     await inRollback(async (tx) => {
-      const [first, , , unlabelled, closed] = await seed(tx);
+      const [first, , , unlabelled, closed, old] = await seed(tx);
       expect(await getJob(tx, first)).toMatchObject({ title: `Data Engineer ${WORD}`, employer: "ZZ Query", legal_name: "ZZ QUERY CO LIMITED", system: "greenhouse" });
       // For the "Asks for" line (founder 2026-11-30).
       expect(await getJob(tx, first)).toHaveProperty("min_years_experience");
@@ -100,6 +102,7 @@ describe("getJob", () => {
       expect(await getJob(tx, first)).not.toHaveProperty("description_html");
       expect(await getJob(tx, unlabelled)).toBeNull();
       expect(await getJob(tx, closed)).toBeNull();
+      expect(await getJob(tx, old)).toBeNull();
     });
   });
 });

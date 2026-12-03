@@ -1,5 +1,5 @@
-// Read-only queries for the public job pages. Only live (not closed) and labelled jobs are ever
-// shown (blueprint: unlabelled jobs are hidden everywhere). Employers are shown by the brand name
+// Read-only queries for the public job pages. Only live (not closed), labelled and recent jobs are
+// ever shown (blueprint: unlabelled jobs are hidden everywhere). Employers are shown by the brand name
 // their careers board uses ("Airbnb"), with the register's legal name on the job page.
 import { and, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
@@ -11,11 +11,14 @@ export type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0]
 export const PAGE_SIZE = 25;
 export const brand = sql<string>`coalesce(${discovery_checks.company_name}, ${sponsors.name})`;
 const newest = sql`coalesce(${jobs.posted_at}, ${jobs.first_seen_at})`;
+// Ads posted more than 3 months ago are hidden, not deleted (founder 2026-12-03).
+export const recent = (now = new Date()) => sql`${newest} >= ${now.toISOString()}::timestamptz - interval '3 months'`;
+const listed = () => [isNull(jobs.closed_at), isNotNull(jobs.label), recent()];
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 // The WHERE clause for a search; `skip` leaves one filter out (for counting that filter's options).
 function where(f: Filters, skip?: "labels" | "category"): SQL {
-  const c: SQL[] = [isNull(jobs.closed_at), isNotNull(jobs.label)];
+  const c: SQL[] = listed();
   if (f.q) c.push(sql`${jobs.search_vector} @@ websearch_to_tsquery('english', ${f.q})`);
   if (f.location) c.push(sql`array_to_string(${jobs.locations}, ' ') ilike ${`%${escapeLike(f.location)}%`}`);
   if (f.labels.length && skip !== "labels") c.push(inArray(jobs.label, f.labels));
@@ -108,7 +111,7 @@ export async function getJob(conn: Db, id: number) {
     label_evidence: jobs.label_evidence,
     posted: sql<Date>`${newest}`.mapWith((v) => new Date(v)),
   })
-    .where(and(eq(jobs.id, id), isNull(jobs.closed_at), isNotNull(jobs.label)));
+    .where(and(eq(jobs.id, id), ...listed()));
   return (row ?? null) as JobDetail | null;
 }
 
@@ -139,6 +142,6 @@ export type JobDetail = {
 
 // The newest jobs, to prerender at build time (Cache Components needs at least one).
 export async function recentJobIds(conn: Db, n: number): Promise<number[]> {
-  const rows = await conn.select({ id: jobs.id }).from(jobs).where(and(isNull(jobs.closed_at), isNotNull(jobs.label))).orderBy(desc(newest)).limit(n);
+  const rows = await conn.select({ id: jobs.id }).from(jobs).where(and(...listed())).orderBy(desc(newest)).limit(n);
   return rows.map((r) => r.id);
 }

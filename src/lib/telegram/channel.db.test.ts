@@ -24,7 +24,7 @@ afterAll(async () => {
 });
 
 const now = new Date("2026-11-30T12:00:00Z");
-async function seed(tx: Tx, list: { title: string; label: string | null; closed?: boolean; posted?: boolean; seen: string }[]) {
+async function seed(tx: Tx, list: { title: string; label: string | null; closed?: boolean; posted?: boolean; seen: string; date?: string }[]) {
   const [s] = await tx.insert(sponsors).values({ name: "ZZ Channel Co", name_normalised: "zz channel co", town: "Testtown" }).returning({ id: sponsors.id });
   const [src] = await tx.insert(job_sources).values({ sponsor_id: s.id, system: "greenhouse", board_key: `zz-channel-${s.id}` }).returning({ id: job_sources.id });
   for (const [i, j] of list.entries()) {
@@ -41,6 +41,7 @@ async function seed(tx: Tx, list: { title: string; label: string | null; closed?
       label: j.label,
       label_evidence: j.label === "sponsorship_offered" ? "We do sponsor visas!" : null,
       first_seen_at: new Date(j.seen),
+      posted_at: j.date ? new Date(j.date) : null,
       closed_at: j.closed ? now : null,
       channel_posted_at: j.posted ? now : null,
     });
@@ -58,6 +59,7 @@ describe("postNewJobs", () => {
         { title: "Open", label: "open_to_all", seen: "2026-11-30T08:00:00Z" },
         { title: "Unlabelled", label: null, seen: "2026-11-30T09:00:00Z" },
         { title: "Closed", label: "sponsorship_offered", closed: true, seen: "2026-11-30T09:00:00Z" },
+        { title: "Over 3 months old", label: "sponsorship_offered", seen: "2026-11-30T09:00:00Z", date: "2026-08-29" }, // founder 2026-12-03
         { title: "Already posted", label: "sponsorship_offered", posted: true, seen: "2026-11-30T09:00:00Z" },
       ]);
       const sent: string[] = [];

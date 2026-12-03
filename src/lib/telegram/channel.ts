@@ -5,15 +5,16 @@
 // messages a minute in a channel); a failure stops the run and the rest wait for the next one.
 import { and, asc, count, eq, isNull } from "drizzle-orm";
 import { jobs } from "@/db/schema";
-import { brand, fromJobs, type Db } from "@/lib/jobs/queries";
+import { brand, fromJobs, recent, type Db } from "@/lib/jobs/queries";
 import { jobPost, type PostJob } from "./job-post";
 
 export type ChannelResult = { posted: number; waiting: number; error: string | null };
 
-const due = and(isNull(jobs.closed_at), isNull(jobs.channel_posted_at), eq(jobs.label, "sponsorship_offered"));
+const dueAt = (now: Date) => and(isNull(jobs.closed_at), isNull(jobs.channel_posted_at), eq(jobs.label, "sponsorship_offered"), recent(now));
 
 export async function postNewJobs(conn: Db, send: (html: string) => Promise<number>, now: Date, opts: { limit?: number; pauseMs?: number } = {}): Promise<ChannelResult> {
   const { limit = 20, pauseMs = 3_000 } = opts;
+  const due = dueAt(now);
   const rows = (await fromJobs(conn, {
     id: jobs.id,
     title: jobs.title,
