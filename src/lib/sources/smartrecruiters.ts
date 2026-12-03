@@ -1,8 +1,8 @@
 // SmartRecruiters, read from employers' public careers pages (careers.smartrecruiters.com). Its
 // API isn't used: that robots.txt bars readers like ours. Employers that SmartRecruiters' own
 // robots.txt asks readers to skip are never opened (checked 2026-12-03).
-// The careers pages list jobs in groups (by place or by department) without the ad, so each UK ad
-// is one more page. Ads we already have aren't downloaded again, so later edits to them aren't seen.
+// The careers pages list jobs without the ad, so each UK ad is one more page. Ads we already have
+// aren't downloaded again, so later edits to them aren't seen.
 import { decodeEntities, htmlToText, pageTitle } from "./html";
 import { getText } from "./http";
 import { listedSalary } from "./pay";
@@ -16,27 +16,52 @@ type Listing = { id: string; url: string; title: string; place: string };
 
 const text = (html: string | undefined) => decodeEntities((html ?? "").replace(/<[^>]+>/g, "")).trim();
 
-// The jobs in a piece of a careers page. Jobs grouped by department carry their own place, sometimes
-// next to other details ("Full-time"); for jobs grouped by place it's the group's heading.
-function listings(html: string, heading: string): Listing[] {
-  const links = html.matchAll(/<a href="(https:\/\/jobs\.smartrecruiters\.com\/[^/"]+\/(\d+)[^"?]*)[^>]*>\s*<h4[^>]*>([\s\S]*?)<\/h4>\s*<p[^>]*>([\s\S]*?)<\/p>/g);
+// The jobs in a piece of a careers page. Some pages show each job's place, next to other details
+// ("Full-time"); where they don't, jobs are grouped by place and it's the group's heading.
+function listings(html: string, heading = ""): Listing[] {
+  const links = html.matchAll(/<a href="(https:\/\/jobs\.smartrecruiters\.com\/[^/"]+\/(\d+)[^"?]*)[^>]*>\s*<h4[^>]*>([\s\S]*?)<\/h4>([\s\S]*?)<\/a>/g);
   return [...links].map(([, url, id, title, details]) => {
-    const own = [...details.matchAll(/<span[^>]*>([^<]*)<\/span>/g)].map((m) => text(m[1])).find((d) => UK.test(d));
+    const own = [...details.matchAll(/<(?:span|li)[^>]*>([^<]*)</g)].map((m) => text(m[1])).find((d) => UK.test(d));
     return { id, url, title: text(title), place: own ?? heading };
   });
 }
 
-async function groupListings(group: string, fetchFn: typeof fetch): Promise<Listing[]> {
-  const heading = text(/<h3[^>]*>([\s\S]*?)<\/h3>/.exec(group)?.[1]);
-  const found = listings(group, heading);
-  if (found.length === 0) throw new Error("SmartRecruiters careers page layout not recognised");
-  const more = /data-value="([^"]*)" data-type="([^"]*)" data-more="([^"]*)"/.exec(group);
-  if (!more || (more[2] === "location" && !UK.test(heading))) return found;
+// "Show more jobs": further pages until one is empty.
+async function moreListings(path: string, query: string, heading: string, fetchFn: typeof fetch): Promise<Listing[]> {
+  const found: Listing[] = [];
   for (let page = 1; ; page++) {
-    const next = listings((await getText(`${CAREERS}${more[3]}?type=${more[2]}&value=${more[1]}&page=${page}`, fetchFn)) ?? "", heading);
+    const next = listings((await getText(`${CAREERS}${path}?${query}page=${page}`, fetchFn)) ?? "", heading);
     if (next.length === 0) return found;
     found.push(...next);
   }
+}
+
+// An unrecognised page is an error, which leaves the board's jobs open; "no jobs" would close them.
+const unknownLayout = () => new Error("SmartRecruiters careers page layout not recognised");
+
+async function groupListings(group: string, fetchFn: typeof fetch): Promise<Listing[]> {
+  const heading = text(/<h3[^>]*>([\s\S]*?)<\/h3>/.exec(group)?.[1]);
+  const found = listings(group, heading);
+  if (found.length === 0) throw unknownLayout();
+  const more = /data-value="([^"]*)" data-type="([^"]*)" data-more="([^"]*)"/.exec(group);
+  if (!more || (more[2] === "location" && !UK.test(heading))) return found;
+  return [...found, ...(await moreListings(more[3], `type=${more[2]}&value=${more[1]}&`, heading, fetchFn))];
+}
+
+// Every job on the careers page, in groups or as one plain list.
+async function allListings(page: string, fetchFn: typeof fetch): Promise<Listing[]> {
+  const plain = /<ul data-page="0" data-more="([^"]*)"[^>]*js-openings-load/.exec(page);
+  if (plain) return [...listings(page), ...(await moreListings(plain[1], "", "", fetchFn))];
+
+  const paging = /data-groups-pages="(\d+)"[^>]*data-more="([^"]*)"/.exec(page);
+  if (!paging) return [];
+  const pages = [page];
+  for (let p = 1; p < Number(paging[1]); p++) pages.push((await getText(`${CAREERS}${paging[2]}?page=${p}`, fetchFn)) ?? "");
+  const found: Listing[] = [];
+  for (const html of pages) {
+    for (const group of html.split("<section data-qty=").slice(1)) found.push(...(await groupListings(group, fetchFn)));
+  }
+  return found;
 }
 
 const summaryJob = (l: Listing): BoardJob => ({
@@ -76,14 +101,9 @@ export const readSmartRecruiters: BoardReader = async (boardKey, fetchFn = fetch
   const company_name = /^Careers at (.+)$/.exec((page && pageTitle(page)) ?? "")?.[1] ?? null;
   if (!page || !company_name) return null;
 
-  const pages = [page];
-  const paging = /data-groups-pages="(\d+)"[^>]*data-more="([^"]*)"/.exec(page);
-  for (let p = 1; p < Number(paging?.[1] ?? 0); p++) pages.push((await getText(`${CAREERS}${paging![2]}?page=${p}`, fetchFn)) ?? "");
-
-  const uk = new Map<string, Listing>();
-  for (const group of pages.flatMap((html) => html.split(/(?=<section data-qty=)/).slice(html.startsWith("<section data-qty=") ? 0 : 1))) {
-    for (const l of await groupListings(group, fetchFn)) if (UK.test(l.place)) uk.set(l.id, l);
-  }
+  const all = await allListings(page, fetchFn);
+  if (all.length === 0 && !page.includes("st-noOpeningsFound")) throw unknownLayout();
+  const uk = new Map(all.filter((l) => UK.test(l.place)).map((l) => [l.id, l]));
   if (opts.summary) return { company_name, jobs: [...uk.values()].map(summaryJob) };
 
   const stored = (await opts.stored?.()) ?? new Map<string, BoardJob>();

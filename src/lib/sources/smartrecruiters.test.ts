@@ -91,6 +91,30 @@ describe("readSmartRecruiters", () => {
     ]);
   });
 
+  it("reads jobs listed with nothing but a title (Ayming)", async () => {
+    const bare = `<li class="opening-job job"><a href="${JOBS}/7-x" class="js-job-ad-link"><h4 class="details-title">Tax Adviser</h4></a></li>`;
+    const board = await readSmartRecruiters("acme", site({ [`${CAREERS}/acme`]: careers(group("Leeds, United Kingdom", bare)) }), { summary: true });
+    expect(board?.jobs.map((j) => [j.title, j.locations[0]])).toEqual([["Tax Adviser", "Leeds, United Kingdom"]]);
+  });
+
+  it("reads careers pages that list jobs without groups (AbbVie, Lyst)", async () => {
+    const row = (id: string, place: string) =>
+      `<li class="opening-job job"><a href="${JOBS}/${id}-x" class="js-job-ad-link"><h4 class="details-title">Job ${id}</h4><ul class="job-list"><li class="job-desc">${place}</li><li class="job-desc">Full-time</li></ul></a></li>`;
+    const list = `<title>Careers at Acme</title><div class="openings-body js-openings"><section><ul data-page="0" data-more="/Acme/api/more" class="opening-jobs js-openings-load">${row("1", "Leeds, United Kingdom")}${row("2", "Mettawa, IL")}</ul></section></div>`;
+    const fetchFn = site({ [`${CAREERS}/acme`]: list, [`${CAREERS}/Acme/api/more?page=1`]: row("3", "York, United Kingdom"), [`${CAREERS}/Acme/api/more?page=2`]: "" });
+    const board = await readSmartRecruiters("acme", fetchFn, { summary: true });
+    expect(board?.jobs.map((j) => [j.external_id, j.locations[0]])).toEqual([
+      ["1", "Leeds, United Kingdom"],
+      ["3", "York, United Kingdom"],
+    ]);
+  });
+
+  it("finds no jobs only when the page says there are none", async () => {
+    const empty = (body: string) => site({ [`${CAREERS}/acme`]: `<title>Careers at Acme</title><div class="js-openings">${body}</div>` });
+    expect(await readSmartRecruiters("acme", empty(`<p id="st-noOpeningsFound">No job postings are currently available.</p>`))).toEqual({ company_name: "Acme", jobs: [] });
+    await expect(readSmartRecruiters("acme", empty("<div>New design</div>"))).rejects.toThrow(/layout/);
+  });
+
   it("doesn't download ads we already have", async () => {
     const old = { external_id: "1", title: "A (stored)" } as BoardJob;
     const fetchFn = site({ [`${CAREERS}/acme`]: careers(group("Leeds, United Kingdom", item("1", "A") + item("2", "B"))), [`${JOBS}/2-x`]: ad("B") });
