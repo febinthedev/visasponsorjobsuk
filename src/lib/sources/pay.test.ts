@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readSalary } from "@/lib/label/salary";
 import { listedSalary } from "./pay";
 
-// Pay as the hiring system stores it (2026-11-30): Ashby "1 YEAR", Lever "per-year-salary",
-// SmartRecruiters "YEARLY". Only UK pounds are kept.
+// Pay as the hiring system stores it (2026-11-30): Ashby "1 YEAR", Lever "per-year-salary".
+// Only UK pounds are kept.
 describe("listedSalary", () => {
   it.each([
     [{ min: 95796, max: 177907, currency: "GBP", period: "1 YEAR" }, "Salary: £95,796 - £177,907 per year"],

@@ -92,7 +92,7 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
   - **Offers include visa help worded without "sponsor"** ("can provide visa support for exceptional international applications"). Some sentences are never offers: the duties of a People team ("Own visa sponsorship, renewals", "visa sponsorship administration", "experience supporting UK visa processes"), "should discuss this with the hiring manager", and pointers to "further information". A question ("Can you sponsor visas?") is quoted only when the ad has no other offer sentence.
   - **Audit check set.** Every ad read in the 2026-12-01 audits (1,675 ads) is kept in `src/lib/label/sponsorship.checkset.json`, as its sponsorship sentences and the answer a person gave. A test fails if the reader gives a different answer for any of them.
 - Salary: only figures that read as pay. Referral bonuses, allowances, budgets, funding, OTE and "total first-year compensation" are skipped. Only guaranteed basic pay counts (Founder, 2026-12-01): the last pay word before a figure decides ("the OTE (On-Target Earnings) compensation range for this role is £106,000" is skipped; in "OTE £80,000, base salary £50,000" the base counts). So do "£65-80K OTE" and "£100K - £130K total compensation" on the same line, and deal sizes ("selling £100k to £200k ARR deals"). Hourly pay × stated weekly hours (37.5 if not stated) × 52; daily × 260; monthly × 12. "Up to £X" has no lower end.
-- **Salary the hiring system lists (Founder, 2026-11-30):** Ashby, Lever and SmartRecruiters can hold pay apart from the ad. It is stored as `listed_salary` and read before the ad text. Only pounds; £0 placeholders and "per year" figures under £1,000 are ignored. Greenhouse is skipped (its pay field is almost never filled for UK jobs and has no pay period).
+- **Salary the hiring system lists (Founder, 2026-11-30):** Ashby and Lever can hold pay apart from the ad. It is stored as `listed_salary` and read before the ad text. Only pounds; £0 placeholders and "per year" figures under £1,000 are ignored. Greenhouse is skipped (its pay field is almost never filled for UK jobs and has no pay period).
 - Job type is read from the title, and from the ad text only when stated outright ("This is a part-time role"), because ad text is full of company boilerplate. Internships count as temporary contracts. Stated hours under 30 a week count as part-time.
 - Placeholder ads ("General Application", "Talent Pool", "Expression of Interest", test posts) are never stored. **(Founder, 2026-11-29)**
 - **Jobs listed in the UK but really based abroad are not stored (Founder, 2026-11-30).** Found with Anduril's "Flight Test Engineer UAE", listed as London. The ad's job-specific phrases ("you will be based in…", "this role is based in…", "right to work in…") decide: if they name only places abroad, the job is dropped. A move abroad as part of the job also counts, in the ad or the title ("willingness to relocate to Abu Dhabi", "(relocation to Auckland, New Zealand)"), unless the same sentence offers a UK place. We only list jobs actually based in the UK: a job based abroad that only "considers" London is dropped too (Founder, 2026-11-30). The hiring system's office (Greenhouse "offices") counts only with a second sign from the title or ad, because some employers list just their head office.
@@ -110,9 +110,8 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
 - Exclude agencies automatically, using name keywords and (Builder) any other free signal such as Companies House SIC codes.
 
 **Sources, easiest first (Founder)**
-- **Phase 1:** employers whose careers pages run on a hiring system with public, structured job feeds: Greenhouse, Lever, Ashby, Workable, SmartRecruiters.
-- **Phase 2:** Workday.
-- **Dropped (Founder, 2026-12-03):** the NHS sources, NHS Jobs and Trac. NHS Jobs' terms don't allow commercial use or republishing its ads without written permission.
+- **Phase 1:** employers whose careers pages run on a hiring system with public, structured job feeds: Greenhouse, Lever, Ashby, Workable.
+- **Dropped (Founder, 2026-12-03):** NHS Jobs (its terms don't allow commercial use or republishing without written permission), SmartRecruiters (its robots.txt bars readers like ours), and Workday and Trac (both block automated readers). LinkedIn isn't a way round this: its terms ban automated copying.
 - **Check a source's terms before reading anything from it.** The site must not create legal problems. **(Founder, 2026-12-03)**
 - **Later:** other hiring systems, one at a time.
 
@@ -229,10 +228,10 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 3. **First source:** Greenhouse discovery and collection, with the UK-only check.
 4. **Labeller:** the label rules in code, tested against a hand-checked sample of real ads.
 5. **Public site:** job list, filters, job detail page with full description and apply link.
-6. **More Phase 1 sources:** Lever, Ashby, Workable, SmartRecruiters.
+6. **More Phase 1 sources:** Lever, Ashby, Workable.
 7. **Premium:** auth, profile form, Stripe passes, personal page, matching.
 8. **Telegram:** account linking, alerts, expiry reminders.
-9. **Phase 2 source:** Workday.
+9. **More sources:** other hiring systems whose terms allow it.
 
 **(Call)** Step 5 gives the site something to show early, which supports the traffic goal.
 

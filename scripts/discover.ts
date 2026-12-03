@@ -1,4 +1,4 @@
-// Finds which register employers have a job board on Greenhouse, SmartRecruiters, Lever, Ashby or
+// Finds which register employers have a job board on Greenhouse, Lever, Ashby or
 // Workable, and adds matched boards to job_sources. Boards checked in the last --recheck-days are
 // skipped, so repeated runs pick up where the last one stopped.
 //
@@ -26,7 +26,7 @@ const source = arg("source");
 // 2 s; 1 every 15 s stayed clean). So it runs at that pace, and name-guessing leaves it out by
 // default: 276k guesses at 4/minute would take ~48 days.
 const PACE = { workable: { intervalMs: 15_000, concurrency: 1 } };
-const defaultSystems = source === "guess" ? "greenhouse,smartrecruiters,lever,ashby" : "greenhouse,smartrecruiters,lever,ashby,workable";
+const defaultSystems = source === "guess" ? "greenhouse,lever,ashby" : "greenhouse,lever,ashby,workable";
 const systems = (arg("systems", defaultSystems) as string).split(",") as ArchiveSystem[];
 const rate = Number(arg("rate", "4"));
 const concurrency = Number(arg("concurrency", "4"));

@@ -39,12 +39,6 @@ describe("checkBoard", () => {
     });
   });
 
-  it("asks the reader for a summary only (no descriptions needed)", async () => {
-    const r = reader({ company_name: "Monzo", jobs: [] });
-    await checkBoard("smartrecruiters", "monzo", r, index);
-    expect(r).toHaveBeenCalledWith("monzo", undefined, { summary: true });
-  });
-
   it("records a board that fits but has no UK jobs", async () => {
     const r = reader({ company_name: "Monzo", jobs: [job(["Dubai, United Arab Emirates"])] });
     expect((await checkBoard("lever", "monzo", r, index)).result).toBe("no_uk_jobs");

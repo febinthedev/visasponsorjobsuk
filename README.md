@@ -44,7 +44,7 @@ The GitHub workflows need `DATABASE_URL` and the three Telegram keys as reposito
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:studio` | Browse the database |
 | `npm run register:sync` | Sync the sponsor register into `sponsors` |
-| `npm run discover` | Find employers' boards on Greenhouse, Lever, Ashby, Workable and SmartRecruiters |
+| `npm run discover` | Find employers' boards on Greenhouse, Lever, Ashby and Workable |
 | `npm run collect` | Read every matched board, add, update and close jobs, label them, post to the channel |
 | `npm run label` | Label jobs (new, edited, or labelled by an older labeller version) |
 | `npm run channel:post` | Post every job waiting for the channel |

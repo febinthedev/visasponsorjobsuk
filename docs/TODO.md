@@ -27,7 +27,7 @@ Checked all 132 live jobs (112 Likely eligible, 20 new entrants): 124 right, 1 w
 
 - [x] **Deal sizes are not pay (1 job).** BlueOptima's Enterprise Sales Director was read as paying £100k to £200k from "selling £100k to £200k ARR deals". The ad gives no salary, so it should be Open to all.
 - [x] **Commission and bonus are not salary (4 jobs).** The Home Office counts guaranteed basic pay only. "OTE £106,000 - £127,500" (Grafana Labs), "£65-80K OTE" (Zen Educate) and "£100K - £130K total compensation (base salary + bonus)" (Galatea, 2 jobs) give no basic pay. Proposed: a figure given only as OTE or total compensation doesn't count as salary.
-- [ ] **Jobs with no ad text (25 live jobs, checked 2026-12-02).** With no text they can only be Open to all, and the job page has no ad to show. 2 are Zen Educate's on Lever (CRM Marketing Manager, Retention & Growth Marketing Manager): find out why the Lever reader got no text. The other 23 are on SmartRecruiters, mostly boards of HR-software companies (Cognisess, Cezanne HR, hackajob, Clevry), which may be demo boards rather than real jobs.
+- [ ] **Jobs with no ad text (2 live jobs).** Zen Educate's CRM Marketing Manager and Retention & Growth Marketing Manager on Lever have no text, so they can only be Open to all. Find out why the Lever reader got none.
 - [x] **Must stay as it is: Omnea's legal note (4 jobs).** "Where roles have hard-specified requirements (e.g. [X] days in office, unable to provide visas, etc)…" is a general note, not a refusal. Add it as a test with the refusal fix.
 
 ## Findings from the Open to all audit (2026-12-01)
@@ -50,4 +50,4 @@ Read the 426 Open to all ads that mention sponsorship, visas or work permits but
   - "Senior Legal Operations Executive" (Binance) → travel agents.
 
   7 of the 50 sampled may be eligible jobs wrongly marked not eligible, which scales to roughly 250 of the 1,871. Done 2026-12-01: a single word counts only if it names one job (a short list in `occupation.ts`); "Manager, Software Engineering" is read as "software engineering manager". Title matching was removed with Likely eligible on 2026-12-02.
-- [ ] **Placeholder ads not caught.** 10 live jobs checked 2026-12-02 are titled "Test Job…" ("Test Job C", "Test Job 04", "Test Job VAsu1"…), all on SmartRecruiters boards of HR-software companies (Gloat 5, Cezanne HR 2, Beamery, HackerRank, Spotted Zebra). Add them to the placeholder rule.
+- [x] **Placeholder ads not caught.** The "Test Job…" ads were all on SmartRecruiters, which was dropped on 2026-12-03.

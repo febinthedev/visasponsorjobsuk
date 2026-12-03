@@ -165,7 +165,7 @@ export const jobs = pgTable.withRLS(
 
     // Job category for browsing, e.g. healthcare, software_it (empty until the job is read/labelled).
     category: text(),
-    // Salary the hiring system stores apart from the ad (Ashby, Lever, SmartRecruiters), e.g.
+    // Salary the hiring system stores apart from the ad (Ashby, Lever), e.g.
     // "Salary: £95,796 - £177,907 per year"; the labeller reads it before the ad text.
     listed_salary: text(),
     // Salary exactly as written in the ad (or the listed salary, when there is one).

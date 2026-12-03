@@ -3,7 +3,6 @@ import type { SOURCE_SYSTEMS } from "@/db/schema";
 import { readAshby } from "./ashby";
 import { readGreenhouse } from "./greenhouse";
 import { readLever } from "./lever";
-import { readSmartRecruiters } from "./smartrecruiters";
 import type { BoardReader } from "./types";
 import { readWorkable } from "./workable";
 
@@ -11,7 +10,6 @@ export type SourceSystem = (typeof SOURCE_SYSTEMS)[number];
 
 export const READERS: Partial<Record<SourceSystem, BoardReader>> = {
   greenhouse: readGreenhouse,
-  smartrecruiters: readSmartRecruiters,
   lever: readLever,
   ashby: readAshby,
   workable: readWorkable,

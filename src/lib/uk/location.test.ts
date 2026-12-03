@@ -100,7 +100,7 @@ describe("ukCheck: real strings from live Greenhouse boards (checked by hand, 20
   });
 });
 
-describe("ukCheck: with a country field (SmartRecruiters, Lever, Ashby, Workable)", () => {
+describe("ukCheck: with a country field (Lever, Ashby, Workable)", () => {
   it.each([["gb"], ["GB"], ["United Kingdom"], ["UK"], ["England"]])("country %j is the UK", (country) => {
     expect(ukCheck({ locations: ["Brighton - St Josephs Business Park (Hop)"], countries: [country] }).uk).toBe(true);
   });

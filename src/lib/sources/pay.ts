@@ -1,5 +1,5 @@
-// The salary a hiring system stores apart from the ad text (Ashby compensation, Lever salaryRange,
-// SmartRecruiters compensation), written as one line the labeller's salary reader understands:
+// The salary a hiring system stores apart from the ad text (Ashby compensation, Lever salaryRange),
+// written as one line the labeller's salary reader understands:
 // "Salary: £95,796 - £177,907 per year". Only UK pounds count; £0 placeholders are ignored.
 export type ListedPay = { min?: number | null; max?: number | null; currency?: string | null; period?: string | null };
 

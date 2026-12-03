@@ -45,8 +45,6 @@ describe("boardKeyFromUrl", () => {
     ["lever", "https://jobs.eu.lever.co/acme-ltd", "acme-ltd"],
     ["ashby", "https://jobs.ashbyhq.com/deliveroo/759660a2", "deliveroo"],
     ["workable", "https://apply.workable.com/1000heads/j/060E78B054/", "1000heads"],
-    ["smartrecruiters", "https://jobs.smartrecruiters.com/Wise/744000161866279-senior-designer", "wise"],
-    ["smartrecruiters", "https://careers.smartrecruiters.com/Wise", "wise"],
   ] as const)("%s: %s → %s", (system, url, key) => {
     expect(boardKeyFromUrl(system, url)).toBe(key);
   });
@@ -63,7 +61,7 @@ describe("boardKeyFromUrl", () => {
 });
 
 describe("ARCHIVE_PATTERNS", () => {
-  it("covers each Phase 1 system", () => {
-    expect(Object.keys(ARCHIVE_PATTERNS).sort()).toEqual(["ashby", "greenhouse", "lever", "smartrecruiters", "workable"]);
+  it("covers each hiring system we may read", () => {
+    expect(Object.keys(ARCHIVE_PATTERNS).sort()).toEqual(["ashby", "greenhouse", "lever", "workable"]);
   });
 });
