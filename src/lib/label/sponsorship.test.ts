@@ -117,6 +117,25 @@ describe("readSponsorship", () => {
     expect(readSponsorship(text)).toEqual({ result: "none", evidence: null });
   });
 
+  // Wordings the reader got wrong in a test on 2026-12-03 (sentences reworded, not copied from ads).
+  it.each([
+    "This role isnot eligible for visa sponsorship.", // missing space
+    "Visa sponsorship isnot available for this role.",
+    "Candidates who need Skilled Worker sponsorship to work in the UK are ineligible for this role.",
+    "Visa sponsorship for this role will cease at the end of the year.",
+  ])("denied (found 2026-12-03): %s", (text) => {
+    expect(readSponsorship(text).result).toBe("denied");
+  });
+
+  it.each([
+    "Visa sponsorship is only available for certain roles.",
+    "Applicants who need Skilled Worker sponsorship should review the Home Office requirements first.",
+    "If you need a Certificate of Sponsorship you must declare it on your application form, even if you already have a work permit for another role.",
+    "We cannot support GMC sponsorship for doctors joining us.", // registration as a doctor, not a visa
+  ])("says nothing either way (found 2026-12-03): %s", (text) => {
+    expect(readSponsorship(text)).toEqual({ result: "none", evidence: null });
+  });
+
   it("quotes an answer rather than a question (Tracebit)", () => {
     const ad = "Can you sponsor visas?\nYes, we sponsor Skilled Worker visas for all our engineering roles.";
     expect(readSponsorship(ad)).toEqual({ result: "offered", evidence: "Yes, we sponsor Skilled Worker visas for all our engineering roles." });

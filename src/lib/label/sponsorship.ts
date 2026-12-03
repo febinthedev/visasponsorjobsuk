@@ -11,13 +11,13 @@ import { placesIn } from "@/lib/uk/abroad";
 export type Sponsorship = { result: "offered" | "denied" | "none"; evidence: string | null };
 
 const VISA = /\b(visas?|work permits?|skilled worker|immigration|certificate of sponsorship)\b/i;
-const NEGATION = String.raw`\b(?:no|not|unable|cannot|can['’]?t|won['’]?t|don['’]?t|doesn['’]?t|aren['’]?t|isn['’]?t|without)\b`;
+const NEGATION = String.raw`\b(?:no|not|isnot|unable|cannot|can['’]?t|won['’]?t|don['’]?t|doesn['’]?t|aren['’]?t|isn['’]?t|without)\b`;
 // "We do not sponsor visas", and further away: "is not currently hiring individuals for this
 // position who now or in the future require sponsorship" (Lincoln International).
 const NEGATED_BEFORE = new RegExp(`${NEGATION}[^.\\n]{0,60}?\\bsponsor|${NEGATION}[^.\\n]{0,100}?\\b(?:require|need)\\w*\\s+(?:\\w+\\s+){0,2}sponsorship`, "i");
-// "Visa sponsorship is not available", "will not be provided". Stops at a bracket: "We can sponsor
-// visas for the UK (not Spain)" is an offer (Monzo).
-const NEGATED_AFTER = /\bsponsor\w*\b[^.\n(]{0,50}?\b(?:(?:is|are|will|would|can|could|does|do)\s+not\b|isn['’]t|aren['’]t|won['’]t|cannot|can['’]t|unavailable)/i;
+// "Visa sponsorship is not available", "will not be provided", and with a missing space "isnot".
+// Stops at a bracket: "We can sponsor visas for the UK (not Spain)" is an offer (Monzo).
+const NEGATED_AFTER = /\bsponsor\w*\b[^.\n(]{0,50}?\b(?:(?:is|are|will|would|can|could|does|do)\s*not\b|isn['’]t|aren['’]t|won['’]t|cannot|can['’]t|unavailable|ineligible|will cease)/i;
 // "We cannot sponsor this role" (Ekimetrics) is about visas without saying so.
 const SPONSOR_ROLE = /\bsponsor (?:this|the) (?:role|position|post|vacancy)\b/i;
 // "...not able to sponsor visas for every role and every candidate": a caveat, not a refusal.
@@ -29,8 +29,9 @@ const MUST_HAVE = new RegExp(
   [
     `\\b(?:must|needs? to|required to|requires?|should|having|hold|possess)\\b[^.\\n]{0,60}?${RIGHT_TO_WORK}`,
     String.raw`\bexisting right to work\b`,
-    // "However, we do require you to have a UK work permit", "- Have a UK working visa".
-    String.raw`\b(?:must|need|needs|require|required|requires|have|having|hold)\b[^.\n]{0,40}?\bwork(?:ing)? (?:permit|visa)\b`,
+    // "However, we do require you to have a UK work permit", "- Have a UK working visa". Not "even if
+    // you already have a work permit for another role".
+    String.raw`\b(?:must|need|needs|require|required|requires|have|having|hold)\b[^.\n]{0,40}?\bwork(?:ing)? (?:permit|visa)\b(?! for another)`,
     // A bullet that is only the permit: "- UK, US or EU work permit" (FirstMind).
     String.raw`^[^a-z]*(?:(?:UK|EU|US)\b[\s,]*(?:or\s+)?)+work(?:ing)? permit\b[^a-z]*$`,
     // "only able to accept applications from those... who have sponsorship to live and work in the UK".
@@ -46,9 +47,10 @@ const NEGATED_HELP = new RegExp(`${NEGATION}[^.\\n]{0,40}?${VISA_HELP.source}`, 
 // The work of a People team, not an offer: "Own visa sponsorship, renewals", "visa sponsorship
 // administration", "Familiarity with... visa sponsorship", "Experience supporting UK visa and
 // sponsorship processes". And "should discuss this with the hiring manager" leaves it open, as does a
-// pointer to "Further information on Skilled Worker sponsorship" (founder 2026-12-01).
+// pointer to "Further information on Skilled Worker sponsorship" (founder 2026-12-01), "only available
+// for certain roles", and instructions to applicants ("should review...", "you must declare it").
 const NOT_AN_OFFER =
-  /^\W*(?:own|manage|oversee|handle|run|provide|support)\s(?!\w+:)|\b(?:coordinat\w+|administration|casework|familiarity|renewals|discuss|experience (?:with|in|of|supporting|managing|handling)|(?:further|more) information)\b/i;
+  /^\W*(?:own|manage|oversee|handle|run|provide|support)\s(?!\w+:)|\b(?:coordinat\w+|administration|casework|familiarity|renewals|discuss|experience (?:with|in|of|supporting|managing|handling)|(?:further|more) information|only available for certain|should review|you must declare)\b/i;
 // An offer of a foreign visa ("a UAE residence visa sponsored by Anduril", "H-1B") isn't UK
 // sponsorship (found 2026-11-30); an offer that also names the UK still counts.
 const FOREIGN_VISA = /\b(h-?1b|green card|blue card|o-?1 visa)\b/i;
@@ -64,7 +66,8 @@ const sentences = (text: string) =>
     .filter(Boolean);
 
 function kindOf(s: string): "refusal" | "offer" | null {
-  const aboutSponsoring = /\bsponsor/i.test(s) && (VISA.test(s) || /\bsponsorship\b/i.test(s) || SPONSOR_ROLE.test(s));
+  // "GMC sponsorship" is about registering as a doctor, not a visa.
+  const aboutSponsoring = /(?<!\bGMC )\bsponsor/i.test(s) && (VISA.test(s) || /\bsponsorship\b/i.test(s) || SPONSOR_ROLE.test(s));
   const negated = NEGATED_BEFORE.test(s) || NEGATED_AFTER.test(s);
   if ((aboutSponsoring && negated && !CAVEAT.test(s)) || NEGATED_HELP.test(s) || MUST_HAVE.test(s)) return "refusal";
   if (NOT_AN_OFFER.test(s) || foreignOffer(s)) return null;

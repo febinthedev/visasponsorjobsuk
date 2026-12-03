@@ -1,4 +1,4 @@
-// One reader per Phase 1 hiring system. Workday, NHS Jobs and Trac come in Phase 2.
+// One reader per Phase 1 hiring system. Workday comes in Phase 2.
 import type { SOURCE_SYSTEMS } from "@/db/schema";
 import { readAshby } from "./ashby";
 import { readGreenhouse } from "./greenhouse";

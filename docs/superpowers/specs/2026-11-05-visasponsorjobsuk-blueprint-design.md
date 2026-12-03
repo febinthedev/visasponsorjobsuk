@@ -111,7 +111,9 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
 
 **Sources, easiest first (Founder)**
 - **Phase 1:** employers whose careers pages run on a hiring system with public, structured job feeds: Greenhouse, Lever, Ashby, Workable, SmartRecruiters.
-- **Phase 2:** Workday, then the NHS sources (NHS Jobs and Trac), which are early priorities because healthcare is a major sponsorship sector.
+- **Phase 2:** Workday.
+- **Dropped (Founder, 2026-12-03):** the NHS sources, NHS Jobs and Trac. NHS Jobs' terms don't allow commercial use or republishing its ads without written permission.
+- **Check a source's terms before reading anything from it.** The site must not create legal problems. **(Founder, 2026-12-03)**
 - **Later:** other hiring systems, one at a time.
 
 **Finding each employer's hiring system (Builder):** do it automatically, never by hand. Board names come from public web archives (Common Crawl) and from names guessed from the register name, tried on each system's public feed. Each name tried is recorded in `discovery_checks` (a table the founder approved), so it isn't asked for twice.
@@ -230,7 +232,7 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 6. **More Phase 1 sources:** Lever, Ashby, Workable, SmartRecruiters.
 7. **Premium:** auth, profile form, Stripe passes, personal page, matching.
 8. **Telegram:** account linking, alerts, expiry reminders.
-9. **Phase 2 sources:** Workday, NHS Jobs, Trac.
+9. **Phase 2 source:** Workday.
 
 **(Call)** Step 5 gives the site something to show early, which supports the traffic goal.
 
