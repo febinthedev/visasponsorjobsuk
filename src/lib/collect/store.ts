@@ -3,7 +3,7 @@
 import { and, eq, inArray, isNotNull, isNull, lt, ne, or } from "drizzle-orm";
 import { db } from "@/db";
 import { job_sources, jobs, sponsors } from "@/db/schema";
-import type { BoardReader } from "@/lib/sources/types";
+import type { BoardJob, BoardReader } from "@/lib/sources/types";
 import { planBoard, ukJobRows } from "./plan";
 
 type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -30,11 +30,31 @@ export async function loadSourcesToCollect(conn: Db = db): Promise<Source[]> {
     .orderBy(job_sources.id);
 }
 
+// The board's live ads as a reader would return them, so a reader that needs one page per ad can
+// skip the ones we have. The same values go back in, so they count as unchanged.
+export async function loadStoredJobs(conn: Db, sourceId: number): Promise<Map<string, BoardJob>> {
+  const rows = await conn
+    .select({
+      external_id: jobs.external_id,
+      title: jobs.title,
+      description_html: jobs.description_html,
+      description_text: jobs.description_text,
+      apply_url: jobs.apply_url,
+      locations: jobs.locations,
+      remote: jobs.is_remote,
+      posted_at: jobs.posted_at,
+      listed_salary: jobs.listed_salary,
+    })
+    .from(jobs)
+    .where(and(eq(jobs.source_id, sourceId), isNull(jobs.closed_at)));
+  return new Map(rows.map((r) => [r.external_id, { ...r, countries: ["United Kingdom"] }]));
+}
+
 export async function collectSource(conn: Db, source: Source, reader: BoardReader, now: Date): Promise<CollectResult> {
   const counts = { added: 0, updated: 0, closed: 0, not_uk: 0, excluded: 0 };
   let board;
   try {
-    board = await reader(source.board_key);
+    board = await reader(source.board_key, undefined, { stored: () => loadStoredJobs(conn, source.id) });
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
     // Jobs are left alone: a failed read says nothing about whether they're still open.

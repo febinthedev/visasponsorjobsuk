@@ -1,5 +1,5 @@
-// Finds which register employers have a job board on Greenhouse, Lever, Ashby or
-// Workable, and adds matched boards to job_sources. Boards checked in the last --recheck-days are
+// Finds which register employers have a job board on Greenhouse, Lever, Ashby,
+// SmartRecruiters or Workable, and adds matched boards to job_sources. Boards checked in the last --recheck-days are
 // skipped, so repeated runs pick up where the last one stopped.
 //
 //   npm run discover -- --source=archive                  board names from the Common Crawl archive
@@ -25,8 +25,9 @@ const source = arg("source");
 // Workable rate-limits hard (measured 2026-11-16: 429s after ~4 quick requests, even at 1 every
 // 2 s; 1 every 15 s stayed clean). So it runs at that pace, and name-guessing leaves it out by
 // default: 276k guesses at 4/minute would take ~48 days.
-const PACE = { workable: { intervalMs: 15_000, concurrency: 1 } };
-const defaultSystems = source === "guess" ? "greenhouse,lever,ashby" : "greenhouse,lever,ashby,workable";
+// SmartRecruiters is read from employers' public web pages, so it goes gently and isn't guessed at either.
+const PACE = { workable: { intervalMs: 15_000, concurrency: 1 }, smartrecruiters: { intervalMs: 1000, concurrency: 1 } };
+const defaultSystems = source === "guess" ? "greenhouse,lever,ashby" : "greenhouse,smartrecruiters,lever,ashby,workable";
 const systems = (arg("systems", defaultSystems) as string).split(",") as ArchiveSystem[];
 const rate = Number(arg("rate", "4"));
 const concurrency = Number(arg("concurrency", "4"));

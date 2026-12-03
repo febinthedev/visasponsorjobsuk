@@ -14,9 +14,8 @@ import { formatDate, formatJobTypes, formatPlaces, formatSalary } from "@/lib/jo
 import { readRequirements } from "@/lib/jobs/requirements";
 import { explainLabel, LABEL_INFO } from "@/lib/jobs/labels";
 import type { JobDetail } from "@/lib/jobs/queries";
-import { sanitizeDescription } from "@/lib/jobs/sanitize";
 
-const SYSTEM_NAMES: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", workable: "Workable" };
+const SYSTEM_NAMES: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", workable: "Workable" };
 
 // Prerender the newest jobs at build time; any other job renders on its first visit and is cached.
 export async function generateStaticParams() {
@@ -49,6 +48,7 @@ export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
   );
 }
 
+// Key facts only, with a link to the employer's own ad for the rest (founder 2026-12-03).
 async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
   const job = await loadJob((await params).id);
   const why = explainLabel({ reason: job.label_reason, evidence: job.label_evidence });
@@ -81,50 +81,43 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
         <p className="text-muted-foreground">{formatPlaces(job.locations, job.is_remote)}</p>
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:items-start">
-        {/* On small screens the label and apply button come first; on wide screens they sit beside the ad. */}
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-20 lg:order-2">
-          <section aria-labelledby="why-heading" className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-            <JobLabel label={job.label} full className="h-7 self-start px-2.5 text-sm" />
-            <h2 id="why-heading" className="text-sm font-semibold">
-              Why this label
-            </h2>
-            <p className="text-sm leading-relaxed">{why.text}</p>
-            {why.quote && (
-              <blockquote className="border-l-2 border-current pl-3 text-sm leading-relaxed text-muted-foreground italic">“{why.quote}”</blockquote>
-            )}
-          </section>
-
-          <a href={job.apply_url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg", className: "h-11 w-full text-base" })}>
-            Apply on {job.employer}&rsquo;s site
-            <ExternalLinkIcon data-icon="inline-end" aria-hidden />
-          </a>
-
-          {facts.length > 0 && (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              {facts.map(([k, v]) => (
-                <div key={k} className="contents">
-                  <dt className="text-muted-foreground">{k}</dt>
-                  <dd className="tabular-nums">{v}</dd>
-                </div>
-              ))}
-            </dl>
+      <div className="flex max-w-xl flex-col gap-5">
+        <section aria-labelledby="why-heading" className="flex flex-col gap-3 rounded-lg border bg-card p-5">
+          <JobLabel label={job.label} full className="h-7 self-start px-2.5 text-sm" />
+          <h2 id="why-heading" className="text-sm font-semibold">
+            Why this label
+          </h2>
+          <p className="text-sm leading-relaxed">{why.text}</p>
+          {why.quote && (
+            <blockquote className="border-l-2 border-current pl-3 text-sm leading-relaxed text-muted-foreground italic">“{why.quote}”</blockquote>
           )}
-
-          <Separator />
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {job.legal_name}
-            {job.town ? ` (${job.town})` : ""} holds a Home Office sponsor licence. This ad comes from its careers page on {SYSTEM_NAMES[job.system] ?? job.system}.
-          </p>
-          <Alert>
-            <AlertTitle>A guide, not immigration advice</AlertTitle>
-            <AlertDescription>Labels are worked out from what the ad says. Check sponsorship with the employer before you rely on it.</AlertDescription>
-          </Alert>
-        </aside>
-
-        <section aria-label="Job description" className="min-w-0 lg:order-1">
-          <div className="job-description" dangerouslySetInnerHTML={{ __html: sanitizeDescription(job.description_html) }} />
         </section>
+
+        <a href={job.apply_url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg", className: "h-11 w-full text-base" })}>
+          Apply on {job.employer}&rsquo;s site
+          <ExternalLinkIcon data-icon="inline-end" aria-hidden />
+        </a>
+
+        {facts.length > 0 && (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            {facts.map(([k, v]) => (
+              <div key={k} className="contents">
+                <dt className="text-muted-foreground">{k}</dt>
+                <dd className="tabular-nums">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <Separator />
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {job.legal_name}
+          {job.town ? ` (${job.town})` : ""} holds a Home Office sponsor licence. The full job description is on its careers page on {SYSTEM_NAMES[job.system] ?? job.system}.
+        </p>
+        <Alert>
+          <AlertTitle>A guide, not immigration advice</AlertTitle>
+          <AlertDescription>Labels are worked out from what the ad says. Check sponsorship with the employer before you rely on it.</AlertDescription>
+        </Alert>
       </div>
     </article>
   );
@@ -138,14 +131,7 @@ function JobSkeleton() {
         <Skeleton className="h-10 w-3/4" />
         <Skeleton className="h-6 w-48" />
       </div>
-      <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
-        <div className="flex flex-col gap-3">
-          {Array.from({ length: 8 }, (_, i) => (
-            <Skeleton key={i} className="h-4 w-full" />
-          ))}
-        </div>
-        <Skeleton className="h-64 w-full" />
-      </div>
+      <Skeleton className="h-64 w-full max-w-xl" />
     </div>
   );
 }

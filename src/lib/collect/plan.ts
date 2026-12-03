@@ -32,7 +32,7 @@ export type BoardPlan = {
 // placeholders that aren't a real vacancy ("General Application", "Talent Pool", test posts;
 // founder 2026-11-29).
 const PLACEHOLDER =
-  /\b(general|open|speculative) applications?\b|\btalent (pool|community|network|pipeline)\b|\bexpression of interest\b|\bregister your interest\b|\bfuture opportunities\b|^\W*(test(ing job test)?|we'?re hiring|join our team)\W*$/i;
+  /\b(general|open|speculative) applications?\b|\btalent (pool|community|network|pipeline)\b|\bexpression of interest\b|\bregister your interest\b|\bfuture opportunities\b|^\W*test job\b|^\W*(test(ing job test)?|we'?re hiring|join our team)\W*$/i;
 const isExcluded = (j: BoardJob) => !j.title.trim() || !j.apply_url.trim() || /\bvolunteers?\b/i.test(j.title) || PLACEHOLDER.test(j.title);
 
 export function ukJobRows(jobs: BoardJob[]): { rows: JobRow[]; dropped: number; excluded: number } {

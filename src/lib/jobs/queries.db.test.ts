@@ -96,6 +96,8 @@ describe("getJob", () => {
       // For the "Asks for" line (founder 2026-11-30).
       expect(await getJob(tx, first)).toHaveProperty("min_years_experience");
       expect(typeof (await getJob(tx, first))?.description_text).toBe("string");
+      // The page shows key facts only, never the employer's full ad (founder 2026-12-03).
+      expect(await getJob(tx, first)).not.toHaveProperty("description_html");
       expect(await getJob(tx, unlabelled)).toBeNull();
       expect(await getJob(tx, closed)).toBeNull();
     });

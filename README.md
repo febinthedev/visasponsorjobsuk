@@ -5,6 +5,8 @@ UK jobs from employers on the Home Office register of licensed sponsors, read fr
 - **Sponsorship offered**: the ad says the employer can sponsor a visa.
 - **Open to all**: everything else.
 
+The site publishes key facts only, never the full ad, and links to the employer's own page.
+
 New Sponsorship offered jobs are also posted to the Telegram channel.
 
 The full design is in `docs/superpowers/specs/2026-11-05-visasponsorjobsuk-blueprint-design.md`; open work is in `docs/TODO.md`.
@@ -44,7 +46,7 @@ The GitHub workflows need `DATABASE_URL` and the three Telegram keys as reposito
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:studio` | Browse the database |
 | `npm run register:sync` | Sync the sponsor register into `sponsors` |
-| `npm run discover` | Find employers' boards on Greenhouse, Lever, Ashby and Workable |
+| `npm run discover` | Find employers' boards on Greenhouse, Lever, Ashby, SmartRecruiters and Workable |
 | `npm run collect` | Read every matched board, add, update and close jobs, label them, post to the channel |
 | `npm run label` | Label jobs (new, edited, or labelled by an older labeller version) |
 | `npm run channel:post` | Post every job waiting for the channel |

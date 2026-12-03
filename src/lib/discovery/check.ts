@@ -29,7 +29,7 @@ export async function checkBoard(
   const base = { system, board_key: boardKey };
   let board;
   try {
-    board = await reader(boardKey, fetchFn);
+    board = await reader(boardKey, fetchFn, { summary: true });
   } catch (err) {
     return { ...base, result: "error", company_name: null, error: err instanceof Error ? err.message : String(err) };
   }

@@ -82,6 +82,8 @@ describe("ukJobRows", () => {
     "French Speaking - Private Client Stylist - Future Opportunities",
     "TEST",
     "Testing Job Test",
+    "Test Job C",
+    "Test Job VAsu1",
     "We're Hiring!",
     "Join Our Team",
   ])("leaves out placeholder ads that aren't a real vacancy: %s", (title) => {

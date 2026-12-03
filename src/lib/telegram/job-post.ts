@@ -1,7 +1,7 @@
 // One Sponsorship offered job as a Telegram channel post (founder 2026-11-30: post jobs as they
 // arrive, linking to the employer's own apply page while the site isn't live; 2026-12-01: only
 // Sponsorship offered jobs).
-import { formatPlaces, formatSalary } from "@/lib/jobs/format";
+import { formatJobTypes, formatPlaces, formatSalary } from "@/lib/jobs/format";
 import { readRequirements } from "@/lib/jobs/requirements";
 import { escapeHtml } from "./send";
 
@@ -12,6 +12,9 @@ export type PostJob = {
   is_remote: boolean;
   salary_min: number | null;
   salary_max: number | null;
+  employment_types: string[];
+  contract_months: number | null;
+  hours_text: string | null;
   apply_url: string;
   label_evidence: string | null; // the ad's offer of sponsorship
   description_text: string; // for what the ad asks of candidates
@@ -22,6 +25,7 @@ const QUOTE_LENGTH = 200;
 
 export function jobPost(job: PostJob): string {
   const salary = formatSalary(job.salary_min, job.salary_max);
+  const typeAndHours = [formatJobTypes(job.employment_types, job.contract_months), job.hours_text].filter(Boolean).join(", ");
   const asks = readRequirements(job.description_text, job.min_years_experience);
   // The ad's own words offering sponsorship.
   const why = job.label_evidence && `💬 “${escapeHtml(shorten(job.label_evidence.trim()))}”`;
@@ -32,6 +36,7 @@ export function jobPost(job: PostJob): string {
     `🏢 ${escapeHtml(job.employer)}`,
     `📍 ${escapeHtml(formatPlaces(job.locations, job.is_remote))}`,
     ...(salary ? [`💷 ${salary}`] : []),
+    ...(typeAndHours ? [`🕒 ${escapeHtml(typeAndHours)}`] : []),
     ...(asks.length ? [`🎓 Asks for: ${escapeHtml(asks.join(", "))}`] : []),
     ...(why ? ["", why] : []),
     "",

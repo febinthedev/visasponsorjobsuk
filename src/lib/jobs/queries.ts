@@ -91,7 +91,6 @@ export async function getJob(conn: Db, id: number) {
     legal_name: sponsors.name,
     town: sponsors.town,
     system: job_sources.system,
-    description_html: jobs.description_html,
     apply_url: jobs.apply_url,
     locations: jobs.locations,
     is_remote: jobs.is_remote,
@@ -120,7 +119,6 @@ export type JobDetail = {
   legal_name: string;
   town: string | null;
   system: string;
-  description_html: string;
   apply_url: string;
   locations: string[];
   is_remote: boolean;

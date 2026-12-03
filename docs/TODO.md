@@ -50,4 +50,4 @@ Read the 426 Open to all ads that mention sponsorship, visas or work permits but
   - "Senior Legal Operations Executive" (Binance) → travel agents.
 
   7 of the 50 sampled may be eligible jobs wrongly marked not eligible, which scales to roughly 250 of the 1,871. Done 2026-12-01: a single word counts only if it names one job (a short list in `occupation.ts`); "Manager, Software Engineering" is read as "software engineering manager". Title matching was removed with Likely eligible on 2026-12-02.
-- [x] **Placeholder ads not caught.** The "Test Job…" ads were all on SmartRecruiters, which was dropped on 2026-12-03.
+- [x] **Placeholder ads not caught.** The "Test Job…" ads ("Test Job C", "Test Job VAsu1") on SmartRecruiters boards are left out by title since 2026-12-03.

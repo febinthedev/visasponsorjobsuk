@@ -8,6 +8,9 @@ const base = {
   is_remote: false,
   salary_min: 85000,
   salary_max: 105000,
+  employment_types: [] as string[],
+  contract_months: null as number | null,
+  hours_text: null as string | null,
   apply_url: "https://jobs.ashbyhq.com/accurx/123",
   label_evidence: null as string | null,
   description_text: "",
@@ -32,6 +35,13 @@ describe("jobPost", () => {
         '👉 <a href="https://jobs.ashbyhq.com/accurx/123">Apply on the employer’s site</a>',
       ].join("\n"),
     );
+  });
+
+  // The key facts to publish include job type and hours (founder 2026-12-03).
+  it("adds the job type and hours after the salary, when the ad gives them", () => {
+    expect(jobPost({ ...base, employment_types: ["full_time"], hours_text: "37.5 hours per week" })).toContain("💷 £85,000 to £105,000\n🕒 Full-time, 37.5 hours per week\n");
+    expect(jobPost({ ...base, hours_text: "20 hours a week" })).toContain("🕒 20 hours a week\n");
+    expect(jobPost(base)).not.toContain("🕒");
   });
 
   // Founder 2026-11-30: show what the employer asks for next to the visa label.

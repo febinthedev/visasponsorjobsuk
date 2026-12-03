@@ -74,6 +74,18 @@ describe("collectSource", () => {
     });
   });
 
+  it("gives the reader the ads already stored, and keeps them unchanged when it returns them", async () => {
+    await inRollback(async (tx) => {
+      const src = await addSource(tx);
+      const first = job("1", { locations: ["Leeds, United Kingdom"], countries: ["United Kingdom"], posted_at: new Date("2026-11-13T15:52:43.213Z"), listed_salary: "Salary: £12 per hour" });
+      await collectSource(tx, src, reader({ company_name: "ZZ", jobs: [first] }), new Date("2026-11-17T00:00:00Z"));
+      const reuse: BoardReader = async (_key, _fetch, opts) => ({ company_name: "ZZ", jobs: [...(await opts!.stored!()).values()] });
+      const r = await collectSource(tx, src, reuse, new Date("2026-11-17T06:00:00Z"));
+      expect(r).toMatchObject({ result: "ok", added: 0, updated: 0, closed: 0, not_uk: 0 });
+      expect(await jobsOf(tx, src)).toHaveLength(1);
+    });
+  });
+
   it("on the next read: re-labels edited ads, closes missing ones, reopens returning ones", async () => {
     await inRollback(async (tx) => {
       const src = await addSource(tx);

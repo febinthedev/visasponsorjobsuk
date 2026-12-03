@@ -3,7 +3,7 @@
 // visit), so it's a head start alongside name-guessing, not a replacement.
 import { getJson, getText } from "@/lib/sources/http";
 
-export type ArchiveSystem = "greenhouse" | "lever" | "ashby" | "workable";
+export type ArchiveSystem = "greenhouse" | "lever" | "ashby" | "workable" | "smartrecruiters";
 type Phase1 = ArchiveSystem;
 
 // Hosts whose first path segment is the board name.
@@ -12,6 +12,7 @@ const HOSTS: Record<Phase1, string[]> = {
   lever: ["jobs.lever.co", "jobs.eu.lever.co"],
   ashby: ["jobs.ashbyhq.com"],
   workable: ["apply.workable.com"],
+  smartrecruiters: ["jobs.smartrecruiters.com", "careers.smartrecruiters.com"],
 };
 // First path segments that are part of the site, not a board name.
 const NOT_BOARDS = new Set(["embed", "j", "api", "v1", "jobs", "careers", "static", "assets", "oneclick-ui"]);

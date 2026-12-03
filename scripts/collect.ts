@@ -12,7 +12,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { runs } from "@/db/schema";
 import { ukJobRows } from "@/lib/collect/plan";
-import { closeJobsOfIneligibleEmployers, collectSource, deleteClosedJobs, loadSourcesToCollect, type CollectResult, type Source } from "@/lib/collect/store";
+import { closeJobsOfIneligibleEmployers, collectSource, deleteClosedJobs, loadSourcesToCollect, loadStoredJobs, type CollectResult, type Source } from "@/lib/collect/store";
 import { runQueues } from "@/lib/discovery/runner";
 import { labelJobs } from "@/lib/label/store";
 import { READERS, type SourceSystem } from "@/lib/sources";
@@ -56,7 +56,7 @@ async function main(): Promise<number> {
           }));
         } else {
           // Dry run: read only, count what would be stored.
-          r = await reader(source.board_key)
+          r = await reader(source.board_key, undefined, { stored: () => loadStoredJobs(db, source.id) })
             .then((b) => {
               if (!b) return { result: "not_found" as const, added: 0, updated: 0, closed: 0, not_uk: 0, excluded: 0 };
               const { rows, dropped, excluded } = ukJobRows(b.jobs);

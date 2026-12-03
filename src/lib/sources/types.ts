@@ -3,7 +3,7 @@
 export type BoardJob = {
   external_id: string; // the job's ID on the hiring system
   title: string;
-  description_html: string; // as the employer wrote it (shown on the site, sanitised at render time)
+  description_html: string; // as the employer wrote it (kept to spot edits; never shown)
   description_text: string; // plain text, for reading the ad with rules
   apply_url: string; // the job's page on the employer's hiring system
   locations: string[]; // place text exactly as given, one entry per place
@@ -19,5 +19,10 @@ export type Board = {
   jobs: BoardJob[];
 };
 
+export type ReadOptions = {
+  summary?: boolean; // only what discovery needs (company name, titles, places): no ad text
+  stored?: () => Promise<Map<string, BoardJob>>; // the board's live ads we already have, by external_id
+};
+
 // Reads one board. Resolves to null when the board doesn't exist on that system.
-export type BoardReader = (boardKey: string, fetchFn?: typeof fetch) => Promise<Board | null>;
+export type BoardReader = (boardKey: string, fetchFn?: typeof fetch, opts?: ReadOptions) => Promise<Board | null>;

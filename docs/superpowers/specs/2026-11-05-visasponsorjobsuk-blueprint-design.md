@@ -15,7 +15,7 @@ Labels used in this document:
 
 LinkedIn, Indeed and other job boards are full of recruitment-agency posts, reposts and low-quality "bullshit" listings. Applying through those boards is also inefficient. **(Founder)**
 
-VisaSponsorJobsUK lists only **genuine jobs that UK employers publish on their own careers sites**. It shows each employer's **full job description** and sends the applicant **straight to the employer's own application page**. Every employer on the site holds a UK Home Office sponsor licence. **(Founder)**
+VisaSponsorJobsUK lists only **genuine jobs that UK employers publish on their own careers sites**. It shows the **key facts** of each job (title, employer, place, salary, job type, hours and what the ad says about sponsorship; not the full description, Founder 2026-12-03) and sends the applicant **straight to the employer's own application page**. Every employer on the site holds a UK Home Office sponsor licence. **(Founder)**
 
 The main product answers one question for people who need a visa: **"Does this job offer visa sponsorship?"** **(Founder, 2026-12-01)**
 
@@ -111,7 +111,9 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
 
 **Sources, easiest first (Founder)**
 - **Phase 1:** employers whose careers pages run on a hiring system with public, structured job feeds: Greenhouse, Lever, Ashby, Workable.
-- **Dropped (Founder, 2026-12-03):** NHS Jobs (its terms don't allow commercial use or republishing without written permission), SmartRecruiters (its robots.txt bars readers like ours), and Workday and Trac (both block automated readers). LinkedIn isn't a way round this: its terms ban automated copying.
+- **SmartRecruiters** is read from employers' public careers pages. Its API isn't used: that robots.txt bars readers like ours. Employers on SmartRecruiters' do-not-crawl list are skipped. **(Founder, 2026-12-03: use every source we can)**
+- **Not possible without permission (checked 2026-12-03):** NHS Jobs (its terms ban republishing any of its content without written agreement; it has an official feed for job boards to apply for), Workday and Trac (both block automated readers), and LinkedIn (its terms ban automated copying).
+- **If a source complains, its jobs are taken down. (Founder, 2026-12-03)**
 - **Check a source's terms before reading anything from it.** The site must not create legal problems. **(Founder, 2026-12-03)**
 - **Later:** other hiring systems, one at a time.
 
@@ -132,7 +134,7 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 
 **Data kept per job:**
 - title, employer, UK location(s), salary as written plus the worked-out annual figure;
-- hours, contract type, the full description as written, the apply URL on the employer's site;
+- hours, contract type, the full description (used for labelling, never published), the apply URL on the employer's site;
 - posting date, first seen, last seen, category, label, label reason, labeller version.
 
 **(Founder approved)**
@@ -152,7 +154,7 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 ## 7. Free vs premium
 
 **Free: no account needed (Founder approved)**
-- Browse every listed job, with labels and full descriptions.
+- Browse every listed job, with labels and key facts.
 - Search, and filter by category, label, location and salary.
 - Apply links go straight to the employer.
 
@@ -218,7 +220,7 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 **Known risks for the builder to watch and report on**
 - **GitHub Actions minutes.** A private repo gets 2,000 free minutes a month. The repo is public (checked 2026-12-02), so this matters only if it goes private. Measure real run times early and report before this becomes a cost.
 - **Scheduled runs start late.** GitHub's scheduler can start runs 10–30 minutes late. That's acceptable: alerts arrive "within hours".
-- **Showing full job descriptions.** Always credit the employer and link to the original ad.
+- **Employers' ad text.** Publish key facts and at most a short quote about sponsorship. Always credit the employer and link to the original ad.
 - **UK GDPR.** Premium profiles hold personal data, so the site needs a privacy policy and a way to delete an account.
 
 ## 9. Suggested build order (each step needs the founder's go-ahead)
@@ -227,7 +229,7 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 2. **Sponsor register:** daily download and storage, with agencies excluded.
 3. **First source:** Greenhouse discovery and collection, with the UK-only check.
 4. **Labeller:** the label rules in code, tested against a hand-checked sample of real ads.
-5. **Public site:** job list, filters, job detail page with full description and apply link.
+5. **Public site:** job list, filters, job detail page with key facts and apply link.
 6. **More Phase 1 sources:** Lever, Ashby, Workable.
 7. **Premium:** auth, profile form, Stripe passes, personal page, matching.
 8. **Telegram:** account linking, alerts, expiry reminders.
