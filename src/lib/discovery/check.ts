@@ -36,7 +36,7 @@ export async function checkBoard(
   if (!board) return { ...base, result: "not_found", company_name: null };
 
   const company_name = board.company_name;
-  const match = matchBoard(company_name, index);
+  const match = matchBoard(company_name, index, board.jobs.flatMap((j) => j.locations));
   if (match.result !== "matched") return { ...base, result: match.result, company_name };
 
   const uk_jobs = board.jobs.filter((j) => ukCheck(j).uk).length;

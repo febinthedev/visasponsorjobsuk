@@ -31,6 +31,14 @@ describe("labelJob", () => {
     expect(labelJob(job, sponsor)).toMatchObject({ label: "sponsorship_offered", label_evidence: "Visa sponsorship: We do sponsor visas!" });
   });
 
+  // "May be eligible" counts as an offer elsewhere, but not on NHS Jobs (founder 2026-12-03).
+  it("reads NHS Jobs ads by their own rules", () => {
+    const job = { title: "Staff Nurse", description_text: "Agenda for change, Band 5\nThis role may be eligible for sponsorship under the Skilled Worker route." };
+    expect(labelJob({ ...job, system: "nhs_jobs" }, sponsor).label).toBe("open_to_all");
+    expect(labelJob({ ...job, system: "greenhouse" }, sponsor).label).toBe("sponsorship_offered");
+    expect(labelJob({ title: "Consultant Cardiologist", description_text: "Band 3", system: "nhs_jobs" }, sponsor)).toMatchObject({ category: "healthcare", label_reason: "nhs_low_band" });
+  });
+
   // Founder 2026-11-30: read the salary the hiring system already holds (OpenAI's Ashby board).
   it("uses the salary the hiring system lists when the ad gives none", () => {
     const job = { title: "Software Engineer", description_text: "Join our team.", listed_salary: "Salary: £194,000 - £280,000 per year" };

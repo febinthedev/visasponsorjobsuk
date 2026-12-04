@@ -31,6 +31,11 @@ describe("decideLabel (two labels, founder 2026-12-01)", () => {
     });
   });
 
+  it("keeps the more exact reason when there is one", () => {
+    expect(decideLabel(base({ sponsorship: { result: "offered", evidence: "x", reason: "nhs_notice" } })).reason).toBe("nhs_notice");
+    expect(decideLabel(base({ sponsorship: { result: "denied", evidence: "x", reason: "nhs_low_band" } })).reason).toBe("nhs_low_band");
+  });
+
   // Likely eligible is dropped (founder 2026-12-01): no salary or occupation can make up for a missing offer.
   it("an ad that doesn't offer sponsorship is Open to all", () => {
     expect(decideLabel(base())).toEqual({ label: "open_to_all", reason: "no_offer", evidence: null });

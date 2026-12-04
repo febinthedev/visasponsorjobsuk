@@ -112,7 +112,9 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
 **Sources, easiest first (Founder)**
 - **Phase 1:** employers whose careers pages run on a hiring system with public, structured job feeds: Greenhouse, Lever, Ashby, Workable.
 - **SmartRecruiters** is read from employers' public careers pages. Its API isn't used: that robots.txt bars readers like ours. Employers on SmartRecruiters' do-not-crawl list are skipped. **(Founder, 2026-12-03: use every source we can)**
-- **Not possible without permission (checked 2026-12-03):** NHS Jobs (its terms ban republishing any of its content without written agreement; it has an official feed for job boards to apply for), Workday and Trac (both block automated readers), and LinkedIn (its terms ban automated copying).
+- **Not possible without permission (checked 2026-12-03):** Workday and Trac (both block automated readers), and LinkedIn (its terms ban automated copying).
+- **NHS Jobs** is read through its public vacancy feed. Its jobs go on the website and the Telegram channel. **(Founder, 2026-12-04)** Its employer terms (10.2 and 10.3, updated 2 September 2026) allow reuse under the Open Government Licence, with a link back. Its older candidate terms still ban commercial use, so ask NHSBSA to confirm before the jobs earn money.
+- **NHS Jobs labels:** an employer's own clear yes is Sponsorship offered; so is NHS Jobs' standard notice welcoming applicants who need sponsorship, when the employer adds nothing about it. A no, unclear wording, and Agenda for Change Bands 2 to 4 are Open to all. **(Founder, 2026-12-03; the notice confirmed 2026-12-04)**
 - **If a source complains, its jobs are taken down. (Founder, 2026-12-03)**
 - **Check a source's terms before reading anything from it.** The site must not create legal problems. **(Founder, 2026-12-03)**
 - **Later:** other hiring systems, one at a time.

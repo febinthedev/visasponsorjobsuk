@@ -7,7 +7,7 @@
 //   options: --samples=5 (example jobs shown per label in the dry run)
 import { isNull, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { jobs, sponsors } from "@/db/schema";
+import { job_sources, jobs, sponsors } from "@/db/schema";
 import { LABELLER_VERSION, labelJob } from "@/lib/label/label-job";
 import { labelJobs } from "@/lib/label/store";
 
@@ -24,9 +24,10 @@ async function main(): Promise<number> {
   }
 
   const rows = await db
-    .select({ id: jobs.id, title: jobs.title, description_text: jobs.description_text, listed_salary: jobs.listed_salary, rating: sponsors.rating, employer: sponsors.name })
+    .select({ id: jobs.id, title: jobs.title, description_text: jobs.description_text, listed_salary: jobs.listed_salary, system: job_sources.system, rating: sponsors.rating, employer: sponsors.name })
     .from(jobs)
     .innerJoin(sponsors, eq(sponsors.id, jobs.sponsor_id))
+    .innerJoin(job_sources, eq(job_sources.id, jobs.source_id))
     .where(isNull(jobs.closed_at));
   const byLabel: Record<string, number> = {};
   const byReason: Record<string, number> = {};

@@ -61,8 +61,14 @@ describe("labels", () => {
     expect(explainLabel({ reason: "no_offer", evidence: null })).toEqual({ text: "The ad doesn't say the employer can sponsor a visa.", quote: null });
   });
 
+  // The notice is a welcome, not a promise, and a low band isn't the employer's refusal.
+  it("says what NHS Jobs ads really say", () => {
+    expect(explainLabel({ reason: "nhs_notice", evidence: "Applications from…" })).toEqual({ text: "The ad says applicants who need visa sponsorship are welcome.", quote: "Applications from…" });
+    expect(explainLabel({ reason: "nhs_low_band", evidence: "Band 3" })).toEqual({ text: "NHS jobs in Bands 2 to 4 usually can't be sponsored.", quote: null });
+  });
+
   it("explains every reason the labeller can give", () => {
-    for (const reason of ["sponsorship_offered", "sponsorship_denied", "employer_not_a_rated", "no_offer"]) {
+    for (const reason of ["sponsorship_offered", "sponsorship_denied", "employer_not_a_rated", "no_offer", "nhs_notice", "nhs_low_band"]) {
       expect(explainLabel({ reason, evidence: "x" }).text, reason).toMatch(/\.$/);
     }
   });

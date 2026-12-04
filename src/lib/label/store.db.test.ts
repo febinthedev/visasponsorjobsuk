@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, like } from "drizzle-orm";
 import { db } from "@/db";
 import { job_sources, jobs, sponsors } from "@/db/schema";
 import { LABELLER_VERSION } from "./label-job";
@@ -54,6 +54,15 @@ describe("labelJobs", () => {
       expect(a).toMatchObject({ label: "open_to_all", label_reason: "no_offer", salary_min: 60000, rules_version: LABELLER_VERSION, labelled_at: now, category: "software_it" });
       expect(b).toMatchObject({ label: "sponsorship_offered", label_evidence: "We do sponsor visas!" });
       expect(c).toMatchObject({ label: "open_to_all", label_reason: "sponsorship_denied" });
+    });
+  });
+
+  it("reads NHS Jobs ads by their own rules", async () => {
+    await inRollback(async (tx) => {
+      const ids = await addJobs(tx, "a", [{ title: "Staff Nurse", text: "This role may be eligible for visa sponsorship." }]);
+      await tx.update(job_sources).set({ system: "nhs_jobs" }).where(like(job_sources.board_key, "zz-label-%"));
+      await labelJobs(tx, new Date(), { jobIds: ids });
+      expect((await stored(tx, ids))[0].label).toBe("open_to_all");
     });
   });
 

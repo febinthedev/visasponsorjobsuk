@@ -4,7 +4,7 @@ import { READERS } from "./index";
 
 describe("READERS", () => {
   it("has a reader for each hiring system we may read", () => {
-    expect(Object.keys(READERS).sort()).toEqual(["ashby", "greenhouse", "lever", "smartrecruiters", "workable"]);
+    expect(Object.keys(READERS).sort()).toEqual(["ashby", "greenhouse", "lever", "nhs_jobs", "smartrecruiters", "workable"]);
   });
 
   it("only uses system names the database accepts", () => {

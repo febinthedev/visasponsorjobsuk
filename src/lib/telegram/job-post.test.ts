@@ -37,6 +37,15 @@ describe("jobPost", () => {
     );
   });
 
+  // NHS Jobs' terms (10.2) ask for a link to it and the Open Government Licence's credit.
+  it("sends applicants to NHS Jobs for its ads, and credits it", () => {
+    const post = jobPost({ ...base, apply_url: "https://beta.jobs.nhs.uk/candidate/jobadvert/C9325-26-1" });
+    expect(post.split("\n").slice(-2)).toEqual([
+      '👉 <a href="https://beta.jobs.nhs.uk/candidate/jobadvert/C9325-26-1">Apply on NHS Jobs</a>',
+      'Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.',
+    ]);
+  });
+
   // The key facts to publish include job type and hours (founder 2026-12-03).
   it("adds the job type and hours after the salary, when the ad gives them", () => {
     expect(jobPost({ ...base, employment_types: ["full_time"], hours_text: "37.5 hours per week" })).toContain("💷 £85,000 to £105,000\n🕒 Full-time, 37.5 hours per week\n");

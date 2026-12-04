@@ -49,6 +49,33 @@ describe("matchBoard", () => {
     expect(matchBoard("Monzo Jobs", index)).toEqual({ result: "matched", sponsorId: 1 });
   });
 
+  // Spelled differently on NHS Jobs and the register (2026-12-04).
+  it("matches NHS trusts by the distinctive part of their names", () => {
+    const trusts = buildSponsorIndex(
+      ["oxford university hospitals nhs trust", "oxford health nhs foundation trust", "barts health national health service trust", "nhs dorset", "mid yorkshire teaching nhs trust", "mid yorkshire hospitals nhs trust"].map((name_normalised, i) => ({ id: i + 1, name_normalised })),
+    );
+    expect(matchBoard("Oxford University Hospitals NHS Foundation Trust", trusts)).toEqual({ result: "matched", sponsorId: 1 });
+    expect(matchBoard("Oxford Health NHS FT", trusts)).toEqual({ result: "matched", sponsorId: 2 });
+    expect(matchBoard("Barts Health NHS Trust", trusts)).toEqual({ result: "matched", sponsorId: 3 });
+    expect(matchBoard("University Hospitals Dorset NHS Foundation Trust", trusts)).toEqual({ result: "no_match" }); // NHS Dorset is another body
+    expect(matchBoard("The Mid Yorkshire NHS Trust", trusts)).toEqual({ result: "ambiguous" });
+  });
+
+  // Many surgeries and hospices share a name with one in another town (2026-12-04).
+  it("needs the town to fit too for surgeries and hospices", () => {
+    const practices = buildSponsorIndex([
+      { id: 1, name_normalised: "riverside surgery", town: "Brigg" },
+      { id: 2, name_normalised: "st james medical practice", town: "Kings Lynn" },
+      { id: 3, name_normalised: "st james medical practice", town: "Taunton" },
+      { id: 4, name_normalised: "marie curie", town: "London" },
+    ]);
+    expect(matchBoard("Riverside Surgery", practices, ["Evesham"])).toEqual({ result: "no_match" });
+    expect(matchBoard("Riverside Surgery", practices, ["BRIGG"])).toEqual({ result: "matched", sponsorId: 1 });
+    expect(matchBoard("St James Medical Practice", practices, ["King's Lynn, Norfolk"])).toEqual({ result: "matched", sponsorId: 2 });
+    expect(matchBoard("Marie Curie", practices, ["Liverpool"])).toEqual({ result: "matched", sponsorId: 4 });
+    expect(matchBoard("ICG Medical", buildSponsorIndex([{ id: 5, name_normalised: "icg medical", town: "London" }]), ["Leeds"])).toEqual({ result: "matched", sponsorId: 5 });
+  });
+
   it("can't match a board with no name", () => {
     expect(matchBoard(null, index)).toEqual({ result: "no_name" });
     expect(matchBoard("  ", index)).toEqual({ result: "no_name" });

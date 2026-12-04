@@ -16,6 +16,7 @@ import { explainLabel, LABEL_INFO } from "@/lib/jobs/labels";
 import type { JobDetail } from "@/lib/jobs/queries";
 
 const SYSTEM_NAMES: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", workable: "Workable" };
+const onNhsJobs = (job: JobDetail) => job.system === "nhs_jobs";
 
 // Prerender the newest jobs at build time; any other job renders on its first visit and is cached.
 export async function generateStaticParams() {
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Pro
   const job = await loadJob((await params).id);
   return {
     title: `${job.title} at ${job.employer}`,
-    description: `${LABEL_INFO[job.label].name}. ${job.title} at ${job.employer}, ${formatPlaces(job.locations, job.is_remote)}. Apply on the employer's own careers page.`,
+    description: `${LABEL_INFO[job.label].name}. ${job.title} at ${job.employer}, ${formatPlaces(job.locations, job.is_remote)}. Apply on ${onNhsJobs(job) ? "NHS Jobs" : "the employer's own careers page"}.`,
   };
 }
 
@@ -94,7 +95,7 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
         </section>
 
         <a href={job.apply_url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg", className: "h-11 w-full text-base" })}>
-          Apply on {job.employer}&rsquo;s site
+          Apply on {onNhsJobs(job) ? "NHS Jobs" : `${job.employer}’s site`}
           <ExternalLinkIcon data-icon="inline-end" aria-hidden />
         </a>
 
@@ -112,7 +113,8 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
         <Separator />
         <p className="text-sm leading-relaxed text-muted-foreground">
           {job.legal_name}
-          {job.town ? ` (${job.town})` : ""} holds a Home Office sponsor licence. The full job description is on its careers page on {SYSTEM_NAMES[job.system] ?? job.system}.
+          {job.town ? ` (${job.town})` : ""} holds a Home Office sponsor licence. The full job description is on{" "}
+          {onNhsJobs(job) ? "NHS Jobs" : `its careers page on ${SYSTEM_NAMES[job.system] ?? job.system}`}.
         </p>
         <Alert>
           <AlertTitle>A guide, not immigration advice</AlertTitle>

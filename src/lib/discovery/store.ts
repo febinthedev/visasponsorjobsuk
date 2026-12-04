@@ -11,7 +11,7 @@ type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 // Live, non-agency employers: the only ones a board may be matched to.
 export async function loadSponsorIndex(conn: Db = db): Promise<SponsorIndex> {
   const rows = await conn
-    .select({ id: sponsors.id, name_normalised: sponsors.name_normalised })
+    .select({ id: sponsors.id, name_normalised: sponsors.name_normalised, town: sponsors.town })
     .from(sponsors)
     .where(and(isNull(sponsors.removed_at), eq(sponsors.is_agency, false)));
   return buildSponsorIndex(rows);

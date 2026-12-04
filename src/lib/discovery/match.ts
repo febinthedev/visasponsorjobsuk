@@ -4,21 +4,30 @@
 // "monzo bank"). More than one fit → ambiguous, never a guess. UK jobs are checked separately.
 import { normaliseName } from "@/lib/register/normalise";
 
-type IndexedSponsor = { id: number; name: string };
-export type SponsorIndex = Map<string, IndexedSponsor[]>; // first word → employers
+type IndexedSponsor = { id: number; name: string; town: string };
+export type SponsorIndex = Map<string, IndexedSponsor[]>; // first word (and trust key) → employers
 
 export type MatchResult =
   | { result: "matched"; sponsorId: number }
   | { result: "ambiguous" | "no_match" | "no_name" };
 
+// NHS trusts and health boards are spelled many ways ("Oxford University Hospitals NHS Trust" on the
+// register, "…NHS Foundation Trust" on NHS Jobs), so they're also compared by the distinctive words:
+// "trust:oxford". Null for any other name, NHS bodies that aren't trusts included ("NHS Dorset").
+const TRUST = /\bhealth board\b|\bnhsft\b|^(?=.*\b(?:nhs|national health service|foundation|hospitals?)\b).*\b(?:trusts?|ft)\b/;
+const COMMON = /\b(?:national health service|nhs|nhsft|ft|foundation|trusts?|hospitals?|university|teaching|the|of|and)\b/g;
+function trustKey(name: string): string | null {
+  const words = TRUST.test(name) ? name.replace(COMMON, " ").split(" ").filter(Boolean) : [];
+  return words.length ? `trust:${words.join(" ")}` : null;
+}
+
 // Live, non-agency employers only (the caller filters).
-export function buildSponsorIndex(sponsors: { id: number; name_normalised: string }[]): SponsorIndex {
+export function buildSponsorIndex(sponsors: { id: number; name_normalised: string; town?: string | null }[]): SponsorIndex {
   const index: SponsorIndex = new Map();
   for (const s of sponsors) {
-    const first = s.name_normalised.split(" ")[0];
-    const list = index.get(first) ?? [];
-    list.push({ id: s.id, name: s.name_normalised });
-    index.set(first, list);
+    for (const key of [s.name_normalised.split(" ")[0], trustKey(s.name_normalised)]) {
+      if (key) index.set(key, [...(index.get(key) ?? []), { id: s.id, name: s.name_normalised, town: normaliseName(s.town ?? "") }]);
+    }
   }
   return index;
 }
@@ -26,14 +35,21 @@ export function buildSponsorIndex(sponsors: { id: number; name_normalised: strin
 // Words boards add to their name that aren't part of the company's name.
 const BOARD_SUFFIX = /\s+(careers|jobs|job board|hiring)$/;
 
-export function matchBoard(boardName: string | null, index: SponsorIndex): MatchResult {
+// Names that surgeries and hospices in different towns share ("Riverside Surgery"): for these, the
+// register's town must be one of the board's places.
+const SHARED_NAME = /\b(?:surgery|practice|medical (?:centre|group)|health centre|hospice)\b/;
+
+export function matchBoard(boardName: string | null, index: SponsorIndex, places: string[] = []): MatchResult {
   const name = boardName ? normaliseName(boardName).replace(BOARD_SUFFIX, "") : "";
   if (!name.trim()) return { result: "no_name" };
 
   // Exact names and longer names count together: an exact name doesn't win, because e.g. the
   // register's "WISE" is a different organisation from "Wise Payments".
   const candidates = index.get(name.split(" ")[0]) ?? [];
-  const fits = candidates.filter((s) => s.name === name || s.name.startsWith(`${name} `));
+  const named = candidates.filter((s) => s.name === name || s.name.startsWith(`${name} `));
+  const anywhere = named.length ? named : (index.get(trustKey(name) ?? "") ?? []);
+  const here = places.map((p) => ` ${normaliseName(p)} `);
+  const fits = SHARED_NAME.test(name) ? anywhere.filter((s) => s.town && here.some((p) => p.includes(` ${s.town} `))) : anywhere;
 
   if (fits.length === 1) return { result: "matched", sponsorId: fits[0].id };
   return { result: fits.length > 1 ? "ambiguous" : "no_match" };

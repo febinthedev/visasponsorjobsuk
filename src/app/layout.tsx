@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s | VisaSponsorJobsUK", // e.g. "Your profile | VisaSponsorJobsUK"
   },
   description:
-    "Genuine UK jobs from licensed visa sponsors, taken straight from employers' own careers pages. See which jobs offer visa sponsorship.",
+    "Genuine UK jobs from licensed visa sponsors, taken straight from employers' own careers pages and NHS Jobs. See which jobs offer visa sponsorship.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

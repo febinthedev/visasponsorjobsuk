@@ -1,12 +1,15 @@
 // Posts new Sponsorship offered jobs to the Telegram channel after each collection (founder
 // 2026-11-30; only Sponsorship offered since 2026-12-01). A job is posted once: channel_posted_at
 // records it, with the post's message ID so the post can be deleted later (founder 2026-12-01).
-// Jobs go out oldest first, at most `limit` per run with a pause between them (Telegram allows about 20
+// NHS jobs go last, newest first: there are far more of them than places (2026-12-04).
+// Other jobs go out oldest first, at most `limit` per run with a pause between them (Telegram allows about 20
 // messages a minute in a channel); a failure stops the run and the rest wait for the next one.
-import { and, asc, count, eq, isNull } from "drizzle-orm";
-import { jobs } from "@/db/schema";
+import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
+import { job_sources, jobs } from "@/db/schema";
 import { brand, fromJobs, recent, type Db } from "@/lib/jobs/queries";
 import { jobPost, type PostJob } from "./job-post";
+
+const isNhs = sql`(${job_sources.system} = 'nhs_jobs')`;
 
 export type ChannelResult = { posted: number; waiting: number; error: string | null };
 
@@ -32,7 +35,7 @@ export async function postNewJobs(conn: Db, send: (html: string) => Promise<numb
     min_years_experience: jobs.min_years_experience,
   })
     .where(due)
-    .orderBy(asc(jobs.first_seen_at), asc(jobs.id))
+    .orderBy(isNhs, sql`case when ${isNhs} then ${jobs.posted_at} end desc`, asc(jobs.first_seen_at), asc(jobs.id))
     .limit(limit)) as (PostJob & { id: number })[];
 
   let posted = 0;

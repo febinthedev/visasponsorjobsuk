@@ -3,7 +3,7 @@
 // older version.
 import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { db } from "@/db";
-import { jobs, sponsors } from "@/db/schema";
+import { job_sources, jobs, sponsors } from "@/db/schema";
 import { LABELLER_VERSION, labelJob } from "./label-job";
 
 type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -13,9 +13,10 @@ export type LabelStats = { labelled: number; by_label: Record<string, number>; b
 // all: relabel every live job, even those labelled by this version.
 export async function labelJobs(conn: Db, now: Date, opts: { jobIds?: number[]; all?: boolean } = {}): Promise<LabelStats> {
   const due = await conn
-    .select({ id: jobs.id, title: jobs.title, description_text: jobs.description_text, listed_salary: jobs.listed_salary, rating: sponsors.rating })
+    .select({ id: jobs.id, title: jobs.title, description_text: jobs.description_text, listed_salary: jobs.listed_salary, system: job_sources.system, rating: sponsors.rating })
     .from(jobs)
     .innerJoin(sponsors, eq(sponsors.id, jobs.sponsor_id))
+    .innerJoin(job_sources, eq(job_sources.id, jobs.source_id))
     .where(
       and(
         isNull(jobs.closed_at),

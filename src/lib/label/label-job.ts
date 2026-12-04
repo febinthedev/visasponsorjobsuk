@@ -4,6 +4,7 @@
 import { readCategory } from "./category";
 import { decideLabel } from "./decide";
 import { readJobType } from "./job-type";
+import { readNhsCategory, readNhsSponsorship } from "./nhs";
 import { readSalary } from "./salary";
 import { readSponsorship } from "./sponsorship";
 
@@ -11,15 +12,17 @@ import { readSponsorship } from "./sponsorship";
 // the next collection then relabels every live job.
 export const LABELLER_VERSION = "2026-12-02";
 
-export function labelJob(job: { title: string; description_text: string; listed_salary?: string | null }, sponsor: { rating: string | null }) {
+export function labelJob(job: { title: string; description_text: string; listed_salary?: string | null; system?: string }, sponsor: { rating: string | null }) {
   const jobType = readJobType(job.title, job.description_text);
   // The salary the hiring system lists apart from the ad comes first (founder 2026-11-30).
   const listed = job.listed_salary ? readSalary(job.listed_salary, jobType.hours_per_week) : null;
   const salary = listed ?? readSalary(`${job.title}\n${job.description_text}`, jobType.hours_per_week);
-  const decision = decideLabel({ sponsor, sponsorship: readSponsorship(job.description_text) });
+  const nhs = job.system === "nhs_jobs";
+  const sponsorship = nhs ? readNhsSponsorship(job.title, job.description_text) : readSponsorship(job.description_text);
+  const decision = decideLabel({ sponsor, sponsorship });
 
   return {
-    category: readCategory(job.title),
+    category: nhs ? readNhsCategory(job.title) : readCategory(job.title),
     salary_text: salary?.text ?? null,
     salary_min: salary?.min ?? null,
     salary_max: salary?.max ?? null,

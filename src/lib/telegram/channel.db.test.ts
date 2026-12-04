@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, like } from "drizzle-orm";
 import { db } from "@/db";
 import { job_sources, jobs, sponsors } from "@/db/schema";
 import { postNewJobs } from "./channel";
@@ -69,6 +69,26 @@ describe("postNewJobs", () => {
       expect(sent.map((h) => h.match(/\n<b>(.+)<\/b>\n/)![1])).toEqual(["Earlier", "Offered"]);
       expect(sent[1]).toContain("🏢 ZZ Channel Co");
       expect(await postedTitles(tx)).toEqual(["Already posted", "Earlier", "Offered"]);
+    });
+  });
+
+  // There are far more NHS jobs than posts per run, so they only fill the places left, newest first.
+  it("posts other employers' jobs before NHS jobs", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx, [
+        { title: "Older NHS", label: "sponsorship_offered", seen: "2026-11-30T08:00:00Z", date: "2026-11-20" },
+        { title: "Newer NHS", label: "sponsorship_offered", seen: "2026-11-30T08:00:00Z", date: "2026-11-29" },
+      ]);
+      await tx.update(job_sources).set({ system: "nhs_jobs" }).where(like(job_sources.board_key, "zz-channel-%"));
+      const [src] = await tx.select().from(job_sources).where(like(job_sources.board_key, "zz-channel-%"));
+      const [other] = await tx.insert(job_sources).values({ sponsor_id: src.sponsor_id, system: "greenhouse", board_key: "zz-channel-other" }).returning();
+      await tx.insert(jobs).values({
+        source_id: other.id, sponsor_id: src.sponsor_id, external_id: "x", title: "Engineer", description_html: "", description_text: "", apply_url: "https://example.com/x",
+        locations: ["London"], content_hash: "h", label: "sponsorship_offered", first_seen_at: new Date("2026-11-30T10:00:00Z"),
+      });
+      const sent: string[] = [];
+      await postNewJobs(tx, async (html) => { sent.push(html); return 1; }, now, { pauseMs: 0, limit: 2 });
+      expect(sent.map((h) => h.match(/\n<b>(.+)<\/b>\n/)![1])).toEqual(["Engineer", "Newer NHS"]);
     });
   });
 

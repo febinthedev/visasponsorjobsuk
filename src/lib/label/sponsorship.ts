@@ -8,7 +8,7 @@
 // Checked against every ad read in the 2026-12-01 audits (sponsorship.checkset.json).
 import { placesIn } from "@/lib/uk/abroad";
 
-export type Sponsorship = { result: "offered" | "denied" | "none"; evidence: string | null };
+export type Sponsorship = { result: "offered" | "denied" | "none"; evidence: string | null; reason?: "nhs_notice" | "nhs_low_band" };
 
 const VISA = /\b(visas?|work permits?|skilled worker|immigration|certificate of sponsorship)\b/i;
 const NEGATION = String.raw`\b(?:no|not|isnot|unable|cannot|can['’]?t|won['’]?t|don['’]?t|doesn['’]?t|aren['’]?t|isn['’]?t|without)\b`;
@@ -59,7 +59,7 @@ const foreignOffer = (s: string) => {
   return !p.uk && (p.abroad || FOREIGN_VISA.test(s));
 };
 
-const sentences = (text: string) =>
+export const sentences = (text: string) =>
   text
     .split(/\n+|(?<=[.!?])\s+/)
     .map((s) => s.trim())

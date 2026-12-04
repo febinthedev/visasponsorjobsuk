@@ -5,7 +5,7 @@ import type { Label } from "./filters";
 
 // Two labels only (founder 2026-12-01).
 export const LABEL_INFO: Record<Label, { name: string; short: string; meaning: string }> = {
-  sponsorship_offered: { name: "Sponsorship offered", short: "Sponsorship offered", meaning: "The ad says the employer can sponsor a visa." },
+  sponsorship_offered: { name: "Sponsorship offered", short: "Sponsorship offered", meaning: "The ad offers visa sponsorship, or welcomes applicants who need it." },
   open_to_all: { name: "Open to all", short: "Open to all", meaning: "For people who already have the right to work in the UK." },
 };
 
@@ -15,6 +15,10 @@ export function explainLabel({ reason, evidence }: { reason: string; evidence: s
   switch (reason) {
     case "sponsorship_offered":
       return say("The ad says the employer can sponsor a visa.", evidence);
+    case "nhs_notice":
+      return say("The ad says applicants who need visa sponsorship are welcome.", evidence);
+    case "nhs_low_band":
+      return say("NHS jobs in Bands 2 to 4 usually can't be sponsored.");
     case "sponsorship_denied":
       return say("The ad says the employer won't sponsor a visa, or that you must already have the right to work in the UK.", evidence);
     case "employer_not_a_rated":
