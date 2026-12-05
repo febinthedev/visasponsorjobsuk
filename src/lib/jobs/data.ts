@@ -3,14 +3,14 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import type { Filters } from "./filters";
-import { categoryCounts, getJob, labelCounts, recentJobIds, searchJobs } from "./queries";
+import { categoryCounts, getJob, labelCounts, recentJobIds, searchJobs, sourceCounts } from "./queries";
 
 export async function getSearchResults(f: Filters) {
   "use cache";
   cacheLife("hours");
   cacheTag("jobs");
-  const [results, labels, categories] = await Promise.all([searchJobs(db, f), labelCounts(db, f), categoryCounts(db, f)]);
-  return { ...results, labels, categories };
+  const [results, labels, categories, sources] = await Promise.all([searchJobs(db, f), labelCounts(db, f), categoryCounts(db, f), sourceCounts(db, f)]);
+  return { ...results, labels, categories, sources };
 }
 
 export async function getJobById(id: number) {

@@ -10,6 +10,8 @@ export type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 export const PAGE_SIZE = 25;
 export const brand = sql<string>`coalesce(${discovery_checks.company_name}, ${sponsors.name})`;
+// Where the job is advertised (see SOURCES in filters.ts).
+const source = sql<string>`case when ${job_sources.system} = 'nhs_jobs' then 'nhs' else 'employers' end`;
 const newest = sql`coalesce(${jobs.posted_at}, ${jobs.first_seen_at})`;
 // Ads posted more than 3 months ago are hidden, not deleted (founder 2026-12-03).
 export const recent = (now = new Date()) => sql`${newest} >= ${now.toISOString()}::timestamptz - interval '3 months'`;
@@ -17,12 +19,14 @@ const listed = () => [isNull(jobs.closed_at), isNotNull(jobs.label), recent()];
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 // The WHERE clause for a search; `skip` leaves one filter out (for counting that filter's options).
-function where(f: Filters, skip?: "labels" | "category"): SQL {
+type Skip = "labels" | "category" | "source";
+function where(f: Filters, skip?: Skip): SQL {
   const c: SQL[] = listed();
-  if (f.q) c.push(sql`${jobs.search_vector} @@ websearch_to_tsquery('english', ${f.q})`);
+  if (f.q) c.push(sql`(${jobs.search_vector} || to_tsvector('english', ${brand})) @@ websearch_to_tsquery('english', ${f.q})`);
   if (f.location) c.push(sql`array_to_string(${jobs.locations}, ' ') ilike ${`%${escapeLike(f.location)}%`}`);
   if (f.labels.length && skip !== "labels") c.push(inArray(jobs.label, f.labels));
   if (f.category && skip !== "category") c.push(eq(jobs.category, f.category));
+  if (f.source && skip !== "source") c.push(sql`${source} = ${f.source}`);
   if (f.salary) c.push(sql`${jobs.salary_min} >= ${f.salary}`);
   if (f.remote) c.push(eq(jobs.is_remote, true));
   return and(...c)!;
@@ -75,9 +79,9 @@ async function countJobs(conn: Db, f: Filters): Promise<number> {
   return (r as { n: number }).n;
 }
 
-// Jobs per label (or category) for the current search, ignoring that filter itself, so each option
+// Jobs per label (or category, or source) for the current search, ignoring that filter itself, so each option
 // shows how many jobs choosing it would give.
-async function countBy(conn: Db, f: Filters, col: typeof jobs.label | typeof jobs.category, skip: "labels" | "category") {
+async function countBy(conn: Db, f: Filters, col: typeof jobs.label | typeof jobs.category | typeof source, skip: Skip) {
   const rows = (await fromJobs(conn, { key: col, n: sql<number>`count(*)`.mapWith(Number) })
     .where(where(f, skip))
     .groupBy(col)) as { key: string | null; n: number }[];
@@ -85,6 +89,7 @@ async function countBy(conn: Db, f: Filters, col: typeof jobs.label | typeof job
 }
 export const labelCounts = (conn: Db, f: Filters) => countBy(conn, f, jobs.label, "labels");
 export const categoryCounts = (conn: Db, f: Filters) => countBy(conn, f, jobs.category, "category");
+export const sourceCounts = (conn: Db, f: Filters) => countBy(conn, f, source, "source");
 
 export async function getJob(conn: Db, id: number) {
   const [row] = await fromJobs(conn, {

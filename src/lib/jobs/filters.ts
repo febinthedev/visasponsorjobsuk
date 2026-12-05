@@ -4,11 +4,15 @@ import { CATEGORIES, LABELS } from "@/db/schema";
 
 export type Label = (typeof LABELS)[number];
 export type Category = (typeof CATEGORIES)[number];
+// Where a job is advertised: NHS Jobs (used by some private employers too) or employers' careers pages.
+export const SOURCES = ["nhs", "employers"] as const;
+export type Source = (typeof SOURCES)[number];
 export type Filters = {
   q: string; // words to search for in the title and description
   location: string; // part of a place name, e.g. "London"
   labels: Label[]; // defaults to Sponsorship offered (the site's main users need sponsorship)
   category: Category | null;
+  source: Source | null;
   salary: number | null; // minimum stated salary, £ a year
   remote: boolean;
   page: number;
@@ -17,7 +21,7 @@ export type Filters = {
 // With no label chosen, only Sponsorship offered jobs are shown (founder decision 2026-11-30);
 // the other labels are one click away in the label key.
 const DEFAULT_LABELS: Label[] = ["sponsorship_offered"];
-export const DEFAULT_FILTERS: Filters = { q: "", location: "", labels: DEFAULT_LABELS, category: null, salary: null, remote: false, page: 1 };
+export const DEFAULT_FILTERS: Filters = { q: "", location: "", labels: DEFAULT_LABELS, category: null, source: null, salary: null, remote: false, page: 1 };
 const MAX_PAGE = 500;
 
 type Params = Record<string, string | string[] | undefined>;
@@ -34,6 +38,7 @@ export function parseFilters(params: Params): Filters {
     location: first(params.location).trim().slice(0, 60),
     labels: labels.length ? labels : DEFAULT_LABELS,
     category: (CATEGORIES as readonly string[]).includes(category) ? (category as Category) : null,
+    source: SOURCES.find((s) => s === first(params.source)) ?? null,
     salary: Number.isInteger(salary) && salary > 0 && salary <= 1_000_000 ? salary : null,
     remote: first(params.remote) === "1",
     page: Number.isInteger(page) && page > 1 ? Math.min(page, MAX_PAGE) : 1,
@@ -50,6 +55,7 @@ export function filtersHref(filters: Filters, change: Partial<Filters> = {}): st
   const isDefault = f.labels.length === DEFAULT_LABELS.length && f.labels.every((l) => DEFAULT_LABELS.includes(l));
   if (!isDefault) for (const l of f.labels) p.append("label", l);
   if (f.category) p.set("category", f.category);
+  if (f.source) p.set("source", f.source);
   if (f.salary) p.set("salary", String(f.salary));
   if (f.remote) p.set("remote", "1");
   if (f.page > 1) p.set("page", String(f.page));

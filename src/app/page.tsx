@@ -34,8 +34,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
 async function Search({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const filters = parseFilters(await searchParams);
-  const { jobs, total, labels, categories } = await getSearchResults(filters);
-  const active = filters.labels.length + Number(!!filters.category) + Number(!!filters.salary) + Number(filters.remote);
+  const { jobs, total, labels, categories, sources } = await getSearchResults(filters);
+  const active = filters.labels.length + Number(!!filters.category) + Number(!!filters.source) + Number(!!filters.salary) + Number(filters.remote);
 
   return (
     <>
@@ -45,12 +45,12 @@ async function Search({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       </div>
       <div className="grid gap-8 lg:grid-cols-[15rem_1fr]">
         <aside aria-label="Filters" className="hidden lg:block">
-          <FilterPanel filters={filters} categories={categories} />
+          <FilterPanel filters={filters} categories={categories} sources={sources} />
         </aside>
         <div className="flex flex-col gap-4">
           <div className="lg:hidden">
             <FilterSheet key={filtersHref(filters)} activeCount={active}>
-              <FilterPanel filters={filters} categories={categories} />
+              <FilterPanel filters={filters} categories={categories} sources={sources} />
             </FilterSheet>
           </div>
           <Results filters={filters} jobs={jobs} total={total} />

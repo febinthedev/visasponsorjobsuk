@@ -100,6 +100,7 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
 - **Exact duplicates are shown once (Founder, 2026-11-30):** the same title, description and UK places posted more than once on a board. One role recruited in several towns stays as separate jobs, each with its own apply link.
 - **One ad reposted under many titles is shown once (Founder, 2026-11-30: "do what is best").** Private Equity Insights posted one description 495 times under different titles. When 4 or more ads on a board share the same full description and places, only the lowest ID is kept. Titles naming different places or shops ("Barista | Marble Arch"), or language versions after " | ", stay apart; ads under 300 characters never count. Up to 3 genuinely different roles sharing a description are kept.
 - **The home page shows only Sponsorship offered jobs (Founder, 2026-11-30);** Open to all is one click away in the label key.
+- **People can filter by where a job is advertised:** NHS Jobs, or employers' careers pages. **(Founder, 2026-12-04)**
 - **Category comes from title words only (2026-12-02).** It used to fall back on the occupation code. Each word list has tests, including titles that must not move ("Legal Cashier" stays Business).
 - **Labeller version.** `LABELLER_VERSION` in `src/lib/label/label-job.ts` is stored with each label (`jobs.rules_version`). Change it whenever what the labeller produces changes: the next collection then relabels every live job.
 

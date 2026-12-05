@@ -24,6 +24,7 @@ export function SearchForm({ filters }: { filters: Filters }) {
         <input key={l} type="hidden" name="label" value={l} />
       ))}
       {filters.category && <input type="hidden" name="category" value={filters.category} />}
+      {filters.source && <input type="hidden" name="source" value={filters.source} />}
       {filters.salary && <input type="hidden" name="salary" value={filters.salary} />}
       {filters.remote && <input type="hidden" name="remote" value="1" />}
       <Button type="submit" size="lg" className="h-11 px-5">

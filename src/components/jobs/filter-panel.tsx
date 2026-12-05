@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CheckIcon } from "lucide-react";
 import { CATEGORIES } from "@/db/schema";
-import { filtersHref, type Category, type Filters } from "@/lib/jobs/filters";
+import { filtersHref, SOURCES, type Category, type Filters, type Source } from "@/lib/jobs/filters";
 import { formatPounds } from "@/lib/jobs/format";
 
 export const CATEGORY_NAMES: Record<Category, string> = {
@@ -16,6 +16,8 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   education: "Education",
   other: "Other",
 };
+
+const SOURCE_NAMES: Record<Source, string> = { nhs: "NHS Jobs", employers: "Employers’ careers pages" };
 
 // £41,700 is the general Skilled Worker threshold, so it's offered as its own step.
 const SALARY_STEPS = [30_000, 41_700, 60_000, 80_000, 100_000];
@@ -47,9 +49,16 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 // Filters as plain links: each shows how many jobs choosing it gives, and choosing the active
 // option again clears it.
-export function FilterPanel({ filters, categories }: { filters: Filters; categories: Record<string, number> }) {
+export function FilterPanel({ filters, categories, sources }: { filters: Filters; categories: Record<string, number>; sources: Record<string, number> }) {
   return (
     <div className="flex flex-col gap-6">
+      <Group title="Advertised on">
+        {SOURCES.map((s) => (
+          <Option key={s} href={filtersHref(filters, { source: filters.source === s ? null : s })} active={filters.source === s} count={sources[s] ?? 0}>
+            {SOURCE_NAMES[s]}
+          </Option>
+        ))}
+      </Group>
       <Group title="Category">
         {CATEGORIES.map((c) => (
           <Option key={c} href={filtersHref(filters, { category: filters.category === c ? null : c })} active={filters.category === c} count={categories[c] ?? 0}>

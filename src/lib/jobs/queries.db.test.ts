@@ -1,8 +1,9 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { discovery_checks, job_sources, jobs, sponsors } from "@/db/schema";
 import { DEFAULT_FILTERS, type Filters } from "./filters";
-import { getJob, labelCounts, searchJobs } from "./queries";
+import { getJob, labelCounts, searchJobs, sourceCounts } from "./queries";
 
 // Searches scan the real jobs table: slower than Vitest's 5 s default when the whole suite runs.
 vi.setConfig({ testTimeout: 60_000 });
@@ -68,6 +69,29 @@ describe("searchJobs", () => {
       expect(await titles({ salary: 60000 })).toEqual(["Data"]);
       expect(await titles({ location: "leeds" })).toEqual(["Care"]);
       expect(await titles({ remote: true })).toEqual(["Remote"]);
+    });
+  });
+
+  // NHS jobs far outnumber the rest, so people can pick either (founder 2026-12-04).
+  it("filters by where the job is advertised, and counts both", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx);
+      expect((await searchJobs(tx, f({ source: "employers" }))).total).toBe(3);
+      expect((await searchJobs(tx, f({ source: "nhs" }))).total).toBe(0);
+      await tx.update(job_sources).set({ system: "nhs_jobs" }).where(eq(job_sources.board_key, "zz-query-co"));
+      expect((await searchJobs(tx, f({ source: "employers" }))).total).toBe(0);
+      expect((await searchJobs(tx, f({ source: "nhs" }))).total).toBe(3);
+      expect(await sourceCounts(tx, f({ source: "employers" }))).toEqual({ nhs: 3 });
+    });
+  });
+
+  // NHS jobs store only key facts, so the ad text doesn't name the employer.
+  it("finds jobs by the employer's name", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx);
+      await tx.update(discovery_checks).set({ company_name: "Zzqxvtrust Hospitals" }).where(and(eq(discovery_checks.system, "greenhouse"), eq(discovery_checks.board_key, "zz-query-co")));
+      expect((await searchJobs(tx, f({ q: "zzqxvtrust" }))).total).toBe(3);
+      expect((await searchJobs(tx, f({ q: "zzqxvtrust engineer" }))).total).toBe(2);
     });
   });
 
