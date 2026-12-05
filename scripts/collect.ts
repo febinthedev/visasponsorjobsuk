@@ -3,7 +3,7 @@
 // Also closes jobs of employers that left the register or became agencies, and deletes jobs
 // closed more than 7 days ago, then labels new and edited jobs (src/lib/label), then posts new
 // Sponsorship offered jobs to the Telegram channel (when TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID
-// are set).
+// are set) until POST_MINUTES after the start.
 //
 //   npm run collect                 dry run: read the boards and report UK job counts, write nothing
 //   npm run collect -- --apply      write
@@ -23,6 +23,8 @@ const arg = (name: string, fallback: string) => process.argv.find((a) => a.start
 const apply = process.argv.includes("--apply");
 const minutes = Number(arg("minutes", "50"));
 const KEEP_CLOSED_DAYS = 7; // founder decision
+// Posting stops this long after the start, inside the workflow's 120-minute limit; the rest wait for the next run.
+const POST_MINUTES = 110;
 // Polite pace per hiring system; Workable rate-limits hard (see scripts/discover.ts).
 const PACE = { intervalMs: 1000, concurrency: 2, perSystem: { workable: { intervalMs: 15_000, concurrency: 1 } } };
 
@@ -77,7 +79,7 @@ async function main(): Promise<number> {
     const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHANNEL_ID: channel } = process.env;
     const posted =
       apply && token && channel
-        ? await postNewJobs(db, (html) => sendTelegram({ token, chatId: channel, html }), new Date()).catch((e) => ({ posted: 0, waiting: null, error: (e as Error).message }))
+        ? await postNewJobs(db, (html) => sendTelegram({ token, chatId: channel, html }), new Date(), { deadline: startedAt.getTime() + POST_MINUTES * 60_000 }).catch((e) => ({ posted: 0, waiting: null, error: (e as Error).message }))
         : null;
 
     const sum = (k: "added" | "updated" | "closed" | "not_uk" | "excluded") => results.reduce((n, r) => n + r[k], 0);

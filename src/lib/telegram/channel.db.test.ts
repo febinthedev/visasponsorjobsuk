@@ -103,6 +103,31 @@ describe("postNewJobs", () => {
     });
   });
 
+  // Every waiting job, not 20 a run (founder 2026-12-05).
+  it("posts every waiting job when no limit is given", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx, Array.from({ length: 21 }, (_, i) => ({ title: `Job ${i}`, label: "sponsorship_offered", seen: `2026-11-30T${String(i).padStart(2, "0")}:00:00Z` })));
+      const r = await postNewJobs(tx, async () => 1, now, { pauseMs: 0 });
+      expect(r).toEqual({ posted: 21, waiting: 0, error: null });
+    });
+  });
+
+  // So a collection run ends inside the workflow's time limit.
+  it("stops starting posts at the deadline; the rest wait for the next run", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx, ["A", "B", "C"].map((t, i) => ({ title: t, label: "sponsorship_offered", seen: `2026-11-30T0${i}:00:00Z` })));
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        const deadline = Date.now() + 60_000;
+        const slowPost = async () => (vi.setSystemTime(Date.now() + 61_000), 1);
+        const r = await postNewJobs(tx, slowPost, now, { pauseMs: 0, deadline });
+        expect(r).toEqual({ posted: 1, waiting: 2, error: null });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   it("posts at most the limit per run; the rest wait for the next run", async () => {
     await inRollback(async (tx) => {
       await seed(tx, ["A", "B", "C"].map((t, i) => ({ title: t, label: "sponsorship_offered", seen: `2026-11-30T0${i}:00:00Z` })));

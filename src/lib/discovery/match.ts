@@ -12,13 +12,16 @@ export type MatchResult =
   | { result: "ambiguous" | "no_match" | "no_name" };
 
 // NHS trusts and health boards are spelled many ways ("Oxford University Hospitals NHS Trust" on the
-// register, "…NHS Foundation Trust" on NHS Jobs), so they're also compared by the distinctive words:
-// "trust:oxford". Null for any other name, NHS bodies that aren't trusts included ("NHS Dorset").
-const TRUST = /\bhealth board\b|\bnhsft\b|^(?=.*\b(?:nhs|national health service|foundation|hospitals?)\b).*\b(?:trusts?|ft)\b/;
-const COMMON = /\b(?:national health service|nhs|nhsft|ft|foundation|trusts?|hospitals?|university|teaching|the|of|and)\b/g;
+// register, "…NHS Foundation Trust" on NHS Jobs), so they're also compared by the distinctive words
+// in any order: "trust:oxford". Null for any other name, NHS bodies that aren't trusts included
+// ("NHS Dorset"). Integrated care boards get their own key: they share names with trusts.
+const TRUST = /\bhealth board\b|\bnhsft\b|\bnhs partnership\b|\bambulance service\b|\buniversity hospitals?\b|^(?=.*\b(?:nhs|national health service|foundation|hospitals?|health|healthcare|ambulance)\b).*\b(?:trusts?|ft)\b/;
+const ICB = /\b(?:integrated care board|icb)\b/;
+const COMMON = /\b(?:national health service|nhs|nhsft|ft|foundation|trusts?|hospitals?|university|teaching|local|services?|the|of|and)\b/g;
 function trustKey(name: string): string | null {
-  const words = TRUST.test(name) ? name.replace(COMMON, " ").split(" ").filter(Boolean) : [];
-  return words.length ? `trust:${words.join(" ")}` : null;
+  const kind = ICB.test(name) ? "icb" : TRUST.test(name) ? "trust" : null;
+  const words = kind ? name.replace(ICB, " ").replace(COMMON, " ").replace(/\bhealthcare\b/g, "health").split(" ").filter(Boolean) : [];
+  return words.length ? `${kind}:${words.sort().join(" ")}` : null;
 }
 
 // Live, non-agency employers only (the caller filters).
@@ -47,7 +50,9 @@ export function matchBoard(boardName: string | null, index: SponsorIndex, places
   // register's "WISE" is a different organisation from "Wise Payments".
   const candidates = index.get(name.split(" ")[0]) ?? [];
   const named = candidates.filter((s) => s.name === name || s.name.startsWith(`${name} `));
-  const anywhere = named.length ? named : (index.get(trustKey(name) ?? "") ?? []);
+  // NHS Jobs adds a short name or a number in brackets: "…Tyne and Wear (CNTW) NHS Foundation Trust".
+  const trust = trustKey(normaliseName((boardName ?? "").replace(/\(.*?\)/g, " ")));
+  const anywhere = named.length ? named : (index.get(trust ?? "") ?? []);
   const here = places.map((p) => ` ${normaliseName(p)} `);
   const fits = SHARED_NAME.test(name) ? anywhere.filter((s) => s.town && here.some((p) => p.includes(` ${s.town} `))) : anywhere;
 

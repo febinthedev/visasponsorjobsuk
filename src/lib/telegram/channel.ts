@@ -1,9 +1,10 @@
 // Posts new Sponsorship offered jobs to the Telegram channel after each collection (founder
 // 2026-11-30; only Sponsorship offered since 2026-12-01). A job is posted once: channel_posted_at
 // records it, with the post's message ID so the post can be deleted later (founder 2026-12-01).
-// NHS jobs go last, newest first: there are far more of them than places (2026-12-04).
-// Other jobs go out oldest first, at most `limit` per run with a pause between them (Telegram allows about 20
-// messages a minute in a channel); a failure stops the run and the rest wait for the next one.
+// NHS jobs go last, newest first: there are far more of them, so a run may end before the oldest (2026-12-04).
+// Other jobs go out oldest first. Every waiting job is posted (founder 2026-12-05), with a pause between
+// posts (Telegram allows about 20 messages a minute in a channel) until the deadline, if one is given;
+// a failure stops the run. Jobs not posted wait for the next run.
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { job_sources, jobs } from "@/db/schema";
 import { brand, fromJobs, recent, type Db } from "@/lib/jobs/queries";
@@ -15,10 +16,11 @@ export type ChannelResult = { posted: number; waiting: number; error: string | n
 
 const dueAt = (now: Date) => and(isNull(jobs.closed_at), isNull(jobs.channel_posted_at), eq(jobs.label, "sponsorship_offered"), recent(now));
 
-export async function postNewJobs(conn: Db, send: (html: string) => Promise<number>, now: Date, opts: { limit?: number; pauseMs?: number } = {}): Promise<ChannelResult> {
-  const { limit = 20, pauseMs = 3_000 } = opts;
+export async function postNewJobs(conn: Db, send: (html: string) => Promise<number>, now: Date, opts: { limit?: number; pauseMs?: number; deadline?: number } = {}): Promise<ChannelResult> {
+  // 3.5 s apart: about 16 a minute, under Telegram's limit even over a long run.
+  const { limit, pauseMs = 3_500, deadline = Infinity } = opts;
   const due = dueAt(now);
-  const rows = (await fromJobs(conn, {
+  const query = fromJobs(conn, {
     id: jobs.id,
     title: jobs.title,
     employer: brand,
@@ -36,11 +38,13 @@ export async function postNewJobs(conn: Db, send: (html: string) => Promise<numb
   })
     .where(due)
     .orderBy(isNhs, sql`case when ${isNhs} then ${jobs.posted_at} end desc`, asc(jobs.first_seen_at), asc(jobs.id))
-    .limit(limit)) as (PostJob & { id: number })[];
+    .$dynamic();
+  const rows = (await (limit === undefined ? query : query.limit(limit))) as (PostJob & { id: number })[];
 
   let posted = 0;
   let error: string | null = null;
   for (const row of rows) {
+    if (Date.now() >= deadline) break;
     if (posted > 0 && pauseMs > 0) await new Promise((r) => setTimeout(r, pauseMs));
     let messageId: number;
     try {

@@ -61,6 +61,44 @@ describe("matchBoard", () => {
     expect(matchBoard("The Mid Yorkshire NHS Trust", trusts)).toEqual({ result: "ambiguous" });
   });
 
+  // Real spellings that didn't match on 2026-12-05 (NHS Jobs name → register name).
+  it("matches NHS bodies spelled other ways", () => {
+    const nhs = buildSponsorIndex(
+      [
+        "cumbria northumberland tyne and wear nhs foundation trust",
+        "central london community healthcare nhs trust",
+        "lincolnshire community health services nhs trust",
+        "welsh ambulance services trust",
+        "east midlands ambulance service",
+        "avon and wiltshire mental health nhs partnership",
+        "swansea bay university local health board",
+        "university hospitals dorset",
+        "nhs norfolk and suffolk integrated care board",
+        "norfolk and suffolk nhs foundation trust",
+      ].map((name_normalised, i) => ({ id: i + 1, name_normalised })),
+    );
+    const matched = (sponsorId: number) => ({ result: "matched", sponsorId });
+    expect(matchBoard("Cumbria, Northumberland, Tyne and wear (CNTW) NHS Foundation Trust", nhs)).toEqual(matched(1));
+    expect(matchBoard("Central London Community Health Trust", nhs)).toEqual(matched(2));
+    expect(matchBoard("Lincolnshire Community Health Service NHS Trust", nhs)).toEqual(matched(3));
+    expect(matchBoard("Welsh Ambulance NHS Trust", nhs)).toEqual(matched(4));
+    expect(matchBoard("East Midlands Ambulance Service NHS Trust", nhs)).toEqual(matched(5));
+    expect(matchBoard("Avon & Wiltshire Mental Health Partnership NHS Trust", nhs)).toEqual(matched(6));
+    expect(matchBoard("Swansea Bay University Health Board", nhs)).toEqual(matched(7));
+    expect(matchBoard("University Hospitals Dorset NHS Foundation Trust", nhs)).toEqual(matched(8));
+    expect(matchBoard("Norfolk and Suffolk Integrated Care Board", nhs)).toEqual(matched(9)); // the board, not the trust
+    expect(matchBoard("Norfolk and Suffolk NHS FT", nhs)).toEqual(matched(10));
+  });
+
+  // Mistakes the wider rules could make, seen in the register on 2026-12-05.
+  it("keeps private hospitals and other trusts apart", () => {
+    const nhs = buildSponsorIndex(
+      ["st georges hospital", "sussex partnership nhs foundation trust", "university hospitals sussex nhs foundation trust"].map((name_normalised, i) => ({ id: i + 1, name_normalised })),
+    );
+    expect(matchBoard("St George's University Hospitals NHS Foundation Trust", nhs)).toEqual({ result: "no_match" }); // a private firm
+    expect(matchBoard("University Hospitals Sussex NHS Foundation Trust (279)", nhs)).toEqual({ result: "matched", sponsorId: 3 });
+  });
+
   // Many surgeries and hospices share a name with one in another town (2026-12-04).
   it("needs the town to fit too for surgeries and hospices", () => {
     const practices = buildSponsorIndex([
