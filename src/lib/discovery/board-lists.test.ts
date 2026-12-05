@@ -1,37 +1,45 @@
+import { gzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
-import { ARCHIVE_PATTERNS, archiveBoardKeys, boardKeyFromUrl } from "./board-lists";
+import { ARCHIVE_SYSTEMS, archiveBoardKeys, boardKeyFromUrl } from "./board-lists";
 
 describe("archiveBoardKeys", () => {
-  const API = "https://index.commoncrawl.org/CC-MAIN-2026-43-index";
-  const q = (pattern: string) => `${API}?url=${encodeURIComponent(pattern)}&output=json&fl=url`;
-  const line = (url: string) => JSON.stringify({ url });
+  const INDEXES = "https://data.commoncrawl.org/cc-index/collections/CC-MAIN-2026-47/indexes";
+  // Three blocks of one index file, as the crawl stores them: sorted addresses (reversed hosts), each block gzipped.
+  const block = (lines: string[]) => gzipSync(lines.map((l) => `${l} 20261101000000 {"url": "https://${l.split(")")[0].split(",").reverse().join(".")}${l.slice(l.indexOf(")") + 1)}"}`).join("\n") + "\n");
+  const blocks = [
+    block(["com,aaa)/", "com,ashbyhq,jobs)/deliveroo/1", "com,ashbyhq,jobs)/deliveroo/2"]),
+    block(["com,ashbyhq,jobs)/zeta", "com,recruitee,acme)/{connect-url}", "com,recruitee,famly)/o/x", "com,recruitee,www)/"]), // "{" seen in a real address, 2026-12-05
+    block(["com,zzz)/"]),
+  ];
+  const starts = [0, blocks[0].length, blocks[0].length + blocks[1].length];
+  const cluster = ["com,aaa)/", "com,ashbyhq,jobs)/zeta", "com,zzz)/"].map((key, i) => `${key} 20261101000000\tcdx-00010.gz\t${starts[i]}\t${blocks[i].length}\t${i + 1}`).join("\n") + "\n";
 
-  it("collects distinct board names from every page of the latest index, skipping failed pages", async () => {
-    const routes: Record<string, Response | (() => Response)> = {
-      "https://index.commoncrawl.org/collinfo.json": new Response(JSON.stringify([{ "cdx-api": API }])),
-      [`${q("jobs.ashbyhq.com/*")}&showNumPages=true`]: new Response(JSON.stringify({ pages: 3 })),
-      [`${q("jobs.ashbyhq.com/*")}&page=0`]: new Response(
-        [line("https://jobs.ashbyhq.com/deliveroo/1"), line("https://jobs.ashbyhq.com/deliveroo/2"), ""].join("\n"),
-      ),
-      [`${q("jobs.ashbyhq.com/*")}&page=1`]: new Response("", { status: 503 }),
-      [`${q("jobs.ashbyhq.com/*")}&page=2`]: new Response(`${line("https://jobs.ashbyhq.com/Acme")}\n{"url": "trunc`),
-    };
-    const fetchFn = vi.fn(async (url: string) => {
-      const r = routes[url];
-      if (!r) throw new Error(`unexpected ${url}`);
-      return r instanceof Response ? r : r();
+  function archive(blockStatus = 206) {
+    const read: number[] = [];
+    const fetchFn = vi.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
+      if (url === "https://index.commoncrawl.org/collinfo.json") return new Response(JSON.stringify([{ id: "CC-MAIN-2026-47" }]));
+      if (url === `${INDEXES}/cluster.idx`) return new Response(cluster);
+      if (url === `${INDEXES}/cdx-00010.gz`) {
+        const [from, to] = /bytes=(\d+)-(\d+)/.exec(init!.headers!.Range)!.slice(1).map(Number);
+        read.push(from);
+        return new Response(blockStatus === 206 ? Buffer.concat(blocks).subarray(from, to + 1) : "", { status: blockStatus });
+      }
+      throw new Error(`unexpected ${url}`);
     }) as unknown as typeof fetch;
+    return { fetchFn, read };
+  }
 
-    expect([...(await archiveBoardKeys("ashby", fetchFn))].sort()).toEqual(["acme", "deliveroo"]);
+  it("collects each system's board names from the crawl's index blocks that hold its addresses", async () => {
+    const { fetchFn, read } = archive();
+    const lists = await archiveBoardKeys(["ashby", "recruitee"], fetchFn);
+    expect([...lists.get("ashby")!].sort()).toEqual(["deliveroo", "zeta"]);
+    expect([...lists.get("recruitee")!]).toEqual(["acme", "famly"]);
+    expect(read).not.toContain(starts[2]); // the block of other addresses isn't downloaded
   });
 
-  it("fails loudly when the archive can't be queried, instead of reporting zero boards (seen 2026-11-17: 504s)", async () => {
-    const fetchFn = vi.fn(async (url: string) =>
-      url.endsWith("collinfo.json")
-        ? new Response(JSON.stringify([{ "cdx-api": API }]))
-        : new Response("<html>504 Gateway Time-out</html>", { status: 504 }),
-    ) as unknown as typeof fetch;
-    await expect(archiveBoardKeys("ashby", fetchFn)).rejects.toThrow(/504/);
+  // The index search server used before returned 136 of 3,863 Workable boards (2026-12-05).
+  it("fails loudly when a block can't be read, instead of reporting fewer boards", async () => {
+    await expect(archiveBoardKeys(["ashby"], archive(503).fetchFn)).rejects.toThrow(/503/);
   });
 });
 
@@ -47,6 +55,8 @@ describe("boardKeyFromUrl", () => {
     ["workable", "https://apply.workable.com/1000heads/j/060E78B054/", "1000heads"],
     ["smartrecruiters", "https://jobs.smartrecruiters.com/Wise/744000161866279-senior-designer", "wise"],
     ["smartrecruiters", "https://careers.smartrecruiters.com/Wise", "wise"],
+    ["recruitee", "https://famly.recruitee.com/o/senior-enterprise-lead", "famly"],
+    ["teamtailor", "https://approvalmax.teamtailor.com/jobs/8683780-director", "approvalmax"],
   ] as const)("%s: %s → %s", (system, url, key) => {
     expect(boardKeyFromUrl(system, url)).toBe(key);
   });
@@ -57,13 +67,16 @@ describe("boardKeyFromUrl", () => {
     ["workable", "https://apply.workable.com/api/v1/widget/accounts/x"],
     ["lever", "https://example.com/palantir"],
     ["greenhouse", "https://boards.greenhouse.io/"],
+    ["recruitee", "https://www.recruitee.com/pricing"],
+    ["teamtailor", "https://app.teamtailor.com/companies/1"],
+    ["teamtailor", "https://teamtailor.com/jobs"],
   ] as const)("%s: %s isn't a board", (system, url) => {
     expect(boardKeyFromUrl(system, url)).toBeNull();
   });
 });
 
-describe("ARCHIVE_PATTERNS", () => {
+describe("ARCHIVE_SYSTEMS", () => {
   it("covers each hiring system we may read", () => {
-    expect(Object.keys(ARCHIVE_PATTERNS).sort()).toEqual(["ashby", "greenhouse", "lever", "smartrecruiters", "workable"]);
+    expect([...ARCHIVE_SYSTEMS].sort()).toEqual(["ashby", "greenhouse", "lever", "recruitee", "smartrecruiters", "teamtailor", "workable"]);
   });
 });

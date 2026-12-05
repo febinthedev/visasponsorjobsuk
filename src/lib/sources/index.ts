@@ -4,7 +4,9 @@ import { readAshby } from "./ashby";
 import { readGreenhouse } from "./greenhouse";
 import { readLever } from "./lever";
 import { readNhsJobs } from "./nhs-jobs";
+import { readRecruitee } from "./recruitee";
 import { readSmartRecruiters } from "./smartrecruiters";
+import { readTeamtailor } from "./teamtailor";
 import type { BoardReader } from "./types";
 import { readWorkable } from "./workable";
 
@@ -17,4 +19,6 @@ export const READERS: Partial<Record<SourceSystem, BoardReader>> = {
   ashby: readAshby,
   workable: readWorkable,
   nhs_jobs: readNhsJobs,
+  recruitee: readRecruitee,
+  teamtailor: readTeamtailor,
 };

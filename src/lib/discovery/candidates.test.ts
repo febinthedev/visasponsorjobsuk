@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { candidateKeys } from "./candidates";
+import { candidateKeys, likelyFirst } from "./candidates";
 
 describe("candidateKeys", () => {
   it("joins the name with and without hyphens", () => {
@@ -32,5 +32,12 @@ describe("candidateKeys", () => {
   it("skips names that can't be a board name (too short, or no Latin letters)", () => {
     expect(candidateKeys("ab")).toEqual([]);
     expect(candidateKeys("北京餐厅")).toEqual([]);
+  });
+});
+
+// Workable allows one check every 15 s, so its 3,863 archive names take days (2026-12-05).
+describe("likelyFirst", () => {
+  it("puts board names that fit an employer's guessed names first, keeping the order otherwise", () => {
+    expect(likelyFirst(["zeta", "monzo", "acme-careers", "wise"], new Set(["monzo", "wise"]))).toEqual(["monzo", "wise", "zeta", "acme-careers"]);
   });
 });

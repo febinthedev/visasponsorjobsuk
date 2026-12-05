@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a3a87738-7712-4b18-bdf4-840e6ff5047c",
+  "prevIds": [
+    "a3ef9be3-eca2-4efe-a12f-4d02b36fef83"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "job_sources"
+      ],
+      "writes": [
+        "s|ck|public.job_sources.job_sources_system_check"
+      ],
+      "reads": [
+        "n|tbl|public.job_sources",
+        "n|sch|public",
+        "n|col|public.job_sources.system",
+        "e|col|public.job_sources.system"
+      ],
+      "sqlHash": "8751e3e2c34a494f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "discovery_checks"
+      ],
+      "writes": [
+        "s|ck|public.discovery_checks.discovery_checks_system_check"
+      ],
+      "reads": [
+        "n|tbl|public.discovery_checks",
+        "n|sch|public",
+        "n|col|public.discovery_checks.system",
+        "e|col|public.discovery_checks.system"
+      ],
+      "sqlHash": "aa924d464b3bbe7b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"job_sources\",\"job_sources_system_check\"]",
+      "set": {
+        "value": "\"system\" in ('greenhouse', 'lever', 'ashby', 'workable', 'smartrecruiters', 'workday', 'nhs_jobs', 'trac', 'recruitee', 'teamtailor')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"discovery_checks\",\"discovery_checks_system_check\"]",
+      "set": {
+        "value": "\"system\" in ('greenhouse', 'lever', 'ashby', 'workable', 'smartrecruiters', 'workday', 'nhs_jobs', 'trac', 'recruitee', 'teamtailor')"
+      }
+    }
+  ]
+}

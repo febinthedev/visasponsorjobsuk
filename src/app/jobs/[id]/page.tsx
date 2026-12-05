@@ -15,7 +15,7 @@ import { readRequirements } from "@/lib/jobs/requirements";
 import { explainLabel, LABEL_INFO } from "@/lib/jobs/labels";
 import type { JobDetail } from "@/lib/jobs/queries";
 
-const SYSTEM_NAMES: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", workable: "Workable" };
+const SYSTEM_NAMES: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", workable: "Workable", recruitee: "Recruitee", teamtailor: "Teamtailor" };
 const onNhsJobs = (job: JobDetail) => job.system === "nhs_jobs";
 
 // Prerender the newest jobs at build time; any other job renders on its first visit and is cached.

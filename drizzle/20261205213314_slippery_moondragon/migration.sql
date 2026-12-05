@@ -1,0 +1,2 @@
+ALTER TABLE "job_sources" DROP CONSTRAINT "job_sources_system_check", ADD CONSTRAINT "job_sources_system_check" CHECK ("system" in ('greenhouse', 'lever', 'ashby', 'workable', 'smartrecruiters', 'workday', 'nhs_jobs', 'trac', 'recruitee', 'teamtailor'));--> statement-breakpoint
+ALTER TABLE "discovery_checks" DROP CONSTRAINT "discovery_checks_system_check", ADD CONSTRAINT "discovery_checks_system_check" CHECK ("system" in ('greenhouse', 'lever', 'ashby', 'workable', 'smartrecruiters', 'workday', 'nhs_jobs', 'trac', 'recruitee', 'teamtailor'));

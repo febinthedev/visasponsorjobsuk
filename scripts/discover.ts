@@ -1,8 +1,9 @@
 // Finds which register employers have a job board on Greenhouse, Lever, Ashby, SmartRecruiters,
-// Workable or NHS Jobs, and adds matched boards to job_sources. Boards checked in the last --recheck-days are
+// Workable, Recruitee, Teamtailor or NHS Jobs, and adds matched boards to job_sources. Boards checked in the last --recheck-days are
 // skipped, so repeated runs pick up where the last one stopped.
 //
 //   npm run discover -- --source=archive                  board names from the Common Crawl archive
+//                                                         (names that fit an employer are checked first)
 //   npm run discover -- --source=guess --sample=2000      guessed names for 2,000 random employers,
 //                                                         plus every employer on NHS Jobs
 //   options: --systems=greenhouse,lever  --rate=4 (checks started/second/system)  --concurrency=4  --minutes=110
@@ -13,7 +14,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { runs, sponsors } from "@/db/schema";
 import { archiveBoardKeys, type ArchiveSystem } from "@/lib/discovery/board-lists";
-import { candidateKeys } from "@/lib/discovery/candidates";
+import { candidateKeys, likelyFirst } from "@/lib/discovery/candidates";
 import { checkBoard, type CheckOutcome } from "@/lib/discovery/check";
 import { runQueues } from "@/lib/discovery/runner";
 import { loadCheckedKeys, loadSponsorIndex, saveOutcome } from "@/lib/discovery/store";
@@ -29,7 +30,7 @@ const source = arg("source");
 // default: 276k guesses at 4/minute would take ~48 days.
 // SmartRecruiters is read from employers' public web pages, so it goes gently and isn't guessed at either.
 const PACE = { workable: { intervalMs: 15_000, concurrency: 1 }, smartrecruiters: { intervalMs: 1000, concurrency: 1 }, nhs_jobs: { intervalMs: 1000, concurrency: 1 } };
-const defaultSystems = source === "guess" ? "greenhouse,lever,ashby,nhs_jobs" : "greenhouse,smartrecruiters,lever,ashby,workable";
+const defaultSystems = source === "guess" ? "greenhouse,lever,ashby,recruitee,teamtailor,nhs_jobs" : "greenhouse,smartrecruiters,lever,ashby,workable,recruitee,teamtailor";
 const systems = (arg("systems", defaultSystems) as string).split(",") as SourceSystem[];
 const rate = Number(arg("rate", "4"));
 const concurrency = Number(arg("concurrency", "4"));
@@ -56,26 +57,29 @@ const archiveFailures: Record<string, string> = {};
 async function buildQueues(checked: Set<string>): Promise<{ queues: Record<string, string[]>; employers?: number }> {
   const fresh = (system: string, keys: Iterable<string>) => [...new Set(keys)].filter((k) => !checked.has(`${system}:${k}`));
 
+  const rows = await db
+    .select({ name_normalised: sponsors.name_normalised })
+    .from(sponsors)
+    .where(and(isNull(sponsors.removed_at), eq(sponsors.is_agency, false)))
+    .orderBy(sponsors.id);
+
   if (source === "archive") {
+    const guessed = new Set(rows.flatMap((r) => candidateKeys(r.name_normalised)));
+    const lists = await archiveBoardKeys(systems as ArchiveSystem[]).catch((e) => {
+      for (const system of systems) archiveFailures[system] = (e as Error).message;
+      console.warn(`    WARNING: archive lists unavailable: ${(e as Error).message}`);
+      return new Map<ArchiveSystem, Set<string>>();
+    });
     const queues: Record<string, string[]> = {};
     for (const system of systems) {
-      const keys = await archiveBoardKeys(system as ArchiveSystem).catch((e) => {
-        archiveFailures[system] = (e as Error).message;
-        console.warn(`    WARNING: archive list for ${system} unavailable: ${(e as Error).message}`);
-        return new Set<string>();
-      });
-      queues[system] = fresh(system, keys);
+      const keys = lists.get(system as ArchiveSystem) ?? new Set<string>();
+      queues[system] = fresh(system, likelyFirst(keys, guessed));
       console.log(`    ${system}: ${keys.size} board names in the archive, ${queues[system].length} not checked recently`);
     }
     return { queues };
   }
 
   if (source === "guess") {
-    const rows = await db
-      .select({ name_normalised: sponsors.name_normalised })
-      .from(sponsors)
-      .where(and(isNull(sponsors.removed_at), eq(sponsors.is_agency, false)))
-      .orderBy(sponsors.id);
     const picked = sample ? shuffled(rows, seed).slice(0, sample) : rows;
     const keys = picked.flatMap((r) => candidateKeys(r.name_normalised));
     const queues = Object.fromEntries(systems.map((s) => [s, fresh(s, keys)]));

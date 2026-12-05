@@ -21,3 +21,10 @@ export function candidateKeys(nameNormalised: string): string[] {
 
   return [...new Set(keys)].filter((k) => VALID.test(k));
 }
+
+// Archive board names that fit an employer's guessed names go first, so on a slow system (Workable:
+// one check every 15 s) the likely boards are checked in the first run.
+export function likelyFirst(keys: Iterable<string>, guessed: Set<string>): string[] {
+  const all = [...keys];
+  return [...all.filter((k) => guessed.has(k)), ...all.filter((k) => !guessed.has(k))];
+}

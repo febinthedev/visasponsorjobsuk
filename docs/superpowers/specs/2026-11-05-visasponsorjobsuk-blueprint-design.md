@@ -113,14 +113,15 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
 **Sources, easiest first (Founder)**
 - **Phase 1:** employers whose careers pages run on a hiring system with public, structured job feeds: Greenhouse, Lever, Ashby, Workable.
 - **SmartRecruiters** is read from employers' public careers pages. Its API isn't used: that robots.txt bars readers like ours. Employers on SmartRecruiters' do-not-crawl list are skipped. **(Founder, 2026-12-03: use every source we can)**
-- **Not possible without permission (checked 2026-12-03):** Workday and Trac (both block automated readers), and LinkedIn (its terms ban automated copying).
+- **Recruitee and Teamtailor (Founder, 2026-12-05):** read from each employer's public careers-site feed (Recruitee's offers API, Teamtailor's jobs RSS). Their terms, read 2026-12-05, bind only the employer, whose content the ads are.
+- **Not possible without permission (checked 2026-12-03):** Workday and Trac (both block automated readers), and LinkedIn (its terms ban automated copying). **Checked 2026-12-05:** BambooHR (its terms ban robots copying content from its service) and Pinpoint (its careers sites block all readers). Personio, Gem and Rippling are unresolved: their terms couldn't be read or are unclear.
 - **NHS Jobs** is read through its public vacancy feed. Its jobs go on the website and the Telegram channel. **(Founder, 2026-12-04)** Its employer terms (10.2 and 10.3, updated 2 September 2026) allow reuse under the Open Government Licence, with a link back. Its older candidate terms still ban commercial use, so ask NHSBSA to confirm before the jobs earn money.
 - **NHS Jobs labels:** an employer's own clear yes is Sponsorship offered; so is NHS Jobs' standard notice welcoming applicants who need sponsorship, when the employer adds nothing about it. A no, unclear wording, and Agenda for Change Bands 2 to 4 are Open to all. **(Founder, 2026-12-03; the notice confirmed 2026-12-04)**
 - **If a source complains, its jobs are taken down. (Founder, 2026-12-03)**
 - **Check a source's terms before reading anything from it.** The site must not create legal problems. **(Founder, 2026-12-03)**
 - **Later:** other hiring systems, one at a time.
 
-**Finding each employer's hiring system (Builder):** do it automatically, never by hand. Board names come from public web archives (Common Crawl) and from names guessed from the register name, tried on each system's public feed. Each name tried is recorded in `discovery_checks` (a table the founder approved), so it isn't asked for twice.
+**Finding each employer's hiring system (Builder):** do it automatically, never by hand. Board names come from public web archives (Common Crawl, read from the crawl's index files since 2026-12-05; names that fit an employer are checked first) and from names guessed from the register name, tried on each system's public feed. Each name tried is recorded in `discovery_checks` (a table the founder approved), so it isn't asked for twice.
 
 **The matching rule (Founder, 2026-11-16).** A board belongs to an employer only if all of these hold:
 1. The board's company name, normalised the same way as register names, is the start of exactly one live employer's normalised name, in whole words: "monzo" matches "monzo bank", but "wise" doesn't match "wiseman".
