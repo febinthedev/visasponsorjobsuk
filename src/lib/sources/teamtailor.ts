@@ -2,7 +2,7 @@
 // a company's careers site, 100 a page, with the full ad, places and remote status. The feed's
 // title is the company name. Terms read 2026-12-05: they bind only the employer, whose content it is.
 import { decodeEntities, htmlToText } from "./html";
-import { getText } from "./http";
+import { getText, tooLongForWebAddress } from "./http";
 import type { BoardJob, BoardReader } from "./types";
 
 const PER_PAGE = 100;
@@ -31,6 +31,7 @@ function toJob(item: string): BoardJob {
 }
 
 export const readTeamtailor: BoardReader = async (boardKey, fetchFn = fetch) => {
+  if (tooLongForWebAddress(boardKey)) return null;
   const jobs: BoardJob[] = [];
   let company: string | null = null;
   for (let offset = 0; ; offset += PER_PAGE) {

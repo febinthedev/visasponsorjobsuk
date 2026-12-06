@@ -4,6 +4,10 @@
 export const USER_AGENT = "visasponsorjobsuk-jobs-reader";
 const TIMEOUT_MS = 30_000;
 
+// Each part of a web address is at most 63 characters, so a longer board name can't be a careers site
+// at {name}.recruitee.com; asking only fails (long guessed names, found 2026-12-05).
+export const tooLongForWebAddress = (name: string) => name.length > 63;
+
 async function get(url: string, fetchFn: typeof fetch): Promise<Response | null> {
   const res = await fetchFn(url, {
     headers: { "User-Agent": USER_AGENT },

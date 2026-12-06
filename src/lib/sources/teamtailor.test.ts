@@ -55,4 +55,12 @@ describe("readTeamtailor (ApprovalMax's real feed, saved 2026-12-05)", () => {
   it("returns null when there's no careers site by that name", async () => {
     expect(await readTeamtailor("approvalmax", fakeFetch({ [page(0)]: 404 }))).toBeNull();
   });
+
+  // Guessed names like "anglicanmissionarycongregationsamcmostonakaamcimmanuelchurchmostoncio" (2026-12-05)
+  // can't be web addresses: each part of one is at most 63 characters.
+  it("returns null for a name too long to be a web address, without asking", async () => {
+    const fetchFn = fakeFetch({});
+    expect(await readTeamtailor("a".repeat(64), fetchFn)).toBeNull();
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
 });

@@ -29,7 +29,14 @@ const source = arg("source");
 // 2 s; 1 every 15 s stayed clean). So it runs at that pace, and name-guessing leaves it out by
 // default: 276k guesses at 4/minute would take ~48 days.
 // SmartRecruiters is read from employers' public web pages, so it goes gently and isn't guessed at either.
-const PACE = { workable: { intervalMs: 15_000, concurrency: 1 }, smartrecruiters: { intervalMs: 1000, concurrency: 1 }, nhs_jobs: { intervalMs: 1000, concurrency: 1 } };
+// Recruitee failed in a row after ~110 checks at 6 a second (2026-12-05, likely rate limiting) but
+// stayed clean for 832 checks at ~2.5 a second (2026-12-06), so it runs at 2 a second.
+const PACE = {
+  workable: { intervalMs: 15_000, concurrency: 1 },
+  smartrecruiters: { intervalMs: 1000, concurrency: 1 },
+  nhs_jobs: { intervalMs: 1000, concurrency: 1 },
+  recruitee: { intervalMs: 500, concurrency: 2 },
+};
 const defaultSystems = source === "guess" ? "greenhouse,lever,ashby,recruitee,teamtailor,nhs_jobs" : "greenhouse,smartrecruiters,lever,ashby,workable,recruitee,teamtailor";
 const systems = (arg("systems", defaultSystems) as string).split(",") as SourceSystem[];
 const rate = Number(arg("rate", "4"));

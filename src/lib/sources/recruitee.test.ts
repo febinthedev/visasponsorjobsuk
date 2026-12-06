@@ -59,4 +59,29 @@ describe("readRecruitee (Famly's real offers, saved 2026-12-05)", () => {
   it("returns null when there's no careers site by that name", async () => {
     expect(await readRecruitee("famly", fakeFetch({ [API]: 404 }))).toBeNull();
   });
+
+  // Seen 2026-12-06 (1daysooner, skepp): the employer has switched its public feed off.
+  it("returns null when the employer has switched off Recruitee's public API", async () => {
+    const fetchFn = (async () => new Response('{"error":"Public API disabled"}', { status: 403 })) as unknown as typeof fetch;
+    expect(await readRecruitee("famly", fetchFn)).toBeNull();
+  });
+
+  it("still fails on any other refusal", async () => {
+    const fetchFn = (async () => new Response('{"error":"Forbidden"}', { status: 403 })) as unknown as typeof fetch;
+    await expect(readRecruitee("famly", fetchFn)).rejects.toThrow(/403/);
+  });
+
+  // Seen 2026-12-06: blog.recruitee.com/api/offers/ redirects to the web page recruitee.com/blog.
+  it("returns null when the name sends you to one of Recruitee's own web pages", async () => {
+    const page = new Response("<!doctype html><html></html>", { headers: { "content-type": "text/html" } });
+    Object.defineProperties(page, { redirected: { value: true }, url: { value: "https://recruitee.com/blog" } });
+    const fetchFn = (async () => page) as unknown as typeof fetch;
+    expect(await readRecruitee("blog", fetchFn)).toBeNull();
+  });
+
+  it("returns null for a name too long to be a web address, without asking", async () => {
+    const fetchFn = fakeFetch({});
+    expect(await readRecruitee("a".repeat(64), fetchFn)).toBeNull();
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
 });

@@ -2,7 +2,7 @@
 // job published on a company's careers site, with its places, hours and any listed salary.
 // Terms read 2026-12-05: they bind only the employer, and public careers content isn't confidential.
 import { htmlToText } from "./html";
-import { getJson } from "./http";
+import { getJson, tooLongForWebAddress } from "./http";
 import { listedSalary } from "./pay";
 import type { BoardJob, BoardReader } from "./types";
 
@@ -39,8 +39,21 @@ function toJob(o: RecruiteeOffer): BoardJob {
   };
 }
 
+// Recruitee's other ways of saying there's no careers site to read, turned into the usual 404 (seen
+// 2026-12-06): 403 "Public API disabled" (the employer has switched its public feed off), and a
+// redirect to one of Recruitee's own web pages (blog.recruitee.com → recruitee.com/blog).
+const noSiteAs404 =
+  (fetchFn: typeof fetch): typeof fetch =>
+  async (input, init) => {
+    const res = await fetchFn(input, init);
+    const disabled = res.status === 403 && (await res.clone().text()).includes("Public API disabled");
+    const webPage = res.redirected && !res.headers.get("content-type")?.includes("json");
+    return disabled || webPage ? new Response(null, { status: 404 }) : res;
+  };
+
 export const readRecruitee: BoardReader = async (boardKey, fetchFn = fetch) => {
-  const data = await getJson<{ offers?: RecruiteeOffer[] }>(`https://${encodeURIComponent(boardKey)}.recruitee.com/api/offers/`, fetchFn);
+  if (tooLongForWebAddress(boardKey)) return null;
+  const data = await getJson<{ offers?: RecruiteeOffer[] }>(`https://${encodeURIComponent(boardKey)}.recruitee.com/api/offers/`, noSiteAs404(fetchFn));
   if (!data) return null;
   const offers = data.offers ?? [];
   return { company_name: offers[0]?.company_name?.trim() || null, jobs: offers.map(toJob) };
