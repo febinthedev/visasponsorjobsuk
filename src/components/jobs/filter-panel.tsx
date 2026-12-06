@@ -17,7 +17,7 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   other: "Other",
 };
 
-const SOURCE_NAMES: Record<Source, string> = { nhs: "NHS Jobs", employers: "Employers’ careers pages" };
+const SOURCE_NAMES: Record<Source, string> = { nhs: "NHS Jobs", schools: "Teaching Vacancies", employers: "Employers’ careers pages" };
 
 // £41,700 is the general Skilled Worker threshold, so it's offered as its own step.
 const SALARY_STEPS = [30_000, 41_700, 60_000, 80_000, 100_000];

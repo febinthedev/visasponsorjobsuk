@@ -46,6 +46,15 @@ describe("jobPost", () => {
     ]);
   });
 
+  // Teaching Vacancies' listings are reused under the same licence (terms read 2026-12-06).
+  it("sends applicants to Teaching Vacancies for school ads, and credits it", () => {
+    const post = jobPost({ ...base, apply_url: "https://teaching-vacancies.service.gov.uk/jobs/teacher-of-maths" });
+    expect(post.split("\n").slice(-2)).toEqual([
+      '👉 <a href="https://teaching-vacancies.service.gov.uk/jobs/teacher-of-maths">Apply on Teaching Vacancies</a>',
+      'Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.',
+    ]);
+  });
+
   // The key facts to publish include job type and hours (founder 2026-12-03).
   it("adds the job type and hours after the salary, when the ad gives them", () => {
     expect(jobPost({ ...base, employment_types: ["full_time"], hours_text: "37.5 hours per week" })).toContain("💷 £85,000 to £105,000\n🕒 Full-time, 37.5 hours per week\n");

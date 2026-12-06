@@ -19,7 +19,7 @@ import { authUsers } from "drizzle-orm/supabase";
 
 // Allowed values for text columns (kept as text + check constraint, easier to change than enums).
 export const RATINGS = ["a", "b", "provisional"] as const;
-export const SOURCE_SYSTEMS = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "workday", "nhs_jobs", "trac", "recruitee", "teamtailor"] as const;
+export const SOURCE_SYSTEMS = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "workday", "nhs_jobs", "trac", "recruitee", "teamtailor", "teaching_vacancies"] as const;
 export const SOURCE_STATUSES = ["active", "not_found", "error", "ambiguous"] as const;
 export const DISCOVERY_RESULTS = ["not_found", "no_name", "no_uk_jobs", "no_match", "ambiguous", "matched", "error"] as const;
 export const CATEGORIES = ["healthcare", "software_it", "engineering", "finance", "business", "marketing", "sales", "design", "education", "other"] as const;

@@ -4,8 +4,9 @@ import { CATEGORIES, LABELS } from "@/db/schema";
 
 export type Label = (typeof LABELS)[number];
 export type Category = (typeof CATEGORIES)[number];
-// Where a job is advertised: NHS Jobs (used by some private employers too) or employers' careers pages.
-export const SOURCES = ["nhs", "employers"] as const;
+// Where a job is advertised: NHS Jobs (used by some private employers too), Teaching Vacancies
+// (schools, trusts and colleges) or employers' careers pages.
+export const SOURCES = ["nhs", "schools", "employers"] as const;
 export type Source = (typeof SOURCES)[number];
 export type Filters = {
   q: string; // words to search for in the title and description

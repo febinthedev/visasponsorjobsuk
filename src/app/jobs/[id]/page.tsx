@@ -16,7 +16,9 @@ import { explainLabel, LABEL_INFO } from "@/lib/jobs/labels";
 import type { JobDetail } from "@/lib/jobs/queries";
 
 const SYSTEM_NAMES: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", workable: "Workable", recruitee: "Recruitee", teamtailor: "Teamtailor" };
-const onNhsJobs = (job: JobDetail) => job.system === "nhs_jobs";
+// Public job sites whose ads we reuse under the Open Government Licence, which asks for a credit.
+const JOB_SITES: Record<string, string> = { nhs_jobs: "NHS Jobs", teaching_vacancies: "Teaching Vacancies" };
+const jobSite = (job: JobDetail): string | undefined => JOB_SITES[job.system];
 
 // Prerender the newest jobs at build time; any other job renders on its first visit and is cached.
 export async function generateStaticParams() {
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Pro
   const job = await loadJob((await params).id);
   return {
     title: `${job.title} at ${job.employer}`,
-    description: `${LABEL_INFO[job.label].name}. ${job.title} at ${job.employer}, ${formatPlaces(job.locations, job.is_remote)}. Apply on ${onNhsJobs(job) ? "NHS Jobs" : "the employer's own careers page"}.`,
+    description: `${LABEL_INFO[job.label].name}. ${job.title} at ${job.employer}, ${formatPlaces(job.locations, job.is_remote)}. Apply on ${jobSite(job) ?? "the employer's own careers page"}.`,
   };
 }
 
@@ -95,7 +97,7 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
         </section>
 
         <a href={job.apply_url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg", className: "h-11 w-full text-base" })}>
-          Apply on {onNhsJobs(job) ? "NHS Jobs" : `${job.employer}’s site`}
+          Apply on {jobSite(job) ?? `${job.employer}’s site`}
           <ExternalLinkIcon data-icon="inline-end" aria-hidden />
         </a>
 
@@ -114,7 +116,17 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
         <p className="text-sm leading-relaxed text-muted-foreground">
           {job.legal_name}
           {job.town ? ` (${job.town})` : ""} holds a Home Office sponsor licence. The full job description is on{" "}
-          {onNhsJobs(job) ? "NHS Jobs" : `its careers page on ${SYSTEM_NAMES[job.system] ?? job.system}`}.
+          {jobSite(job) ?? `its careers page on ${SYSTEM_NAMES[job.system] ?? job.system}`}.
+          {jobSite(job) && (
+            <>
+              {" "}
+              Contains public sector information licensed under the{" "}
+              <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" className="underline underline-offset-2">
+                Open Government Licence v3.0
+              </a>
+              .
+            </>
+          )}
         </p>
         <Alert>
           <AlertTitle>A guide, not immigration advice</AlertTitle>

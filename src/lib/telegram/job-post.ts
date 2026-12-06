@@ -22,11 +22,17 @@ export type PostJob = {
 };
 
 const QUOTE_LENGTH = 200;
-// NHS Jobs' ads are reused under this licence, which asks for this wording.
+// NHS Jobs' and Teaching Vacancies' ads are reused under this licence, which asks for this wording.
 const OGL_CREDIT = 'Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.';
 
+// Public job sites whose ads we reuse, by the address of their job pages.
+const JOB_SITES: [RegExp, string][] = [
+  [/^https:\/\/[^/]*\bjobs\.nhs\.uk\//, "NHS Jobs"],
+  [/^https:\/\/teaching-vacancies\.service\.gov\.uk\//, "Teaching Vacancies"],
+];
+
 export function jobPost(job: PostJob): string {
-  const nhs = /^https:\/\/[^/]*\bjobs\.nhs\.uk\//.test(job.apply_url);
+  const site = JOB_SITES.find(([address]) => address.test(job.apply_url))?.[1];
   const salary = formatSalary(job.salary_min, job.salary_max);
   const typeAndHours = [formatJobTypes(job.employment_types, job.contract_months), job.hours_text].filter(Boolean).join(", ");
   const asks = readRequirements(job.description_text, job.min_years_experience);
@@ -43,8 +49,8 @@ export function jobPost(job: PostJob): string {
     ...(asks.length ? [`🎓 Asks for: ${escapeHtml(asks.join(", "))}`] : []),
     ...(why ? ["", why] : []),
     "",
-    `👉 <a href="${escapeHtml(job.apply_url).replace(/"/g, "&quot;")}">Apply on ${nhs ? "NHS Jobs" : "the employer’s site"}</a>`,
-    ...(nhs ? [OGL_CREDIT] : []),
+    `👉 <a href="${escapeHtml(job.apply_url).replace(/"/g, "&quot;")}">Apply on ${site ?? "the employer’s site"}</a>`,
+    ...(site ? [OGL_CREDIT] : []),
   ].join("\n");
 }
 

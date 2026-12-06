@@ -1,0 +1,154 @@
+{
+ "info": {
+  "title": "GOV UK - Teaching Vacancies",
+  "description": "Find teaching, leadership and support jobs in schools and colleges. Search vacancies, apply for jobs and get email alerts with Teaching Vacancies.",
+  "termsOfService": "https://teaching-vacancies.service.gov.uk/pages/terms-and-conditions#terms-and-conditions-for-api-users",
+  "contact": {
+   "name": "Teaching Vacancies API Support",
+   "email": "teaching.vacancies@education.gov.uk"
+  },
+  "license": {
+   "name": "Open Government License",
+   "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+  },
+  "version": "0.1.0"
+ },
+ "openapi": "3.0.0",
+ "data": [
+  {
+   "@context": "http://schema.org",
+   "@type": "JobPosting",
+   "title": "Unqualified Teacher (HLTA/Cover Supervisor)",
+   "jobBenefits": null,
+   "datePosted": "2026-12-06",
+   "description": "<p>We are looking for a strong candidate who is confident in covering classes in Key Stage 2. The candidate will be based in Y5 in the first instance supporting teaching and learning across our three classes of 20 pupils and covering classes when the teacher has PPA or other release and also to provide short term cover across the school. </p><p>The candidate MUST have had this experience before and know the KS2 Curriculum. This role would suit ECTs who have not been successful in securing their first post.</p><p>\r\n</p><p>Duties:</p><p>- Assist the class teacher delivering engaging lessons</p><p>- Provide some one-to-one support for children with special educational needs</p><p>- Help create a positive and inclusive learning environment</p><p>- Support pupils with their social, emotional, and personal care needs</p><p>- Supervise and engage children during playtime and other activities</p><p>- Communicate effectively with parents, teachers, and other professionals</p><p>- Covering the class during meetings and PPA time.</p><p>Requirements:</p><p>- Degree/Higher Level Teaching Assistant qualification or equivalent</p><p>- Strong communication skills to interact with students, staff, and parents</p><p>- Knowledge of lesson planning, including core subjects</p><p>- Passion for educating and supporting children in their learning journey</p><p>\r\n\r\n</p><br><p></p>",
+   "occupationalCategory": "higher_level_teaching_assistant",
+   "directApply": true,
+   "employmentType": [
+    "FULL_TIME"
+   ],
+   "industry": "Education",
+   "jobLocation": {
+    "@type": "Place",
+    "address": {
+     "@type": "PostalAddress",
+     "addressLocality": "Leeds",
+     "addressRegion": "Yorkshire and the Humber",
+     "streetAddress": "Moor Flatts Road",
+     "postalCode": "LS10 3SW",
+     "addressCountry": "GB"
+    }
+   },
+   "url": "https://teaching-vacancies.service.gov.uk/jobs/unqualified-teacher-hlta-cover-supervisor-middleton-st-mary-s-church-of-england-voluntary-controlled-primary-school",
+   "hiringOrganization": {
+    "@type": "Organization",
+    "name": "Middleton St Mary's Church of England Voluntary Controlled Primary School",
+    "sameAs": "http://www.middletonstmarys.co.uk",
+    "identifier": "108002",
+    "description": null,
+    "logo": "/assets/images/govuk-icon-180-e3675089.png"
+   },
+   "validThrough": "2027-01-04T09:00:00+00:00"
+  },
+  {
+   "@context": "http://schema.org",
+   "@type": "JobPosting",
+   "title": "Apprenticeships Recruitment Officer",
+   "jobBenefits": null,
+   "datePosted": "2026-12-06",
+   "description": "<p>\r\n\r\n\r\n</p><p>Waltham Forest College has been rated ‘Outstanding’ by Ofsted following\r\nits most recent inspection and has distinguished itself as one of only a small\r\nnumber of General Further Education Colleges across the country to achieve the\r\nprestigious ‘Outstanding’ rating. </p><p>\r\n\r\n</p><p>Waltham Forest College has been named one of The Sunday Times Best Places\r\nto Work 2025, a testament to its exceptional employee experience and\r\norganisational culture. Survey results revealed staff engagement and confidence\r\nin leadership to be significantly above the national average, underlining the\r\nCollege’s focus on wellbeing, inclusivity, and professional growth.</p><p>\r\n\r\n</p><p>Ranked in the top 5% of GFE colleges nationally for student achievement,\r\nWaltham Forest College continues to be an aspirational destination for\r\nlearners. With state-of-the-art industry-standard facilities, a dedicated and\r\nexpert teaching team, and a strong network of employer partnerships, the\r\nCollege ensures students are future-ready and equipped for success.</p><p>\r\n\r\n</p><p>We are seeking an organised and\r\nproactive Apprenticeship Recruitment Officer to join our Apprenticeships team.\r\nThe postholder will recruit employers and prospective apprentices, provide\r\ninitial advice and guidance, and support applicants through initial assessment\r\nand enrolment. Working with employers and curriculum colleagues, they will help\r\nmatch applicants to suitable apprenticeship opportunities and support the\r\nachievement of recruitment targets.</p><p>\r\n\r\n</p><p>The role includes developing\r\nemployer relationships, identifying workforce development needs and promoting\r\napprenticeships through direct marketing, presentations, careers fairs and\r\nnetworking events. The postholder will manage the recruitment pipeline, maintain\r\nclear communication with applicants, employers and referral partners, and\r\nmonitor progress against recruitment targets to improve outcomes.</p><p>\r\n\r\n</p><p>The postholder will maintain\r\naccurate learner and employer records, complete recruitment and enrolment\r\ndocumentation in line with current funding and safeguarding requirements, and\r\nsupport compliance checks and audits. They will also coordinate end-point\r\nassessment bookings and support examination registrations and accreditation\r\nprocesses, working closely with learners, employers, curriculum teams and\r\nassessment organisations.</p><p>\r\n\r\n</p><p>The successful candidate will have experience in business\r\ndevelopment, recruitment or employer engagement, with a track record of working\r\ntowards targets and building effective customer relationships. They will bring\r\nstrong communication, customer service and organisational skills, sound\r\nknowledge of sales pipelines and marketing techniques, and experience of\r\nmanaging data and supporting compliance audits. They will be confident using\r\nMicrosoft Office and able to work independently and collaboratively to meet\r\ndeadlines.</p><p>\r\n\r\n</p><p>A Level 3 business qualification or relevant business development,\r\nrecruitment or compliance experience, together with Level 2 qualifications in\r\nEnglish and mathematics, is essential.</p><p>\r\n\r\n</p><p><span style=\"font-size: 1.1875rem;\">Equality, diversity and inclusion </span></p><p><span style=\"font-size: 1.1875rem;\">We are committed to creating and promoting a diverse and inclusive workforce\r\nthat better reflects the wider community we support.</span></p><p>\r\n\r\n</p><p>Safeguarding</p><p>\r\n\r\n</p><p>We are committed to safeguarding and\r\npromoting the welfare and safety of our students and expect everybody working\r\nfor the College to share this commitment.  We actively seek DBS clearance\r\nchecks for applications of employment as part of our safeguarding procedures. In\r\nline with KCSIE 2026 and Safer Recruitment principles the college reserves the\r\nright to conduct online searches of shortlisted candidate.</p><p>\r\n\r\n\r\n\r\n</p><p>Closing Date: 16 December 2026</p><p>\r\n\r\n</p><p>Interview Date: 12 January 2027</p><p>\r\n\r\n</p><p>Please apply as soon as possible, as applications will be\r\nconsidered upon receipt. We reserve the right to interview before the closing\r\ndate.</p><p>\r\n\r\n\r\n\r\n\r\n\r\n</p>",
+   "occupationalCategory": "administration_hr_data_and_finance",
+   "directApply": false,
+   "employmentType": [
+    "FULL_TIME",
+    "TEMPORARY"
+   ],
+   "industry": "Education",
+   "jobLocation": {
+    "@type": "Place",
+    "address": {
+     "@type": "PostalAddress",
+     "addressLocality": "London",
+     "addressRegion": "London",
+     "streetAddress": "Forest Road",
+     "postalCode": "E17 4JB",
+     "addressCountry": "GB"
+    }
+   },
+   "baseSalary": {
+    "@type": "MonetaryAmount",
+    "currency": "GBP",
+    "value": {
+     "@type": "QuantitativeValue",
+     "value": "£31,302 - £33,098",
+     "unitText": "YEAR"
+    }
+   },
+   "url": "https://teaching-vacancies.service.gov.uk/jobs/apprenticeships-recruitment-officer",
+   "hiringOrganization": {
+    "@type": "Organization",
+    "name": "Waltham Forest College",
+    "sameAs": "https://www.waltham.ac.uk/about/working-for-us/vacancies",
+    "identifier": "130456",
+    "description": null,
+    "logo": "/assets/images/govuk-icon-180-e3675089.png"
+   },
+   "validThrough": "2026-12-16T09:00:00+00:00"
+  },
+  {
+   "@context": "http://schema.org",
+   "@type": "JobPosting",
+   "title": "Deputy Head Business and AAT",
+   "jobBenefits": null,
+   "datePosted": "2026-12-04",
+   "description": "<p>Waltham Forest College has been\r\nrated ‘Outstanding’ by Ofsted following its most recent inspection and has\r\ndistinguished itself as one of only a small number of General Further Education\r\nColleges across the country to achieve the prestigious ‘Outstanding’ rating. </p><p>Waltham Forest College has been\r\nnamed one of The Sunday Times Best Places to Work 2025, a testament to its\r\nexceptional employee experience and organisational culture. Survey results\r\nrevealed staff engagement and confidence in leadership to be significantly\r\nabove the national average, underlining the College’s focus on wellbeing,\r\ninclusivity, and professional growth. </p><p>Ranked in the top 5% of GFE\r\ncolleges nationally for student achievement, Waltham Forest College continues\r\nto be an aspirational destination for learners. With state-of-the-art\r\nindustry-standard facilities, a dedicated and expert teaching team, and a strong\r\nnetwork of employer partnerships, the College ensures students are future-ready\r\nand equipped for success. </p><p>Step into a highly impactful\r\nleadership role where you will build and shape a dedicated curriculum delivery\r\nteam from the ground up. As Deputy Head, your role is to lead and\r\nmanage the provision to ensure that a high-quality experience is delivered in line with College targets that meets the\r\nneeds of the students and the local community and delivers excellent\r\nachievement. You will lead the strategic and operational delivery of our\r\nBusiness and Accounting Department and report to the Head of Business,\r\nAccounting and IT. </p><p>A job description\r\nis attached. </p><p>Key requirements</p><ul type=\"disc\">\r\n <li>Inspiring leadership skills with a proven ability\r\n     to build, manage, and motivate a new team of teaching and support staff\r\n     within a Further Education or adult learning environment.</li>\r\n <li>A passion for designing and delivering agile,\r\n     employer-led curriculum, including dynamic distance learning and\r\n     face-to-face adult provision.</li>\r\n <li>A strong commitment to educational excellence, with\r\n     the expertise to champion quality assurance and drive continuous\r\n     improvement in teaching, learning, and assessment.</li>\r\n <li>Solid operational knowledge of adult education\r\n     funding streams to ensure delivery is both highly effective and fully\r\n     compliant.</li>\r\n <li>A collaborative approach to working with internal\r\n     teams and external stakeholders to translate local labour market needs\r\n     into exciting educational opportunities.</li>\r\n <li>A comprehensive understanding of safeguarding and\r\n     Prevent duties, championing a supportive and inclusive culture for all\r\n     adult learners.</li>\r\n <li>A relevant degree or equivalent professional\r\n     qualification, paired with a recognised teaching qualification and Level 2\r\n     in English and Mathematics.</li>\r\n</ul><p>\r\n\r\n\r\n</p><p>Equality, diversity and inclusion </p><p>We are committed to creating and promoting a diverse and inclusive workforce\r\nthat better reflects the wider community we support.</p><p>\r\n\r\n</p><p>Safeguarding</p><p>\r\n\r\n</p><p>We are committed to safeguarding and promoting the\r\nwelfare and safety of our students and expect everybody working for the College\r\nto share this commitment.  We actively seek DBS clearance checks for\r\napplications of employment as part of our safeguarding procedures. In line with\r\nKCSIE 2026 and Safer Recruitment principles the college reserves the right to\r\nconduct online searches of shortlisted candidate.</p><p>\r\n\r\n\r\n\r\n\r\n\r\n</p><br><p></p>",
+   "occupationalCategory": "leadership_and_management",
+   "directApply": false,
+   "employmentType": [
+    "FULL_TIME"
+   ],
+   "industry": "Education",
+   "jobLocation": {
+    "@type": "Place",
+    "address": {
+     "@type": "PostalAddress",
+     "addressLocality": "London",
+     "addressRegion": "London",
+     "streetAddress": "Forest Road",
+     "postalCode": "E17 4JB",
+     "addressCountry": "GB"
+    }
+   },
+   "baseSalary": {
+    "@type": "MonetaryAmount",
+    "currency": "GBP",
+    "value": {
+     "@type": "QuantitativeValue",
+     "value": "£47,923 - £52,187",
+     "unitText": "YEAR"
+    }
+   },
+   "url": "https://teaching-vacancies.service.gov.uk/jobs/deputy-head-business-and-aat",
+   "hiringOrganization": {
+    "@type": "Organization",
+    "name": "Waltham Forest College",
+    "sameAs": "https://www.waltham.ac.uk/about/working-for-us/vacancies",
+    "identifier": "130456",
+    "description": null,
+    "logo": "/assets/images/govuk-icon-180-e3675089.png"
+   },
+   "validThrough": "2026-12-20T09:00:00+00:00"
+  }
+ ],
+ "links": {
+  "self": "https://teaching-vacancies.service.gov.uk/api/v1/jobs.json?page=1",
+  "first": "https://teaching-vacancies.service.gov.uk/api/v1/jobs.json?page=1",
+  "last": "https://teaching-vacancies.service.gov.uk/api/v1/jobs.json?page=1",
+  "prev": null,
+  "next": null
+ },
+ "meta": {
+  "totalPages": 1,
+  "count": 3
+ }
+}

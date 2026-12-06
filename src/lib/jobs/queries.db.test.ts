@@ -85,6 +85,16 @@ describe("searchJobs", () => {
     });
   });
 
+  it("files Teaching Vacancies jobs under schools", async () => {
+    await inRollback(async (tx) => {
+      await seed(tx);
+      await tx.update(job_sources).set({ system: "teaching_vacancies" }).where(eq(job_sources.board_key, "zz-query-co"));
+      expect((await searchJobs(tx, f({ source: "schools" }))).total).toBe(3);
+      expect((await searchJobs(tx, f({ source: "employers" }))).total).toBe(0);
+      expect(await sourceCounts(tx, f({ source: "employers" }))).toEqual({ schools: 3 });
+    });
+  });
+
   // NHS jobs store only key facts, so the ad text doesn't name the employer.
   it("finds jobs by the employer's name", async () => {
     await inRollback(async (tx) => {

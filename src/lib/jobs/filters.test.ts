@@ -25,6 +25,10 @@ describe("parseFilters", () => {
     expect(parseFilters({ page: "999999" }).page).toBe(500);
     expect(parseFilters({ q: "x".repeat(300) }).q).toHaveLength(100);
   });
+
+  it("knows school jobs, from Teaching Vacancies, as a place jobs are advertised", () => {
+    expect(parseFilters({ source: "schools" }).source).toBe("schools");
+  });
 });
 
 describe("home page default (founder decision 2026-11-30)", () => {

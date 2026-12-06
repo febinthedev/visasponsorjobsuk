@@ -114,6 +114,34 @@ describe("matchBoard", () => {
     expect(matchBoard("ICG Medical", buildSponsorIndex([{ id: 5, name_normalised: "icg medical", town: "London" }]), ["Leeds"])).toEqual({ result: "matched", sponsorId: 5 });
   });
 
+  // Teaching Vacancies, 2026-12-06: "St Joseph's Catholic Primary School" in Birmingham matched the
+  // register's only one, in London; "Brentwood School" in Sale matched the one in Brentwood.
+  it("needs the town to fit too for schools, where it may be in the school's name", () => {
+    const schools = buildSponsorIndex([
+      { id: 1, name_normalised: "st josephs catholic primary school", town: "London" },
+      { id: 2, name_normalised: "brentwood school", town: "Brentwood" },
+      { id: 3, name_normalised: "royal grammar school guildford", town: "Guildford" },
+      { id: 4, name_normalised: "redhill academy trust", town: "Arnold" },
+    ]);
+    expect(matchBoard("St Joseph's Catholic Primary School", schools, ["Birmingham"])).toEqual({ result: "no_match" });
+    expect(matchBoard("St Joseph's Catholic Primary School", schools, ["London"])).toEqual({ result: "matched", sponsorId: 1 });
+    expect(matchBoard("Brentwood School", schools, ["Sale"])).toEqual({ result: "no_match" });
+    expect(matchBoard("Royal Grammar School Guildford", schools, [])).toEqual({ result: "matched", sponsorId: 3 });
+    expect(matchBoard("Redhill Academy", schools, ["Nottingham"])).toEqual({ result: "no_match" });
+  });
+
+  // One trust runs schools in many towns ("Reach South Academy Trust": Plymouth on the register, a school in Calne).
+  it("doesn't hold an academy trust to one town", () => {
+    const trusts = buildSponsorIndex([{ id: 1, name_normalised: "reach south academy trust", town: "Plymouth" }]);
+    expect(matchBoard("Reach South Academy Trust", trusts, ["Calne"])).toEqual({ result: "matched", sponsorId: 1 });
+  });
+
+  // NHS bodies named "… Primary Care" aren't schools (2026-12-06).
+  it("doesn't take primary care for a primary school", () => {
+    const care = buildSponsorIndex([{ id: 1, name_normalised: "west kent primary care community interest company", town: "Pembury" }]);
+    expect(matchBoard("West Kent Primary Care", care, ["Tonbridge"])).toEqual({ result: "matched", sponsorId: 1 });
+  });
+
   it("can't match a board with no name", () => {
     expect(matchBoard(null, index)).toEqual({ result: "no_name" });
     expect(matchBoard("  ", index)).toEqual({ result: "no_name" });

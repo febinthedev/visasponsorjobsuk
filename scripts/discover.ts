@@ -1,11 +1,11 @@
 // Finds which register employers have a job board on Greenhouse, Lever, Ashby, SmartRecruiters,
-// Workable, Recruitee, Teamtailor or NHS Jobs, and adds matched boards to job_sources. Boards checked in the last --recheck-days are
+// Workable, Recruitee, Teamtailor, NHS Jobs or Teaching Vacancies, and adds matched boards to job_sources. Boards checked in the last --recheck-days are
 // skipped, so repeated runs pick up where the last one stopped.
 //
 //   npm run discover -- --source=archive                  board names from the Common Crawl archive
 //                                                         (names that fit an employer are checked first)
 //   npm run discover -- --source=guess --sample=2000      guessed names for 2,000 random employers,
-//                                                         plus every employer on NHS Jobs
+//                                                         plus every employer on NHS Jobs and Teaching Vacancies
 //   options: --systems=greenhouse,lever  --rate=4 (checks started/second/system)  --concurrency=4  --minutes=110
 //            --recheck-days=90  --recheck-no-uk-days=7 (boards that fit an employer but had no UK jobs)
 //            --seed=1  --report=path.json  --apply (write; otherwise a dry run)
@@ -20,6 +20,7 @@ import { runQueues } from "@/lib/discovery/runner";
 import { loadCheckedKeys, loadSponsorIndex, saveOutcome } from "@/lib/discovery/store";
 import { READERS, type SourceSystem } from "@/lib/sources";
 import { nhsEmployerCodes } from "@/lib/sources/nhs-jobs";
+import { teachingVacancyOrganisations } from "@/lib/sources/teaching-vacancies";
 
 const arg = (name: string, fallback?: string) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=").slice(1).join("=") ?? fallback;
@@ -37,7 +38,7 @@ const PACE = {
   nhs_jobs: { intervalMs: 1000, concurrency: 1 },
   recruitee: { intervalMs: 500, concurrency: 2 },
 };
-const defaultSystems = source === "guess" ? "greenhouse,lever,ashby,recruitee,teamtailor,nhs_jobs" : "greenhouse,smartrecruiters,lever,ashby,workable,recruitee,teamtailor";
+const defaultSystems = source === "guess" ? "greenhouse,lever,ashby,recruitee,teamtailor,nhs_jobs,teaching_vacancies" : "greenhouse,smartrecruiters,lever,ashby,workable,recruitee,teamtailor";
 const systems = (arg("systems", defaultSystems) as string).split(",") as SourceSystem[];
 const rate = Number(arg("rate", "4"));
 const concurrency = Number(arg("concurrency", "4"));
@@ -90,14 +91,16 @@ async function buildQueues(checked: Set<string>): Promise<{ queues: Record<strin
     const picked = sample ? shuffled(rows, seed).slice(0, sample) : rows;
     const keys = picked.flatMap((r) => candidateKeys(r.name_normalised));
     const queues = Object.fromEntries(systems.map((s) => [s, fresh(s, keys)]));
-    // NHS Jobs lists its employers, so there's nothing to guess.
-    if (queues.nhs_jobs) {
-      const codes = await nhsEmployerCodes().catch((e) => {
-        archiveFailures.nhs_jobs = (e as Error).message;
-        console.warn(`    WARNING: NHS Jobs employers unavailable: ${(e as Error).message}`);
+    // NHS Jobs and Teaching Vacancies list their employers, so there's nothing to guess.
+    const listed: Record<string, () => Promise<Set<string>>> = { nhs_jobs: nhsEmployerCodes, teaching_vacancies: teachingVacancyOrganisations };
+    for (const [system, list] of Object.entries(listed)) {
+      if (!queues[system]) continue;
+      const codes = await list().catch((e) => {
+        archiveFailures[system] = (e as Error).message;
+        console.warn(`    WARNING: ${system} employers unavailable: ${(e as Error).message}`);
         return new Set<string>();
       });
-      queues.nhs_jobs = fresh("nhs_jobs", codes);
+      queues[system] = fresh(system, codes);
     }
     console.log(`    ${picked.length} employers → ${new Set(keys).size} board names per system`);
     return { queues, employers: picked.length };

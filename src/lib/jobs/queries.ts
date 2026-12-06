@@ -11,7 +11,7 @@ export type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0]
 export const PAGE_SIZE = 25;
 export const brand = sql<string>`coalesce(${discovery_checks.company_name}, ${sponsors.name})`;
 // Where the job is advertised (see SOURCES in filters.ts).
-const source = sql<string>`case when ${job_sources.system} = 'nhs_jobs' then 'nhs' else 'employers' end`;
+const source = sql<string>`case ${job_sources.system} when 'nhs_jobs' then 'nhs' when 'teaching_vacancies' then 'schools' else 'employers' end`;
 const newest = sql`coalesce(${jobs.posted_at}, ${jobs.first_seen_at})`;
 // Ads posted more than 3 months ago are hidden, not deleted (founder 2026-12-03).
 export const recent = (now = new Date()) => sql`${newest} >= ${now.toISOString()}::timestamptz - interval '3 months'`;

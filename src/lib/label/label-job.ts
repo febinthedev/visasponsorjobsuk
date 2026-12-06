@@ -6,11 +6,12 @@ import { decideLabel } from "./decide";
 import { readJobType } from "./job-type";
 import { readNhsCategory, readNhsSponsorship } from "./nhs";
 import { readSalary } from "./salary";
+import { readSchoolCategory } from "./school";
 import { readSponsorship } from "./sponsorship";
 
 // Stored with each label (in jobs.rules_version). Change it whenever the labeller's code changes:
 // the next collection then relabels every live job.
-export const LABELLER_VERSION = "2026-12-02";
+export const LABELLER_VERSION = "2026-12-06";
 
 export function labelJob(job: { title: string; description_text: string; listed_salary?: string | null; system?: string }, sponsor: { rating: string | null }) {
   const jobType = readJobType(job.title, job.description_text);
@@ -22,7 +23,7 @@ export function labelJob(job: { title: string; description_text: string; listed_
   const decision = decideLabel({ sponsor, sponsorship });
 
   return {
-    category: nhs ? readNhsCategory(job.title) : readCategory(job.title),
+    category: nhs ? readNhsCategory(job.title) : job.system === "teaching_vacancies" ? readSchoolCategory(job.title) : readCategory(job.title),
     salary_text: salary?.text ?? null,
     salary_min: salary?.min ?? null,
     salary_max: salary?.max ?? null,

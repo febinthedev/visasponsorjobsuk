@@ -38,9 +38,12 @@ export function buildSponsorIndex(sponsors: { id: number; name_normalised: strin
 // Words boards add to their name that aren't part of the company's name.
 const BOARD_SUFFIX = /\s+(careers|jobs|job board|hiring)$/;
 
-// Names that surgeries and hospices in different towns share ("Riverside Surgery"): for these, the
-// register's town must be one of the board's places.
-const SHARED_NAME = /\b(?:surgery|practice|medical (?:centre|group)|health centre|hospice)\b/;
+// Names that surgeries, hospices and schools in different towns share ("Riverside Surgery", "St
+// Joseph's Catholic Primary School"): for these, the register's town must be one of the board's
+// places or, when the board gives none, in the name itself ("Royal Grammar School Guildford"; but
+// "Brentwood School" is in Sale). Not academy trusts, which run schools in many towns.
+const SHARED_NAME = /\b(?:surgery|practice|medical (?:centre|group)|health centre|hospice|school|academy)\b/;
+const TRUST_NAME = /\btrust\b/;
 
 export function matchBoard(boardName: string | null, index: SponsorIndex, places: string[] = []): MatchResult {
   const name = boardName ? normaliseName(boardName).replace(BOARD_SUFFIX, "") : "";
@@ -53,8 +56,9 @@ export function matchBoard(boardName: string | null, index: SponsorIndex, places
   // NHS Jobs adds a short name or a number in brackets: "…Tyne and Wear (CNTW) NHS Foundation Trust".
   const trust = trustKey(normaliseName((boardName ?? "").replace(/\(.*?\)/g, " ")));
   const anywhere = named.length ? named : (index.get(trust ?? "") ?? []);
-  const here = places.map((p) => ` ${normaliseName(p)} `);
-  const fits = SHARED_NAME.test(name) ? anywhere.filter((s) => s.town && here.some((p) => p.includes(` ${s.town} `))) : anywhere;
+  const here = (places.length ? places : [name]).map((p) => ` ${normaliseName(p)} `);
+  const shared = SHARED_NAME.test(name) && !TRUST_NAME.test(name);
+  const fits = shared ? anywhere.filter((s) => s.town && here.some((p) => p.includes(` ${s.town} `))) : anywhere;
 
   if (fits.length === 1) return { result: "matched", sponsorId: fits[0].id };
   return { result: fits.length > 1 ? "ambiguous" : "no_match" };

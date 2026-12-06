@@ -39,6 +39,13 @@ describe("labelJob", () => {
     expect(labelJob({ title: "Consultant Cardiologist", description_text: "Band 3", system: "nhs_jobs" }, sponsor)).toMatchObject({ category: "healthcare", label_reason: "nhs_low_band" });
   });
 
+  // The school's own answer on Teaching Vacancies decides, either way (2026-12-06).
+  it("reads Teaching Vacancies ads by the school's visa answer, and files school roles under education", () => {
+    const ad = (answer: string) => ({ title: "Cover Supervisor", description_text: `Contract type: Permanent\nVisa sponsorship: ${answer}`, system: "teaching_vacancies" });
+    expect(labelJob(ad("Skilled Worker visas can be sponsored"), sponsor)).toMatchObject({ label: "sponsorship_offered", category: "education" });
+    expect(labelJob(ad("Visas cannot be sponsored"), sponsor)).toMatchObject({ label: "open_to_all", label_reason: "sponsorship_denied" });
+  });
+
   // Founder 2026-11-30: read the salary the hiring system already holds (OpenAI's Ashby board).
   it("uses the salary the hiring system lists when the ad gives none", () => {
     const job = { title: "Software Engineer", description_text: "Join our team.", listed_salary: "Salary: £194,000 - £280,000 per year" };
