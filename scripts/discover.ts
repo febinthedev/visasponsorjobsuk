@@ -12,6 +12,7 @@
 import { writeFileSync } from "node:fs";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db";
+import { errorText } from "@/lib/error-text";
 import { runs, sponsors } from "@/db/schema";
 import { archiveBoardKeys, type ArchiveSystem } from "@/lib/discovery/board-lists";
 import { candidateKeys, likelyFirst } from "@/lib/discovery/candidates";
@@ -193,7 +194,7 @@ async function main(): Promise<number> {
     await finish("succeeded", stats);
     return 0;
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = errorText(err);
     console.error(`FAILED: ${message}`);
     await finish("failed", {}, message);
     return 1;

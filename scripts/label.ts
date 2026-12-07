@@ -7,6 +7,7 @@
 //   options: --samples=5 (example jobs shown per label in the dry run)
 import { isNull, eq } from "drizzle-orm";
 import { db } from "@/db";
+import { errorText } from "@/lib/error-text";
 import { job_sources, jobs, sponsors } from "@/db/schema";
 import { LABELLER_VERSION, labelJob } from "@/lib/label/label-job";
 import { labelJobs } from "@/lib/label/store";
@@ -49,7 +50,7 @@ async function main(): Promise<number> {
 main()
   .then((code) => (process.exitCode = code))
   .catch((err) => {
-    console.error(`FAILED: ${err instanceof Error ? err.message : err}`);
+    console.error(`FAILED: ${errorText(err)}`);
     process.exitCode = 1;
   })
   .finally(() => db.$client.end({ timeout: 10 }));

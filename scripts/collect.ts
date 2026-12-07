@@ -10,6 +10,7 @@
 //   options: --minutes=50 (stop starting boards after this long)
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
+import { errorText } from "@/lib/error-text";
 import { runs } from "@/db/schema";
 import { ukJobRows } from "@/lib/collect/plan";
 import { closeJobsOfIneligibleEmployers, collectSource, deleteClosedJobs, loadSourcesToCollect, loadStoredJobs, type CollectResult, type Source } from "@/lib/collect/store";
@@ -113,7 +114,7 @@ async function main(): Promise<number> {
     await finish("succeeded", stats);
     return 0;
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = errorText(err);
     console.error(`FAILED: ${message}`);
     await finish("failed", {}, message);
     return 1;

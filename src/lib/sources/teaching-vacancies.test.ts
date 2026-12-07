@@ -80,6 +80,15 @@ describe("readTeachingVacancies", () => {
     const fetchFn = (async (url: string) => new Response(pages[url])) as unknown as typeof fetch;
     expect(await teachingVacancyOrganisations(fetchFn)).toEqual(new Set(["108002", "130456"]));
   });
+
+  // 2026-12-07: "Reading local authority" had no identifier, so its null board name failed to save
+  // and stopped the night's discovery run. Councils' own register names differ anyway.
+  it("leaves out jobs from an organisation the feed gives no identifier", async () => {
+    const feed = fixtureJson("teaching-vacancies.json");
+    feed.data[0].hiringOrganization = { ...feed.data[0].hiringOrganization, name: "Reading local authority", identifier: null };
+    const fetchFn = (async () => new Response(JSON.stringify(feed))) as unknown as typeof fetch;
+    expect(await teachingVacancyOrganisations(fetchFn)).toEqual(new Set(["130456"]));
+  });
 });
 
 it("the saved job pages hold no personal contact details", () => {

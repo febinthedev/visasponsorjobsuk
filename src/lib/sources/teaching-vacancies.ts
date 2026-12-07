@@ -24,7 +24,7 @@ type Posting = {
   datePosted: string | null;
   url: string;
   jobLocation?: { address?: { addressLocality?: string | null } } | null;
-  hiringOrganization: { name: string; identifier: string };
+  hiringOrganization: { name: string; identifier: string | null };
 };
 type Vacancy = { org: string; name: string; job: BoardJob };
 
@@ -34,10 +34,11 @@ async function readFeed(fetchFn: typeof fetch): Promise<Vacancy[]> {
     const feed = await getJson<{ data?: Posting[]; meta?: { totalPages?: number } }>(`${FEED}?page=${page}`, fetchFn);
     if (!feed?.data || !feed.meta?.totalPages) throw new Error("Teaching Vacancies feed not recognised");
     pages = feed.meta.totalPages;
-    for (const p of feed.data) {
+    // Councils posting as "Reading local authority" come with no identifier, so no board name (2026-12-07).
+    for (const p of feed.data.filter((d) => d.hiringOrganization.identifier)) {
       const town = p.jobLocation?.address?.addressLocality?.trim();
       found.push({
-        org: p.hiringOrganization.identifier,
+        org: p.hiringOrganization.identifier!,
         name: p.hiringOrganization.name.trim(),
         job: {
           external_id: p.url.split("/").pop()!,

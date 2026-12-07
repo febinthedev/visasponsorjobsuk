@@ -5,6 +5,7 @@
 //   npm run register:sync -- --apply --force   also skip the safety check (only if you've checked why it failed)
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
+import { errorText } from "@/lib/error-text";
 import { runs } from "@/db/schema";
 import { parseCsv } from "@/lib/register/csv";
 import { groupRegister } from "@/lib/register/group";
@@ -83,7 +84,7 @@ async function main(): Promise<number> {
     console.log(`Done in ${((Date.now() - startedAt.getTime()) / 1000).toFixed(1)}s.`);
     return 0;
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = errorText(err);
     console.error(`FAILED: ${message}`);
     await finish("failed", {}, message);
     return 1;
