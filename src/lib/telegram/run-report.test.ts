@@ -88,6 +88,7 @@ const withdrawn = [
   { id: 2, title: "Analyst", employer: "Lyra", message_id: 12, outcome: "edited" },
   { id: 3, title: "Engineer", employer: "HR Wallingford", message_id: null, outcome: "needs_you" },
   { id: 4, title: "R&D Lead", employer: "Consumer Edge", message_id: 14, outcome: "failed", error: "Telegram: Too Many Requests" },
+  { id: 5, title: "Recruiter", employer: "HRT", message_id: 15, outcome: "gone" },
 ];
 const lostLines = [
   "Lost Sponsorship offered:",
@@ -95,6 +96,7 @@ const lostLines = [
   "• Analyst, Lyra: post edited",
   "• Engineer, HR Wallingford: ⚠️ delete it by hand (message ID unknown)",
   "• R&amp;D Lead, Consumer Edge: ⚠️ edit failed, will retry: Telegram: Too Many Requests",
+  "• Recruiter, HRT: post already gone",
 ].join("\n");
 
 describe("runReport for the sponsorship check", () => {

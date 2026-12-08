@@ -58,16 +58,17 @@ async function seed(tx: Tx, list: Seed[]): Promise<number[]> {
   return ids;
 }
 
-function fakeOps(fail: { remove?: boolean; edit?: boolean } = {}) {
+// `fail` gives the error each call throws, worded as Telegram words it.
+function fakeOps(fail: { remove?: string; edit?: string } = {}) {
   const removed: number[] = [];
   const edited: { messageId: number; html: string }[] = [];
   const ops: ChannelOps = {
     remove: async (messageId) => {
-      if (fail.remove) throw new Error("Telegram: Bad Request: message can't be deleted");
+      if (fail.remove) throw new Error(fail.remove);
       removed.push(messageId);
     },
     edit: async (messageId, html) => {
-      if (fail.edit) throw new Error("Telegram: Bad Request: message to edit not found");
+      if (fail.edit) throw new Error(fail.edit);
       edited.push({ messageId, html });
     },
   };
@@ -109,7 +110,7 @@ describe("withdrawLostPosts", () => {
   it("edits the post when Telegram won't delete it", async () => {
     await inRollback(async (tx) => {
       const [id] = await seed(tx, [{ title: "Analyst", messageId: 103 }]);
-      const { ops, edited } = fakeOps({ remove: true });
+      const { ops, edited } = fakeOps({ remove: "Telegram: Bad Request: message can't be deleted" });
 
       expect((await withdrawLostPosts(tx, ops, now)).map((w) => w.outcome)).toEqual(["edited"]);
       expect(edited.map((e) => e.messageId)).toEqual([103]);
@@ -117,20 +118,57 @@ describe("withdrawLostPosts", () => {
     });
   });
 
-  it("reports a failed edit, leaves the job unmarked, and tries again next time", async () => {
+  // The founder deleted some posts by hand (2026-12-07): there is nothing left to withdraw.
+  it("records a post Telegram can't find to delete as already gone, without editing it", async () => {
     await inRollback(async (tx) => {
-      const [id] = await seed(tx, [{ title: "Analyst", messageId: 104, postedHoursAgo: 72 }]);
+      const [id] = await seed(tx, [{ title: "Analyst", messageId: 105 }]);
+      const { ops, edited } = fakeOps({ remove: "Telegram: Bad Request: message to delete not found" });
 
-      expect(await withdrawLostPosts(tx, fakeOps({ edit: true }).ops, now)).toEqual([
-        { id, title: "Analyst", employer: "ZZ Withdraw Co", message_id: 104, outcome: "failed", error: "Telegram: Bad Request: message to edit not found" },
-      ]);
-      expect(await withdrawnAt(tx, id)).toBeNull();
-
-      const { ops, edited } = fakeOps();
-      expect((await withdrawLostPosts(tx, ops, now)).map((w) => w.outcome)).toEqual(["edited"]);
-      expect(edited.map((e) => e.messageId)).toEqual([104]);
+      expect(await withdrawLostPosts(tx, ops, now)).toEqual([{ id, title: "Analyst", employer: "ZZ Withdraw Co", message_id: 105, outcome: "gone" }]);
+      expect(edited).toEqual([]);
+      expect(await withdrawnAt(tx, id)).toEqual(now);
     });
   });
+
+  it("records a post Telegram can't find to edit as already gone", async () => {
+    await inRollback(async (tx) => {
+      const [id] = await seed(tx, [{ title: "Analyst", messageId: 106, postedHoursAgo: 72 }]);
+
+      const out = await withdrawLostPosts(tx, fakeOps({ edit: "Telegram: Bad Request: message to edit not found" }).ops, now);
+      expect(out).toEqual([{ id, title: "Analyst", employer: "ZZ Withdraw Co", message_id: 106, outcome: "gone" }]);
+      expect(await withdrawnAt(tx, id)).toEqual(now);
+    });
+  });
+
+  // An earlier run edited the post but couldn't record it: the notice is already there.
+  it("counts an edit Telegram calls unchanged as edited", async () => {
+    await inRollback(async (tx) => {
+      const [id] = await seed(tx, [{ title: "Analyst", messageId: 107, postedHoursAgo: 72 }]);
+      const edit = "Telegram: Bad Request: message is not modified: specified new message content and reply markup are exactly the same as a current content and reply markup of the message";
+
+      expect((await withdrawLostPosts(tx, fakeOps({ edit }).ops, now)).map((w) => w.outcome)).toEqual(["edited"]);
+      expect(await withdrawnAt(tx, id)).toEqual(now);
+    });
+  });
+
+  // Network trouble may clear up; a bot removed from the channel needs the founder. Neither means the post is gone.
+  it.each(["fetch failed", "Telegram: Too Many Requests: retry after 5", "Telegram: Bad Request: chat not found"])(
+    "reports a failed edit (%s), leaves the job unmarked, and tries again next time",
+    async (error) => {
+      await inRollback(async (tx) => {
+        const [id] = await seed(tx, [{ title: "Analyst", messageId: 104, postedHoursAgo: 72 }]);
+
+        expect(await withdrawLostPosts(tx, fakeOps({ edit: error }).ops, now)).toEqual([
+          { id, title: "Analyst", employer: "ZZ Withdraw Co", message_id: 104, outcome: "failed", error },
+        ]);
+        expect(await withdrawnAt(tx, id)).toBeNull();
+
+        const { ops, edited } = fakeOps();
+        expect((await withdrawLostPosts(tx, ops, now)).map((w) => w.outcome)).toEqual(["edited"]);
+        expect(edited.map((e) => e.messageId)).toEqual([104]);
+      });
+    },
+  );
 
   // Posts from before 2026-12-01 have no message ID: the founder removes them by hand.
   it("lists a job with no message ID for the founder, and records it", async () => {

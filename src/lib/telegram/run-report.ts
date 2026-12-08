@@ -58,9 +58,11 @@ function lostLines(run: RecordedRun): string[] {
       ? "post deleted"
       : w.outcome === "edited"
         ? "post edited"
-        : w.outcome === "needs_you"
-          ? "⚠️ delete it by hand (message ID unknown)"
-          : `⚠️ edit failed, will retry: ${escapeHtml(String(w.error))}`;
+        : w.outcome === "gone"
+          ? "post already gone"
+          : w.outcome === "needs_you"
+            ? "⚠️ delete it by hand (message ID unknown)"
+            : `⚠️ edit failed, will retry: ${escapeHtml(String(w.error))}`;
   return list.length ? ["Lost Sponsorship offered:", ...list.map((w) => `• ${escapeHtml(w.title)}, ${escapeHtml(w.employer)}: ${outcome(w)}`)] : [];
 }
 

@@ -156,7 +156,8 @@ Only a final `offered` turns a job green.
 - **What happens to the post (Founder, 2026-12-08):**
   - **Under 48 hours old:** the bot deletes it.
   - **Older, or if deleting fails:** the bot edits it to a short notice that keeps the job title and employer and says the job no longer lists visa sponsorship. The exact wording is the builder's. **(Call)**
-  - **Editing fails, or no message ID** (posts from before 2026-12-01): the job is listed in the report for the founder. Failed edits are tried again in the next run. **(Call)**
+  - **The post no longer exists** (Founder, 2026-12-08). The founder deleted four by hand on 2026-12-07, and they failed every hour. Now, when Telegram answers "message to delete not found" or "message to edit not found", the job is recorded as withdrawn and reported once as "post already gone". An edit Telegram calls "message is not modified" already shows the notice, so it counts as edited. Telegram has no stable error codes, so this matches its words. If Telegram rewords them, the post fails and is retried, as below.
+  - **Editing fails, or no message ID** (posts from before 2026-12-01): the job is listed in the report for the founder. Failed edits are tried again in the next run. These include network errors, rate limits and a bot removed from the channel. **(Call)**
 - **A job that later regains the label** isn't posted again, because `channel_posted_at` stays set. This is the same as today.
 - **Either way, it happens once per job.** The change is caught as a change and recorded, so it isn't repeated every hour. It also goes in the run report, even when the run fails.
 
@@ -255,7 +256,8 @@ Both trials together cost about $1.25.
   - never posting a job that is waiting for a check;
   - two posting runs at once never posting the same job;
   - a job that loses the label being handled once, not every hour;
-  - deleting a post under 48 hours old, editing an older one, and editing when a delete fails.
+  - deleting a post under 48 hours old, editing an older one, and editing when a delete fails;
+  - recording a post Telegram can't find as already gone, while network, rate-limit and "chat not found" errors are retried.
 - **A fake Anthropic client** in tests stands in for batch create, status and results. **(Call)**
 - **The checkset test** (`sponsorship.checkset.test.ts`) keeps guarding the rules, refusals above all.
 - **A by-hand prompt check, `npm run check:eval`.** **(Call)**
