@@ -12,8 +12,9 @@ describe("requestFor", () => {
     expect(requestFor("sonnet", "x").model).toBe("claude-sonnet-5-5");
   });
 
-  it("carries all 19 examples, including the founder's Apolitical ruling", () => {
-    expect(INSTRUCTIONS.match(/^- ".*" -> /gm)).toHaveLength(19);
+  it("carries all 20 examples, including the founder's Apolitical and Niantic rulings", () => {
+    expect(INSTRUCTIONS.match(/^- ".*" -> /gm)).toHaveLength(20);
     expect(INSTRUCTIONS).toContain('- "Visa sponsorship: UK national or visa holder preferred, but not a dealbreaker" -> not_offered (a preference, not a promise to sponsor)');
+    expect(INSTRUCTIONS).toContain('- "We welcome applications from candidates who require visa sponsorship." -> offered (invites people who need sponsorship)');
   });
 });

@@ -4,7 +4,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { MODELS, type Stage } from "./ai-check";
 
-// [sentence, decision, why]. Includes the founder's ruling on Apolitical's wording (2026-12-08).
+// [sentence, decision, why]. Includes the founder's rulings on Apolitical's and Niantic's wording (2026-12-08).
 const EXAMPLES: [string, "offered" | "not_offered", string][] = [
   ["Visa sponsorship: We do sponsor visas!", "offered", ""],
   ["- Relocation support, including visa sponsorship and allowance", "offered", "a benefit"],
@@ -12,6 +12,7 @@ const EXAMPLES: [string, "offered" | "not_offered", string][] = [
   ["ControlAI can provide visa assistance for exceptional candidates we hire into the UK, but not the US.", "offered", ""],
   ["We can sponsor visas for the UK (not Spain).", "offered", "UK offered"],
   ["Visa sponsorship: We do sponsor visas! However, we aren't able to successfully sponsor visas for every role and every candidate.", "offered", "a caveat, not a refusal"],
+  ["We welcome applications from candidates who require visa sponsorship.", "offered", "invites people who need sponsorship"],
   ["We do not sponsor visas.", "not_offered", "refusal"],
   ["Please note this role is subject to a DBS check and you must have the right to work in the UK.", "not_offered", "must already be allowed to work"],
   ["Lincoln International is not currently hiring individuals for this position who now or in the future require sponsorship for employment visa status.", "not_offered", "refusal"],

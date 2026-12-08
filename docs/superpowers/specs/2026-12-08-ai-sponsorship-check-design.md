@@ -130,7 +130,7 @@ Only a final `offered` turns a job green.
 - **Haiku's reading** that fails goes straight to Sonnet (§6 above).
 - **Sonnet's reading** is tried up to 3 times. After the third failure the final answer is `unclear`, with its own reason (for example `ai_failed`), and the run report lists it.
 
-**Instructions.** The instructions and the 19 example sentences in Appendix A are the ones used in the 2026-12-08 check. They include the founder's ruling that "UK national or visa holder preferred, but not a dealbreaker" is not an offer **(Founder, 2026-12-08)**. Both models get the same instructions.
+**Instructions.** The instructions and the 20 example sentences in Appendix A are the ones used in the 2026-12-08 check, plus one added after the evaluation run. They include the founder's ruling that "UK national or visa holder preferred, but not a dealbreaker" is not an offer **(Founder, 2026-12-08)**, and that "We welcome applications from candidates who require visa sponsorship." is one (Niantic; Sonnet had called it unclear) **(Founder, 2026-12-08)**. Both models get the same instructions.
 
 ## 7. Labels, the website and the channel
 
@@ -381,6 +381,7 @@ Examples (sentence, decision, why):
 | ControlAI can provide visa assistance for exceptional candidates we hire into the UK, but not the US. | offered | |
 | We can sponsor visas for the UK (not Spain). | offered | UK offered |
 | Visa sponsorship: We do sponsor visas! However, we aren't able to successfully sponsor visas for every role and every candidate. | offered | a caveat, not a refusal |
+| We welcome applications from candidates who require visa sponsorship. | offered | invites people who need sponsorship |
 | We do not sponsor visas. | not_offered | refusal |
 | Please note this role is subject to a DBS check and you must have the right to work in the UK. | not_offered | must already be allowed to work |
 | Lincoln International is not currently hiring individuals for this position who now or in the future require sponsorship for employment visa status. | not_offered | refusal |
