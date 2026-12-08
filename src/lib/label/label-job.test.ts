@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { fingerprint, type CheckResult } from "./ai-check";
 import { LABELLER_VERSION, labelJob } from "./label-job";
 
 const sponsor = { rating: "a" };
+
+const offerAd = { title: "Software Engineer", description_text: "Visa sponsorship: We do sponsor visas!" };
+const offerHash = fingerprint("Job title: Software Engineer\n\nVisa sponsorship: We do sponsor visas!");
+const answers = (result: CheckResult, evidence: string | null) => (h: string) => (h === offerHash ? { result, evidence } : null);
 
 describe("labelJob", () => {
   it("reads the ad and returns every stored field with the label", () => {
@@ -22,20 +27,40 @@ describe("labelJob", () => {
       label: "open_to_all",
       label_reason: "no_offer",
       label_evidence: null,
+      check_hash: null,
       rules_version: LABELLER_VERSION,
     });
   });
 
-  it("labels an ad that offers sponsorship Sponsorship offered", () => {
-    const job = { title: "Software Engineer", description_text: "Visa sponsorship: We do sponsor visas!" };
-    expect(labelJob(job, sponsor)).toMatchObject({ label: "sponsorship_offered", label_evidence: "Visa sponsorship: We do sponsor visas!" });
+  // Design 2026-12-08 §7: an offer counts only once Sonnet confirms it.
+  it("waits for the AI check before an offer counts: Open to all until then", () => {
+    expect(labelJob(offerAd, sponsor)).toMatchObject({ label: "open_to_all", label_reason: "awaiting_check", label_evidence: null, check_hash: offerHash });
+  });
+
+  it("labels Sponsorship offered once Sonnet confirms, quoting Sonnet", () => {
+    expect(labelJob(offerAd, sponsor, answers("offered", "Visa sponsorship: We do sponsor visas!"))).toMatchObject({
+      label: "sponsorship_offered",
+      label_reason: "ai_offered",
+      label_evidence: "Visa sponsorship: We do sponsor visas!",
+    });
+  });
+
+  it("labels Open to all when the AI says not offered, unclear or failed", () => {
+    expect(labelJob(offerAd, sponsor, answers("not_offered", "- Own visa sponsorship"))).toMatchObject({
+      label: "open_to_all",
+      label_reason: "ai_not_offered",
+      label_evidence: "- Own visa sponsorship",
+    });
+    expect(labelJob(offerAd, sponsor, answers("unclear", null))).toMatchObject({ label: "open_to_all", label_reason: "ai_unclear" });
+    expect(labelJob(offerAd, sponsor, answers("failed", null))).toMatchObject({ label: "open_to_all", label_reason: "ai_failed" });
   });
 
   // "May be eligible" counts as an offer elsewhere, but not on NHS Jobs (founder 2026-12-03).
   it("reads NHS Jobs ads by their own rules", () => {
     const job = { title: "Staff Nurse", description_text: "Agenda for change, Band 5\nThis role may be eligible for sponsorship under the Skilled Worker route." };
     expect(labelJob({ ...job, system: "nhs_jobs" }, sponsor).label).toBe("open_to_all");
-    expect(labelJob({ ...job, system: "greenhouse" }, sponsor).label).toBe("sponsorship_offered");
+    // Outside NHS Jobs, the AI check decides (design 2026-12-08).
+    expect(labelJob({ ...job, system: "greenhouse" }, sponsor).label_reason).toBe("awaiting_check");
     expect(labelJob({ title: "Consultant Cardiologist", description_text: "Band 3", system: "nhs_jobs" }, sponsor)).toMatchObject({ category: "healthcare", label_reason: "nhs_low_band" });
   });
 

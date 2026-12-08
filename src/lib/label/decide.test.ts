@@ -40,4 +40,13 @@ describe("decideLabel (two labels, founder 2026-12-01)", () => {
   it("an ad that doesn't offer sponsorship is Open to all", () => {
     expect(decideLabel(base())).toEqual({ label: "open_to_all", reason: "no_offer", evidence: null });
   });
+
+  // The AI check's answers (design 2026-12-08 §7): the reason and the checked quote are kept.
+  it("keeps the AI's reason and quote when there is no offer", () => {
+    expect(decideLabel(base({ sponsorship: { result: "none", evidence: "- Own visa sponsorship", reason: "ai_not_offered" } }))).toEqual({
+      label: "open_to_all",
+      reason: "ai_not_offered",
+      evidence: "- Own visa sponsorship",
+    });
+  });
 });

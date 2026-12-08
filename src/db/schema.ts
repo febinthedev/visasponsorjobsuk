@@ -32,8 +32,11 @@ export const ROLES = ["user", "admin"] as const;
 export const EDUCATION_LEVELS = ["gcse", "a_level", "bachelors", "masters", "phd", "other"] as const;
 export const VISA_STATUSES = ["student", "graduate", "skilled_worker", "other_visa", "no_visa_needed"] as const;
 export const PASS_KINDS = ["week", "month", "lifetime"] as const;
-export const RUN_KINDS = ["register", "discovery", "jobs", "alerts", "reminders"] as const;
+export const RUN_KINDS = ["register", "discovery", "jobs", "alerts", "reminders", "checks"] as const;
 export const RUN_STATUSES = ["running", "succeeded", "failed"] as const;
+// The AI sponsorship check (design 2026-12-08): which model reads next, and the final answers.
+export const CHECK_STAGES = ["haiku", "sonnet"] as const;
+export const CHECK_RESULTS = ["offered", "not_offered", "unclear", "failed"] as const;
 
 const oneOf = (col: AnyPgColumn, values: readonly string[]): SQL =>
   sql`${col} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
@@ -211,8 +214,14 @@ export const jobs = pgTable.withRLS(
     // The post's message ID in the channel, so the post can be deleted later. Empty for jobs posted
     // before 2026-12-01, when IDs weren't kept.
     channel_message_id: integer(),
+    // When the channel post was deleted or edited (or handed to the founder) because the job lost
+    // Sponsorship offered (founder 2026-12-08).
+    channel_withdrawn_at: ts(),
     // Fingerprint of the ad's content, to spot when the employer edits it.
     content_hash: text().notNull(),
+    // Fingerprint of the text the AI sponsorship check reads (src/lib/label/ai-check.ts); empty when
+    // the rules settle the label alone.
+    check_hash: text(),
 
     // Search index built automatically from the title and description.
     search_vector: tsvector().generatedAlwaysAs(
@@ -226,6 +235,7 @@ export const jobs = pgTable.withRLS(
     index("jobs_live_label_posted_idx").on(t.label, t.posted_at.desc()).where(sql`${t.closed_at} is null`),
     index("jobs_live_category_idx").on(t.category).where(sql`${t.closed_at} is null`),
     index("jobs_closed_at_idx").on(t.closed_at).where(sql`${t.closed_at} is not null`),
+    index("jobs_live_check_hash_idx").on(t.check_hash).where(sql`${t.closed_at} is null and ${t.check_hash} is not null`),
     index("jobs_search_idx").using("gin", t.search_vector),
     check("jobs_category_check", oneOf(t.category, CATEGORIES)),
     check(
@@ -235,6 +245,44 @@ export const jobs = pgTable.withRLS(
     check("jobs_seniority_check", oneOf(t.seniority, SENIORITIES)),
     check("jobs_label_check", oneOf(t.label, LABELS)),
     check("jobs_salary_range_check", sql`${t.salary_max} is null or ${t.salary_min} is null or ${t.salary_max} >= ${t.salary_min}`),
+  ],
+);
+
+// ── C. AI sponsorship checks ────────────────────────────────────────────────
+
+// One AI check per ad text (design: docs/superpowers/specs/2026-12-08-ai-sponsorship-check-design.md).
+export const sponsorship_checks = pgTable.withRLS(
+  "sponsorship_checks",
+  {
+    // Internal row ID (batch requests use "check-<id>").
+    id: id(),
+    // SHA-256 of the exact text sent: the job title plus the description.
+    text_hash: text().notNull(),
+    // CHECK_VERSION (src/lib/label/ai-check.ts) when this check was made.
+    check_version: text().notNull(),
+    // Which model reads next (haiku or sonnet); empty once the answer is final.
+    waiting_for: text(),
+    // The batch the next reading was sent in; empty until it is sent.
+    batch_id: text(),
+    // Failed attempts at the current reading (errors, cut-off or unreadable replies).
+    attempts: integer().notNull().default(0),
+    // The last failure, if any.
+    last_error: text(),
+    // Every reading so far: model, decision, confidence, quote, whether the quote passed, error, cost.
+    readings: jsonb().notNull().default([]),
+    // The final answer: offered, not_offered, unclear or failed (empty until final).
+    result: text(),
+    // The quote behind the final answer, only if it passed the quote check.
+    evidence: text(),
+    // When the check was created, and when its answer became final.
+    created_at: createdAt(),
+    finished_at: ts(),
+  },
+  (t) => [
+    unique().on(t.text_hash, t.check_version),
+    index("sponsorship_checks_batch_idx").on(t.batch_id).where(sql`${t.batch_id} is not null`),
+    check("sponsorship_checks_waiting_for_check", oneOf(t.waiting_for, CHECK_STAGES)),
+    check("sponsorship_checks_result_check", oneOf(t.result, CHECK_RESULTS)),
   ],
 );
 

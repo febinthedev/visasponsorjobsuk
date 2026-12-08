@@ -8,7 +8,11 @@
 // Checked against every ad read in the 2026-12-01 audits (sponsorship.checkset.json).
 import { placesIn } from "@/lib/uk/abroad";
 
-export type Sponsorship = { result: "offered" | "denied" | "none"; evidence: string | null; reason?: "nhs_notice" | "nhs_low_band" };
+export type Sponsorship = {
+  result: "offered" | "denied" | "none";
+  evidence: string | null;
+  reason?: "nhs_notice" | "nhs_low_band" | "ai_offered" | "ai_not_offered" | "ai_unclear" | "ai_failed" | "awaiting_check";
+};
 
 const VISA = /\b(visas?|work permits?|skilled worker|immigration|certificate of sponsorship)\b/i;
 const NEGATION = String.raw`\b(?:no|not|isnot|unable|cannot|can['’]?t|won['’]?t|don['’]?t|doesn['’]?t|aren['’]?t|isn['’]?t|without)\b`;

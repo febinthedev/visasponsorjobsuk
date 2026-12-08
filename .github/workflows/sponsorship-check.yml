@@ -1,0 +1,53 @@
+# Hourly AI sponsorship check (scripts/check.ts; design: docs/superpowers/specs/2026-12-08-ai-sponsorship-check-design.md):
+# reads finished batches, sends new and edited ads, relabels, withdraws posts of jobs that lost
+# Sponsorship offered, and posts confirmed jobs. Each run is logged in the `runs` table (kind "checks").
+# The Telegram report is sent only when something happened or went wrong.
+name: Sponsorship check
+
+on:
+  schedule:
+    - cron: "15 * * * *" # every hour at :15
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  # Its own group: GitHub keeps only one waiting run per group, so sharing collect-jobs would let
+  # a queued check cancel a waiting collection.
+  group: sponsorship-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # When this run started, so the Telegram report never picks up an older run.
+      - run: echo "STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check sponsorship labels
+        run: npm run check -- --apply --wait=30
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }} # withdraws lost posts, posts new jobs
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+
+      # Report to the founder on Telegram when something happened, or whatever went wrong above.
+      - name: Report to Telegram
+        if: always()
+        run: npm run notify -- --kind=checks --outcome=${{ job.status }} --since="$STARTED_AT"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

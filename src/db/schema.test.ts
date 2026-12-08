@@ -45,11 +45,25 @@ const pkCols = (table: string) => {
 };
 
 describe("schema", () => {
-  // The going-rate and job-title tables went with Likely eligible (founder 2026-12-01).
-  it("has exactly the 9 approved tables", () => {
+  // The going-rate and job-title tables went with Likely eligible (founder 2026-12-01); the AI
+  // sponsorship check's table came with the founder's approval of its design (2026-12-08).
+  it("has exactly the 10 approved tables", () => {
     expect(tables.map((t) => cfg(t).name).sort()).toEqual(
-      ["alerts_sent", "discovery_checks", "job_sources", "jobs", "passes", "profiles", "runs", "saved_jobs", "sponsors"].sort(),
+      ["alerts_sent", "discovery_checks", "job_sources", "jobs", "passes", "profiles", "runs", "saved_jobs", "sponsorship_checks", "sponsors"].sort(),
     );
+  });
+
+  describe("sponsorship_checks", () => {
+    it("stores one AI check per ad text and check version", () => {
+      expect(uniqueCols("sponsorship_checks")).toContain("text_hash,check_version");
+    });
+
+    it("only allows known models and final answers", () => {
+      const waiting = checkSql("sponsorship_checks", "sponsorship_checks_waiting_for_check");
+      for (const v of ["haiku", "sonnet"]) expect(waiting).toContain(`'${v}'`);
+      const result = checkSql("sponsorship_checks", "sponsorship_checks_result_check");
+      for (const v of ["offered", "not_offered", "unclear", "failed"]) expect(result).toContain(`'${v}'`);
+    });
   });
 
   describe("discovery_checks", () => {
@@ -121,6 +135,11 @@ describe("schema", () => {
   });
 
   describe("jobs", () => {
+    it("records each job's AI check fingerprint and when a lost channel post was withdrawn (design 2026-12-08)", () => {
+      expect(column("jobs", "check_hash").notNull).toBe(false);
+      expect(column("jobs", "channel_withdrawn_at").notNull).toBe(false);
+    });
+
     it("is unique per source + external id", () => {
       expect(uniqueCols("jobs")).toContain("source_id,external_id");
     });
@@ -254,7 +273,7 @@ describe("schema", () => {
   describe("runs", () => {
     it("allows the kinds of run that exist or are planned, and no Companies House lookup", () => {
       const s = checkSql("runs", "runs_kind_check");
-      for (const v of ["register", "discovery", "jobs", "alerts", "reminders"]) expect(s).toContain(`'${v}'`);
+      for (const v of ["register", "discovery", "jobs", "alerts", "reminders", "checks"]) expect(s).toContain(`'${v}'`);
       expect(s).not.toContain("companies_house");
     });
   });

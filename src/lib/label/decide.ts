@@ -14,5 +14,6 @@ export function decideLabel({ sponsor, sponsorship }: DecideInput): Decision {
   // Sponsorship offered needs an A-rated licence (founder, 2026-11-16).
   if (sponsor.rating !== "a") return open("employer_not_a_rated");
   if (sponsorship.result === "offered") return { label: "sponsorship_offered", reason: sponsorship.reason ?? "sponsorship_offered", evidence: sponsorship.evidence };
-  return open("no_offer");
+  // The AI check's answers keep their own reason and checked quote (design 2026-12-08 §7).
+  return open(sponsorship.reason ?? "no_offer", sponsorship.evidence);
 }

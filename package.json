@@ -15,6 +15,8 @@
     "discover": "tsx --env-file-if-exists=.env.local scripts/discover.ts",
     "collect": "tsx --env-file-if-exists=.env.local scripts/collect.ts",
     "label": "tsx --env-file-if-exists=.env.local scripts/label.ts",
+    "check": "tsx --env-file-if-exists=.env.local scripts/check.ts",
+    "check:eval": "tsx --env-file-if-exists=.env.local scripts/check-eval.ts",
     "notify": "tsx --env-file-if-exists=.env.local scripts/notify.ts",
     "channel:post": "tsx --env-file-if-exists=.env.local scripts/channel-post.ts"
   },

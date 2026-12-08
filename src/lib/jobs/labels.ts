@@ -14,7 +14,16 @@ export function explainLabel({ reason, evidence }: { reason: string; evidence: s
 
   switch (reason) {
     case "sponsorship_offered":
+    case "ai_offered":
       return say("The ad says the employer can sponsor a visa.", evidence);
+    // The AI sponsorship check's other answers (design 2026-12-08 §7).
+    case "ai_not_offered":
+      return say("The ad doesn't say the employer can sponsor a visa.", evidence);
+    case "ai_unclear":
+    case "ai_failed":
+      return say("The ad's wording on visa sponsorship isn't clear, so we don't list it as offering sponsorship.");
+    case "awaiting_check":
+      return say("We're still checking what this ad says about visa sponsorship.");
     case "nhs_notice":
       return say("The ad says applicants who need visa sponsorship are welcome.", evidence);
     case "nhs_low_band":

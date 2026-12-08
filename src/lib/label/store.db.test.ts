@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { eq, inArray, like } from "drizzle-orm";
 import { db } from "@/db";
-import { job_sources, jobs, sponsors } from "@/db/schema";
+import { job_sources, jobs, sponsors, sponsorship_checks } from "@/db/schema";
+import { CHECK_VERSION, fingerprint } from "./ai-check";
 import { LABELLER_VERSION } from "./label-job";
 import { labelJobs } from "./store";
 
@@ -48,12 +49,25 @@ describe("labelJobs", () => {
       ]);
       const now = new Date("2026-11-28T12:00:00Z");
       const r = await labelJobs(tx, now, { jobIds: ids });
-      expect(r).toMatchObject({ labelled: 3, by_label: { sponsorship_offered: 1, open_to_all: 2 } });
+      // The offer waits for the AI check (design 2026-12-08 §7).
+      expect(r).toMatchObject({ labelled: 3, by_label: { open_to_all: 3 } });
 
       const [a, b, c] = await stored(tx, ids);
       expect(a).toMatchObject({ label: "open_to_all", label_reason: "no_offer", salary_min: 60000, rules_version: LABELLER_VERSION, labelled_at: now, category: "software_it" });
-      expect(b).toMatchObject({ label: "sponsorship_offered", label_evidence: "We do sponsor visas!" });
+      expect(b).toMatchObject({ label: "open_to_all", label_reason: "awaiting_check", check_hash: fingerprint("Job title: Software Engineer\n\nWe do sponsor visas!") });
       expect(c).toMatchObject({ label: "open_to_all", label_reason: "sponsorship_denied" });
+    });
+  });
+
+  it("uses the stored AI answer for the job's text, and keeps a confirmed job green", async () => {
+    await inRollback(async (tx) => {
+      const [id] = await addJobs(tx, "a", [{ title: "Software Engineer", text: "We do sponsor visas!" }]);
+      const hash = fingerprint("Job title: Software Engineer\n\nWe do sponsor visas!");
+      await tx.insert(sponsorship_checks).values({ text_hash: hash, check_version: CHECK_VERSION, result: "offered", evidence: "We do sponsor visas!" });
+      // An answer from an older check version doesn't count (design 2026-12-08 §8).
+      await tx.insert(sponsorship_checks).values({ text_hash: hash, check_version: "older", result: "not_offered" });
+      await labelJobs(tx, new Date(), { jobIds: [id] });
+      expect((await stored(tx, [id]))[0]).toMatchObject({ label: "sponsorship_offered", label_reason: "ai_offered", label_evidence: "We do sponsor visas!", check_hash: hash });
     });
   });
 

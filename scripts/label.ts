@@ -9,6 +9,8 @@ import { isNull, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { errorText } from "@/lib/error-text";
 import { job_sources, jobs, sponsors } from "@/db/schema";
+import { checkForJob } from "@/lib/label/ai-check";
+import { storedAnswers } from "@/lib/label/ai-store";
 import { LABELLER_VERSION, labelJob } from "@/lib/label/label-job";
 import { labelJobs } from "@/lib/label/store";
 
@@ -30,11 +32,13 @@ async function main(): Promise<number> {
     .innerJoin(sponsors, eq(sponsors.id, jobs.sponsor_id))
     .innerJoin(job_sources, eq(job_sources.id, jobs.source_id))
     .where(isNull(jobs.closed_at));
+  // The AI check's stored answers, as `labelJobs` uses them; without one a job shows as waiting.
+  const answers = await storedAnswers(db, [...new Set(rows.map((r) => checkForJob(r, r)?.hash).filter((h): h is string => !!h))]);
   const byLabel: Record<string, number> = {};
   const byReason: Record<string, number> = {};
   const examples: Record<string, string[]> = {};
   for (const r of rows) {
-    const f = labelJob(r, r);
+    const f = labelJob(r, r, (h) => answers.get(h) ?? null);
     byLabel[f.label] = (byLabel[f.label] ?? 0) + 1;
     byReason[f.label_reason] = (byReason[f.label_reason] ?? 0) + 1;
     const list = (examples[f.label] ??= []);

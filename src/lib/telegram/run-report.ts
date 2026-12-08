@@ -18,23 +18,59 @@ const LABELS: [string, string][] = [
   ["open_to_all", "Open to all"],
 ];
 const byLabel = (counts: Record<string, number> = {}) => LABELS.map(([k, name]) => `${n(counts[k] ?? 0)} ${name}`).join(", ");
+const usd = (x: unknown) => (typeof x === "number" ? `$${x.toFixed(2)}` : "?");
+const channelLine = (ch: any) => (!ch ? "not set up" : `${n(ch.posted)} posted, ${n(ch.waiting)} waiting${ch.error ? `, ⚠️ ${escapeHtml(ch.error)}` : ""}`);
 
 function details(run: RecordedRun, live?: Record<string, number>): string[] {
   const s = run.stats;
   if (run.kind === "jobs") {
-    const ch = s.channel;
-    const channel = !ch ? "not set up" : `${n(ch.posted)} posted, ${n(ch.waiting)} waiting${ch.error ? `, ⚠️ ${escapeHtml(ch.error)}` : ""}`;
     return [
       `Boards: ${n(s.read)} of ${n(s.boards)} read, ${n(s.errors)} errors`,
       `Jobs: ${n(s.added)} added, ${n(s.updated)} updated, ${n(s.closed)} closed`,
       `Labelled: ${byLabel(s.labels?.by_label)}`,
-      `Channel: ${channel}`,
+      `Channel: ${channelLine(s.channel)}`,
       ...(live ? [`Live now: ${byLabel(live)}`] : []),
     ];
   }
   if (run.kind === "register") return [`Register: ${n(s.employers)} employers, ${n(s.new)} new, ${n(s.removed)} removed, ${n(s.agencies)} agencies`];
   if (run.kind === "discovery") return [`Boards checked: ${n(s.checks)}, new boards found: ${n(s.matched)}`];
+  if (run.kind === "checks") {
+    const a = s.answers ?? {};
+    return [
+      `Answers: ${n(a.offered)} offered, ${n(a.not_offered)} not offered, ${n(a.unclear)} unclear, ${n(a.failed)} failed`,
+      `Sent: ${n(s.sent?.haiku)} to Haiku, ${n(s.sent?.sonnet)} to Sonnet; ${n(s.still_waiting)} still waiting`,
+      `Relabelled: ${byLabel(s.by_label)}`,
+      `Channel: ${channelLine(s.channel)}`,
+      `Cost: ${usd(s.cost)} this run, ${usd(s.month_cost)} this month`,
+      ...(s.budget_hit ? ["⚠️ Monthly budget reached: nothing new sent"] : []),
+      ...(s.cap_hit ? ["⚠️ Per-run cap reached: the rest goes in the next run"] : []),
+    ];
+  }
   return [];
+}
+
+// Posts of jobs that lost Sponsorship offered, and what happened to each (design 2026-12-08 §7).
+// Shown even when the run failed, so the founder always hears about posts that need them.
+function lostLines(run: RecordedRun): string[] {
+  const list: any[] = run.kind === "checks" && Array.isArray(run.stats.withdrawn) ? run.stats.withdrawn : [];
+  const outcome = (w: any) =>
+    w.outcome === "deleted"
+      ? "post deleted"
+      : w.outcome === "edited"
+        ? "post edited"
+        : w.outcome === "needs_you"
+          ? "⚠️ delete it by hand (message ID unknown)"
+          : `⚠️ edit failed, will retry: ${escapeHtml(String(w.error))}`;
+  return list.length ? ["Lost Sponsorship offered:", ...list.map((w) => `• ${escapeHtml(w.title)}, ${escapeHtml(w.employer)}: ${outcome(w)}`)] : [];
+}
+
+// A quiet hourly check sends nothing, so the founder isn't sent 24 reports a day (design 2026-12-08 §9).
+// Every other workflow, and any failure, is always reported.
+export function shouldReport({ outcome, run }: ReportInput): boolean {
+  if (outcome !== "success" || !run || run.status === "failed" || run.kind !== "checks") return true;
+  const s = run.stats;
+  const answers = Object.values<number>(s.answers ?? {}).reduce((sum, x) => sum + x, 0);
+  return answers > 0 || s.relabelled > 0 || s.withdrawn?.length > 0 || s.channel?.posted > 0 || !!s.channel?.error || !!s.budget_hit || !!s.cap_hit;
 }
 
 export function runReport({ workflow, outcome, url, run, live }: ReportInput): string {
@@ -47,7 +83,7 @@ export function runReport({ workflow, outcome, url, run, live }: ReportInput): s
         ? `❌ <b>${workflow}</b> failed`
         : `✅ <b>${workflow}</b> succeeded${minutes}`;
   const body = run
-    ? [...(run.error ? [`Error: ${escapeHtml(run.error)}`] : []), ...(failed ? [] : details(run, live))]
+    ? [...(run.error ? [`Error: ${escapeHtml(run.error)}`] : []), ...(failed ? [] : details(run, live)), ...lostLines(run)]
     : ["No run was recorded: it stopped before the script started. Check the log."];
   return [head, ...body, `<a href="${url}">View the run</a>`].join("\n");
 }

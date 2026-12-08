@@ -1,9 +1,11 @@
 // Database side of labelling: label every live job that needs it — new jobs, edited jobs
 // (collection clears their label) and, when LABELLER_VERSION changes, every job labelled by an
-// older version.
+// older version. Ads the rules can't settle alone use the AI check's stored answer for their text.
 import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { db } from "@/db";
 import { job_sources, jobs, sponsors } from "@/db/schema";
+import { checkForJob } from "./ai-check";
+import { storedAnswers } from "./ai-store";
 import { LABELLER_VERSION, labelJob } from "./label-job";
 
 type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -25,9 +27,12 @@ export async function labelJobs(conn: Db, now: Date, opts: { jobIds?: number[]; 
       ),
     );
 
+  // The AI check's final answers for these jobs' texts.
+  const answers = await storedAnswers(conn, [...new Set(due.map((j) => checkForJob(j, { rating: j.rating })?.hash).filter((h): h is string => !!h))]);
+
   const stats: LabelStats = { labelled: 0, by_label: {}, by_reason: {} };
   for (const job of due) {
-    const fields = labelJob(job, { rating: job.rating });
+    const fields = labelJob(job, { rating: job.rating }, (h) => answers.get(h) ?? null);
     await conn.update(jobs).set({ ...fields, labelled_at: now }).where(eq(jobs.id, job.id));
     stats.labelled++;
     stats.by_label[fields.label] = (stats.by_label[fields.label] ?? 0) + 1;

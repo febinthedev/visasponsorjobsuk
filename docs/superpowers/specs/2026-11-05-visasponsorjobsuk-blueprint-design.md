@@ -58,6 +58,7 @@ These are the founder's rules. **(Founder)**
 - No work is called done without fresh verification evidence.
 - Follow the Karpathy guidelines: simplest working code, surgical changes, assumptions stated out loud.
 - **Code first, minimal AI.** Ads are read with rules and keyword checks in code. AI is used only where code genuinely can't cope, and each such use is raised with the founder first.
+  - First approved use (founder, 2026-12-07): the sponsorship check, `docs/superpowers/specs/2026-12-08-ai-sponsorship-check-design.md`.
 
 ## 5. Job labels: the core of the product
 
@@ -83,7 +84,7 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
 **Reading the ad (Builder, within these constraints)**
 - Salary: work out the annual pay from the ad's stated salary, converting hourly, daily or monthly figures to a yearly amount. Both ends of a range are stored; the salary filter uses the **lower end**. **(Call)**
 - **Job type** is stored as a list, because a job can have more than one type, for example `{full_time, fixed_term}`. The allowed types are: `full_time`, `part_time`, `fixed_term` (fixed-term or temporary), `zero_hours`, `freelance` (freelance, consultant or contractor) and `early_careers` (apprenticeships, internships, graduate schemes). An empty list means the ad didn't say. It's shown on the job page; `early_careers` is meant to be a filter too. **(Founder)**
-- Every label must be reproducible from the stored ad text and the labeller version that produced it. Store which rule fired, and the matching phrase if there is one, so the founder can check any label. **(Call)**
+- Every label must be reproducible from the stored ad text, the labeller version, and the stored AI answer for that text and check version. Store which rule fired, and the matching phrase if there is one, so the founder can check any label. **(Call)**
 
 **Labeller as built (2026-11-28, `src/lib/label/`, runs after every collection).** **(Call, unless marked)**
 - Unpaid volunteer roles, and ads with no title or apply link, are never stored. **(Founder)**
@@ -102,6 +103,7 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
 - **The home page shows only Sponsorship offered jobs (Founder, 2026-11-30);** Open to all is one click away in the label key.
 - **People can filter by where a job is advertised:** NHS Jobs, Teaching Vacancies (added 2026-12-06), or employers' careers pages. **(Founder, 2026-12-04)**
 - **Category comes from title words only (2026-12-02).** It used to fall back on the occupation code. Each word list has tests, including titles that must not move ("Legal Cashier" stays Business).
+- **AI sponsorship check (Founder, 2026-12-07 and 2026-12-08; design: `docs/superpowers/specs/2026-12-08-ai-sponsorship-check-design.md`).** Every hour (`npm run check`, the "Sponsorship check" workflow), Claude reads the ads the rules can't settle: careers-page ads at A-rated employers that mention visas and that the rules don't read as a refusal. Haiku reads first; ads the rules read as offers, and any Haiku answer other than a confident "not offered", go to Sonnet. Refusals found by the rules are final. A job gets Sponsorship offered only when Sonnet says so, with a quote that is checked against the ad; until the answer arrives it is Open to all, shown as still being checked. NHS Jobs and Teaching Vacancies keep their own rules. Answers are stored per ad text and `CHECK_VERSION` (`src/lib/label/ai-check.ts`).
 - **Labeller version.** `LABELLER_VERSION` in `src/lib/label/label-job.ts` is stored with each label (`jobs.rules_version`). Change it whenever what the labeller produces changes: the next collection then relabels every live job.
 
 ## 6. Job collection
@@ -188,7 +190,8 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 
   **(Founder: education and experience including level; Call: the mechanics)**
 - **"Asks for" line (Founder, 2026-11-30):** labels judge the job, not the candidate, so channel posts and job pages also show what the employer asks for: the years of experience the labeller read, and common certificates (ACA/ACCA/CIMA as one accountancy qualification, CIPD, PRINCE2, PMP, CFA, NEBOSH, IOSH, CSCS, and Food Safety / HACCP with a level). Certificates the ad calls optional are left out. Degrees are not shown yet: ads mention them in founder bios and "nice to haves", so the reading was wrong too often. Not part of the label.
-- **Telegram channel (Founder, 2026-11-30, before going live):** after each collection, new Sponsorship offered jobs are posted to a public channel as they arrive (every waiting job since 2026-12-05, one every 3.5 s, until 110 minutes after the run started), linking to the employer's own apply page. Each post's message ID is stored. The same bot sends the founder a report after every GitHub Actions run.
+- **Telegram channel (Founder, 2026-11-30, before going live):** after each collection, new Sponsorship offered jobs are posted to a public channel as they arrive (every waiting job since 2026-12-05, one every 3.5 s, until 110 minutes after the run started), linking to the employer's own apply page. Each post's message ID is stored. The same bot sends the founder a report after every GitHub Actions run (the hourly sponsorship check reports only when something happened or went wrong).
+  - **Jobs that lose Sponsorship offered after they were posted (Founder, 2026-12-08):** the hourly check deletes a post under 48 hours old and edits an older one to a short notice. Posts it can't change are listed in its report for the founder.
   - **Restarted 2026-12-02 (Founder):** the old channel, which also had Likely eligible posts, was deleted and a new one started. The 200 live Sponsorship offered jobs were posted at once with `npm run channel:post`, so new visitors have something to see.
 - **Telegram alerts:**
   - The user links their account once, through a bot deep link.
@@ -216,6 +219,7 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 - **GitHub Actions** runs all scheduled work:
   - daily register download and hiring-system discovery;
   - job collection, labelling, expiry and alerts every 6 hours;
+  - the AI sponsorship check every hour;
   - daily pass-expiry reminders.
 - Both sides use one Supabase database.
 

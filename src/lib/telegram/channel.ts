@@ -4,7 +4,8 @@
 // NHS jobs go last, newest first: there are far more of them, so a run may end before the oldest (2026-12-04).
 // Other jobs go out oldest first. Every waiting job is posted (founder 2026-12-05), with a pause between
 // posts (Telegram allows about 20 messages a minute in a channel) until the deadline, if one is given;
-// a failure stops the run. Jobs not posted wait for the next run.
+// a failure stops the run. Jobs not posted wait for the next run. Each job is claimed before it is
+// sent, so a run posting at the same time (collection, or the hourly sponsorship check) can't post it too.
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { job_sources, jobs } from "@/db/schema";
 import { brand, fromJobs, recent, type Db } from "@/lib/jobs/queries";
@@ -45,15 +46,19 @@ export async function postNewJobs(conn: Db, send: (html: string) => Promise<numb
   let error: string | null = null;
   for (const row of rows) {
     if (Date.now() >= deadline) break;
+    const [claimed] = await conn.update(jobs).set({ channel_posted_at: now }).where(and(eq(jobs.id, row.id), isNull(jobs.channel_posted_at))).returning({ id: jobs.id });
+    if (!claimed) continue;
     if (posted > 0 && pauseMs > 0) await new Promise((r) => setTimeout(r, pauseMs));
     let messageId: number;
     try {
       messageId = await send(jobPost(row));
     } catch (e) {
+      // Not posted after all: release it for the next run.
+      await conn.update(jobs).set({ channel_posted_at: null }).where(eq(jobs.id, row.id));
       error = e instanceof Error ? e.message : String(e);
       break;
     }
-    await conn.update(jobs).set({ channel_posted_at: now, channel_message_id: messageId }).where(eq(jobs.id, row.id));
+    await conn.update(jobs).set({ channel_message_id: messageId }).where(eq(jobs.id, row.id));
     posted++;
   }
   const [{ n }] = await conn.select({ n: count() }).from(jobs).where(due);

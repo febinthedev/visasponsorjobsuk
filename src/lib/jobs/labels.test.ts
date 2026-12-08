@@ -72,4 +72,20 @@ describe("labels", () => {
       expect(explainLabel({ reason, evidence: "x" }).text, reason).toMatch(/\.$/);
     }
   });
+
+  // The AI sponsorship check's reasons (design 2026-12-08 §7). The page doesn't mention AI.
+  it("explains AI-checked labels", () => {
+    expect(explainLabel({ reason: "ai_offered", evidence: "Visa sponsorship is available." })).toEqual({
+      text: "The ad says the employer can sponsor a visa.",
+      quote: "Visa sponsorship is available.",
+    });
+    expect(explainLabel({ reason: "ai_not_offered", evidence: "- Own visa sponsorship" })).toEqual({
+      text: "The ad doesn't say the employer can sponsor a visa.",
+      quote: "- Own visa sponsorship",
+    });
+    const unclear = { text: "The ad's wording on visa sponsorship isn't clear, so we don't list it as offering sponsorship.", quote: null };
+    expect(explainLabel({ reason: "ai_unclear", evidence: "x" })).toEqual(unclear);
+    expect(explainLabel({ reason: "ai_failed", evidence: null })).toEqual(unclear);
+    expect(explainLabel({ reason: "awaiting_check", evidence: null })).toEqual({ text: "We're still checking what this ad says about visa sponsorship.", quote: null });
+  });
 });

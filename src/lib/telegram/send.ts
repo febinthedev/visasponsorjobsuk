@@ -15,5 +15,28 @@ export async function sendTelegram({ token, chatId, html }: TelegramMessage, fet
   return body.result.message_id;
 }
 
+// Withdraws a channel post (design 2026-12-08 §8). Telegram lets a bot delete a message only within
+// 48 hours, but edit its own messages at any age.
+export type TelegramPost = { token: string; chatId: string; messageId: number };
+
+export async function deleteTelegram({ token, chatId, messageId }: TelegramPost, fetchFn: typeof fetch = fetch): Promise<void> {
+  await call(token, "deleteMessage", { chat_id: chatId, message_id: messageId }, fetchFn);
+}
+
+export async function editTelegram({ token, chatId, messageId, html }: TelegramPost & { html: string }, fetchFn: typeof fetch = fetch): Promise<void> {
+  await call(token, "editMessageText", { chat_id: chatId, message_id: messageId, text: html, parse_mode: "HTML", link_preview_options: { is_disabled: true } }, fetchFn);
+}
+
+async function call(token: string, method: string, payload: object, fetchFn: typeof fetch): Promise<void> {
+  const res = await fetchFn(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(30_000),
+  });
+  const body = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
+  if (!res.ok || !body.ok) throw new Error(`Telegram: ${body.description ?? `HTTP ${res.status}`}`);
+}
+
 // Text from employers or runs goes inside HTML messages: &, < and > must be escaped.
 export const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
