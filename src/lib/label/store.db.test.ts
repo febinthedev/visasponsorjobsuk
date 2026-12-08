@@ -3,7 +3,7 @@ import { eq, inArray, like } from "drizzle-orm";
 import { db } from "@/db";
 import { job_sources, jobs, sponsors, sponsorship_checks } from "@/db/schema";
 import { CHECK_VERSION, fingerprint } from "./ai-check";
-import { LABELLER_VERSION } from "./label-job";
+import { LABELLER_VERSION, labelJob } from "./label-job";
 import { labelJobs } from "./store";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -39,6 +39,22 @@ async function addJobs(tx: Tx, rating: string, ads: { title: string; text: strin
 }
 const stored = (tx: Tx, ids: number[]) => tx.select().from(jobs).where(inArray(jobs.id, ids)).orderBy(jobs.id);
 
+// Counts the statements sent through `tx`.
+function counting(tx: Tx) {
+  let n = 0;
+  const conn = new Proxy(tx, {
+    get(target, prop, receiver) {
+      const v = Reflect.get(target, prop, receiver);
+      if (typeof v !== "function" || !["select", "insert", "update", "delete", "execute"].includes(String(prop))) return v;
+      return (...args: unknown[]) => {
+        n++;
+        return v.apply(target, args);
+      };
+    },
+  });
+  return { conn, count: () => n };
+}
+
 describe("labelJobs", () => {
   it("labels unlabelled jobs, storing what it read and why", async () => {
     await inRollback(async (tx) => {
@@ -58,6 +74,36 @@ describe("labelJobs", () => {
       expect(c).toMatchObject({ label: "open_to_all", label_reason: "sponsorship_denied" });
     });
   });
+
+  it("stores every field the labeller worked out", async () => {
+    await inRollback(async (tx) => {
+      const ads = [
+        { title: "Senior Data Analyst (12 month FTC)", text: "This is a full-time role. Requires 5+ years of experience. Salary: £60,000 per annum. We do sponsor visas!" },
+        { title: "Software Engineer", text: "" },
+      ];
+      const ids = await addJobs(tx, "a", ads);
+      const now = new Date("2026-11-28T12:00:00Z");
+      await labelJobs(tx, now, { jobIds: ids });
+      const rows = await stored(tx, ids);
+      ads.forEach((a, i) => expect(rows[i]).toMatchObject({ ...labelJob({ title: a.title, description_text: a.text, system: "greenhouse" }, { rating: "a" }), labelled_at: now }));
+      // The fields compared above aren't all empty.
+      expect(rows[0]).toMatchObject({ employment_types: expect.arrayContaining(["fixed_term"]), contract_months: 12, min_years_experience: 5, salary_min: 60000 });
+    });
+  });
+
+  // A labeller version change relabels every live job (about 21,000), and one statement per job
+  // took over 45 minutes from GitHub: the first sponsorship check run, 2026-12-08.
+  it("writes the labels of up to 500 jobs in one statement", async () => {
+    await inRollback(async (tx) => {
+      const ids = await addJobs(tx, "a", Array.from({ length: 502 }, () => ({ title: "Software Engineer", text: "Salary: £60,000 per annum" })));
+      const one = counting(tx);
+      await labelJobs(one.conn, new Date(), { jobIds: ids.slice(0, 1) });
+      const many = counting(tx);
+      expect((await labelJobs(many.conn, new Date(), { jobIds: ids.slice(1) })).labelled).toBe(501);
+      expect(many.count()).toBe(one.count() + 1); // 501 jobs: two batches
+      expect((await stored(tx, ids)).every((j) => j.rules_version === LABELLER_VERSION)).toBe(true);
+    });
+  }, 60_000);
 
   it("uses the stored AI answer for the job's text, and keeps a confirmed job green", async () => {
     await inRollback(async (tx) => {
