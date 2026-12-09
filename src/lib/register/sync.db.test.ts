@@ -38,7 +38,7 @@ const existingTestRows = (tx: Tx) =>
     .from(sponsors)
     .where(like(sponsors.name_normalised, `${P}%`));
 
-// these tests run against the real sponsors table (127k rows): slower than Vitest's 5 s default when the whole suite runs at once.
+// when these tests ran on the live database, the real sponsors table (127k rows) made them slower than Vitest's 5 s default when the whole suite ran at once.
 vi.setConfig({ testTimeout: 60_000 });
 
 afterAll(async () => {

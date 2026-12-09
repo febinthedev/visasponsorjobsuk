@@ -5,7 +5,8 @@ import { discovery_checks, job_sources, jobs, sponsors } from "@/db/schema";
 import { DEFAULT_FILTERS, type Filters } from "./filters";
 import { getJob, labelCounts, searchJobs, sourceCounts } from "./queries";
 
-// Searches scan the real jobs table: slower than Vitest's 5 s default when the whole suite runs.
+// When the tests ran on the live database, searches scanned the real jobs table: slower than
+// Vitest's 5 s default when the whole suite ran.
 vi.setConfig({ testTimeout: 60_000 });
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];

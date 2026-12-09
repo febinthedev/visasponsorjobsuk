@@ -28,24 +28,40 @@ npm run dev          # http://localhost:3000
 | Key | Used for |
 | --- | --- |
 | `DATABASE_URL` | The app and scripts (Supabase transaction pooler, port 6543) |
-| `DIRECT_DATABASE_URL` | Migrations and the database tests (session pooler, port 5432) |
+| `DIRECT_DATABASE_URL` | Migrations (session pooler, port 5432) |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase sign-in |
 | `ANTHROPIC_API_KEY` | The AI sponsorship check (scripts and the hourly workflow) |
 | `TELEGRAM_BOT_TOKEN` | The bot that posts to the channel and sends run reports |
 | `TELEGRAM_CHANNEL_ID` | The public jobs channel |
 | `TELEGRAM_CHAT_ID` | The founder's chat, for run reports |
 
-The GitHub workflows need `DATABASE_URL`, `ANTHROPIC_API_KEY` and the three Telegram keys as repository secrets.
+The GitHub workflows need `DATABASE_URL`, `ANTHROPIC_API_KEY` and the three Telegram keys as repository secrets. The tests don't read `.env.local`.
+
+### The local test database
+
+The tests run against a local copy of Supabase on this machine, never the live database: they refuse to start if a database address points anywhere else (`src/test/local-database.ts`).
+
+1. Install and start Docker Desktop (free for businesses under 250 staff and under $10M revenue).
+2. Install the Supabase command-line tool: `brew install supabase/tap/supabase` (set up with 3.5.0). Never run `supabase link`: the local copy stays unconnected to the live project.
+3. `supabase start`, then `npm run db:local:migrate` to build the tables. The copy uses about 700 MB of memory.
+4. `npm test`.
+5. `supabase stop` when done. The data survives a stop; `npm run db:local:reset` empties the copy and rebuilds its tables.
+
+Supabase Studio at http://127.0.0.1:54323 shows the local copy. If the copy isn't running, `npm test` says how to start it and the database tests fail; they are never skipped.
+
+The live site connects through Supabase's transaction pooler; the tests connect directly. The local pooler, tried on 2026-12-09, reproduced neither live pooler problem that `src/db/index.ts` guards against (prepared statements, and the 2026-11-30 stall), so the tests no longer re-check them. Keep `prepare: false` and `max_pipeline: 1`.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Run every test (the database tests run inside transactions that are rolled back) |
+| `npm test` | Run every test against the local Supabase; it refuses any other database |
 | `npm run lint`, `npm run build` | Lint; production build |
 | `npm run db:generate` | Write a migration from changes to `src/db/schema.ts` |
-| `npm run db:migrate` | Apply migrations |
-| `npm run db:studio` | Browse the database |
+| `npm run db:migrate` | Apply migrations to the live database |
+| `npm run db:local:migrate` | Apply migrations to the local copy |
+| `npm run db:local:reset` | Empty the local copy and rebuild its tables |
+| `npm run db:studio` | Browse the live database (Supabase Studio at http://127.0.0.1:54323 shows the local copy) |
 | `npm run register:sync` | Sync the sponsor register into `sponsors` |
 | `npm run discover` | Find employers' boards on Greenhouse, Lever, Ashby, SmartRecruiters and Workable |
 | `npm run collect` | Read every matched board, add, update and close jobs, label them, post to the channel |
@@ -65,3 +81,5 @@ The scripts are dry runs unless given `-- --apply`. Each script's options are li
 - every hour at :15: AI sponsorship check (`sponsorship-check.yml`)
 
 Don't run `npm run db:migrate` while a collection is running: a run started on older code may write to a column the migration removes.
+
+A new migration goes to the local copy first: `npm run db:generate`, then `npm run db:local:migrate` and `npm test`, then `npm run db:migrate` on the live database.
