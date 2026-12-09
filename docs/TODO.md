@@ -51,3 +51,34 @@ Read the 426 Open to all ads that mention sponsorship, visas or work permits but
 
   7 of the 50 sampled may be eligible jobs wrongly marked not eligible, which scales to roughly 250 of the 1,871. Done 2026-12-01: a single word counts only if it names one job (a short list in `occupation.ts`); "Manager, Software Engineering" is read as "software engineering manager". Title matching was removed with Likely eligible on 2026-12-02.
 - [x] **Placeholder ads not caught.** The "Test Job…" ads ("Test Job C", "Test Job VAsu1") on SmartRecruiters boards are left out by title since 2026-12-03.
+
+## Scheduled runs (2026-12-09)
+
+- [ ] **Watch GitHub's schedule; build an outside scheduler only if needed.**
+  - **What's happening:** since 6 December GitHub has run only one or two of the four daily collections, and the hourly Sponsorship check about twice a day. Nothing changed on our side: GitHub delays, and sometimes drops, scheduled runs when it's busy.
+  - **What it costs:** nothing is stuck, because each run picks up everything the missed runs would have done. New jobs appear, and filled jobs disappear, up to about a day late, instead of within about 6 hours.
+  - **When to act:** build a scheduler outside GitHub that starts the workflows through GitHub's API if any of these happens:
+    - collections drop below about one a day;
+    - jobs pile up waiting for the AI check;
+    - fresher jobs become worth the setup.
+  - **How to check:** the queries below are read-only; run them in Supabase's SQL editor.
+    1. **Collections:** each one sends a "✅ Job collection succeeded" message on Telegram. A whole day without one is the signal. Collections per day for the last week:
+       ```sql
+       select finished_at::date as day, count(*) as collections
+       from runs
+       where kind = 'jobs' and status = 'succeeded' and finished_at > now() - interval '7 days'
+       group by 1 order by 1;
+       ```
+    2. **Jobs waiting for the AI check:** they show as Open to all until checked. The signal is the oldest waiting more than about 24 hours, or the count growing over several days. Also watch for "still waiting" above 0, or "⚠️ Per-run cap reached", in the Sponsorship check reports.
+       ```sql
+       select count(*) as waiting,
+         round(extract(epoch from now() - min(labelled_at)) / 3600) as oldest_hours
+       from jobs
+       where closed_at is null and label_reason = 'awaiting_check';
+       ```
+    3. **Freshness:** this one is your call. Each collection report's "N closed" counts jobs the employers had already removed while the site still listed them. If those numbers grow, or users mention dead links, fresher jobs are worth it. Hours since the last collection:
+       ```sql
+       select round(extract(epoch from now() - max(finished_at)) / 3600, 1) as hours_since_last_collection
+       from runs
+       where kind = 'jobs' and status = 'succeeded';
+       ```
