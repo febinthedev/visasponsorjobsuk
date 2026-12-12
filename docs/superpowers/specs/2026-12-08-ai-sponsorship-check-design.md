@@ -182,6 +182,8 @@ Only a final `offered` turns a job green.
 
 ## 9. When it runs
 
+**From the scheduler build (2026-12-12), the check runs four times a day, 2 hours after each collection, started by Supabase's scheduler** (`2026-12-10-supabase-scheduler-design.md`). The hourly schedule below is how it was first built.
+
 - **A new scheduled workflow, "Sponsorship check", runs every hour.** **(Call)**
   - It has its own concurrency group (`sponsorship-check`) and a 45-minute time limit.
   - It doesn't share `collect-jobs`. GitHub keeps only one waiting run per group, and a newer one cancels it, so an hourly check could cancel a waiting collection.

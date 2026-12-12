@@ -66,7 +66,7 @@ function lostLines(run: RecordedRun): string[] {
   return list.length ? ["Lost Sponsorship offered:", ...list.map((w) => `• ${escapeHtml(w.title)}, ${escapeHtml(w.employer)}: ${outcome(w)}`)] : [];
 }
 
-// A quiet hourly check sends nothing, so the founder isn't sent 24 reports a day (design 2026-12-08 §9).
+// A quiet check sends nothing: one that only follows a collection has nothing to add (design 2026-12-08 §9).
 // Every other workflow, and any failure, is always reported.
 export function shouldReport({ outcome, run }: ReportInput): boolean {
   if (outcome !== "success" || !run || run.status === "failed" || run.kind !== "checks") return true;

@@ -1,4 +1,4 @@
-// The hourly AI sponsorship check (design 2026-12-08 §9). Brings labels up to date, sends ads the
+// The AI sponsorship check, four times a day (design 2026-12-08 §9). Brings labels up to date, sends ads the
 // rules can't settle to Claude in batches (src/lib/label/ai-run.ts), relabels the jobs whose answers
 // arrived, then withdraws channel posts of jobs that lost Sponsorship offered and posts new Sponsorship
 // offered jobs. The channel steps run even when the AI part fails. The AI part needs ANTHROPIC_API_KEY;

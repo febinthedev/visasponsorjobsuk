@@ -103,7 +103,7 @@ Each job gets one of two labels, checked in this order. **(Founder, with calls m
 - **The home page shows only Sponsorship offered jobs (Founder, 2026-11-30);** Open to all is one click away in the label key.
 - **People can filter by where a job is advertised:** NHS Jobs, Teaching Vacancies (added 2026-12-06), or employers' careers pages. **(Founder, 2026-12-04)**
 - **Category comes from title words only (2026-12-02).** It used to fall back on the occupation code. Each word list has tests, including titles that must not move ("Legal Cashier" stays Business).
-- **AI sponsorship check (Founder, 2026-12-07 and 2026-12-08; design: `docs/superpowers/specs/2026-12-08-ai-sponsorship-check-design.md`).** Every hour (`npm run check`, the "Sponsorship check" workflow), Claude reads the ads the rules can't settle: careers-page ads at A-rated employers that mention visas and that the rules don't read as a refusal. Haiku reads first; ads the rules read as offers, and any Haiku answer other than a confident "not offered", go to Sonnet. Refusals found by the rules are final. A job gets Sponsorship offered only when Sonnet says so, with a quote that is checked against the ad; until the answer arrives it is Open to all, shown as still being checked. NHS Jobs and Teaching Vacancies keep their own rules. Answers are stored per ad text and `CHECK_VERSION` (`src/lib/label/ai-check.ts`).
+- **AI sponsorship check (Founder, 2026-12-07 and 2026-12-08; design: `docs/superpowers/specs/2026-12-08-ai-sponsorship-check-design.md`).** Four times a day, 2 hours after each collection starts (`npm run check`, the "Sponsorship check" workflow; Founder, 2026-12-10), Claude reads the ads the rules can't settle: careers-page ads at A-rated employers that mention visas and that the rules don't read as a refusal. Haiku reads first; ads the rules read as offers, and any Haiku answer other than a confident "not offered", go to Sonnet. Refusals found by the rules are final. A job gets Sponsorship offered only when Sonnet says so, with a quote that is checked against the ad; until the answer arrives it is Open to all, shown as still being checked. NHS Jobs and Teaching Vacancies keep their own rules. Answers are stored per ad text and `CHECK_VERSION` (`src/lib/label/ai-check.ts`).
 - **Labeller version.** `LABELLER_VERSION` in `src/lib/label/label-job.ts` is stored with each label (`jobs.rules_version`). Change it whenever what the labeller produces changes: the next collection then relabels every live job.
 
 ## 6. Job collection
@@ -190,8 +190,8 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 
   **(Founder: education and experience including level; Call: the mechanics)**
 - **"Asks for" line (Founder, 2026-11-30):** labels judge the job, not the candidate, so channel posts and job pages also show what the employer asks for: the years of experience the labeller read, and common certificates (ACA/ACCA/CIMA as one accountancy qualification, CIPD, PRINCE2, PMP, CFA, NEBOSH, IOSH, CSCS, and Food Safety / HACCP with a level). Certificates the ad calls optional are left out. Degrees are not shown yet: ads mention them in founder bios and "nice to haves", so the reading was wrong too often. Not part of the label.
-- **Telegram channel (Founder, 2026-11-30, before going live):** after each collection, new Sponsorship offered jobs are posted to a public channel as they arrive (every waiting job since 2026-12-05, one every 3.5 s, until 110 minutes after the run started), linking to the employer's own apply page. Each post's message ID is stored. The same bot sends the founder a report after every GitHub Actions run (the hourly sponsorship check reports only when something happened or went wrong).
-  - **Jobs that lose Sponsorship offered after they were posted (Founder, 2026-12-08):** the hourly check deletes a post under 48 hours old and edits an older one to a short notice. A post that no longer exists (deleted by hand) is recorded as already gone. Posts it can't change are listed in its report for the founder.
+- **Telegram channel (Founder, 2026-11-30, before going live):** after each collection, new Sponsorship offered jobs are posted to a public channel as they arrive (every waiting job since 2026-12-05, one every 3.5 s, until 110 minutes after the run started), linking to the employer's own apply page. Each post's message ID is stored. The same bot sends the founder a report after every GitHub Actions run (the sponsorship check reports only when something happened or went wrong).
+  - **Jobs that lose Sponsorship offered after they were posted (Founder, 2026-12-08):** the sponsorship check deletes a post under 48 hours old and edits an older one to a short notice. A post that no longer exists (deleted by hand) is recorded as already gone. Posts it can't change are listed in its report for the founder.
   - **Restarted 2026-12-02 (Founder):** the old channel, which also had Likely eligible posts, was deleted and a new one started. The 200 live Sponsorship offered jobs were posted at once with `npm run channel:post`, so new visitors have something to see.
 - **Telegram alerts:**
   - The user links their account once, through a bot deep link.
@@ -219,8 +219,9 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 - **GitHub Actions** runs all scheduled work:
   - daily register download and hiring-system discovery;
   - job collection, labelling, expiry and alerts every 6 hours;
-  - the AI sponsorship check every hour;
+  - the AI sponsorship check four times a day, 2 hours after each collection;
   - daily pass-expiry reminders.
+- **Supabase's scheduler starts each workflow** at its time, through GitHub's "run workflow" request, because GitHub's own schedule dropped most runs from 2026-12-06. **(Founder, 2026-12-11; design: `docs/superpowers/specs/2026-12-10-supabase-scheduler-design.md`)**
 - Both sides use one Supabase database.
 
 **Testing:** Vitest. **(Call)** It's needed for the test-driven rule.
@@ -229,7 +230,7 @@ If two or more employers could match, the board is stored as `ambiguous` and ski
 
 **Known risks for the builder to watch and report on**
 - **GitHub Actions minutes.** A private repo gets 2,000 free minutes a month. The repo is public (checked 2026-12-02), so this matters only if it goes private. Measure real run times early and report before this becomes a cost.
-- **Scheduled runs start late.** GitHub's scheduler can start runs 10–30 minutes late. That's acceptable: alerts arrive "within hours".
+- **Scheduled runs start late.** GitHub's scheduler started runs 30–75 minutes late until 2026-12-05, then dropped most of them. Supabase's scheduler now starts them (Hosting above). If it fails, the Telegram run reports stop: the README says how to check.
 - **Employers' ad text.** Publish key facts and at most a short quote about sponsorship. Always credit the employer and link to the original ad.
 - **UK GDPR.** Premium profiles hold personal data, so the site needs a privacy policy and a way to delete an account.
 

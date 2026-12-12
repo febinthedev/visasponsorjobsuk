@@ -54,7 +54,7 @@ Read the 426 Open to all ads that mention sponsorship, visas or work permits but
 
 ## Scheduled runs (2026-12-09)
 
-- [ ] **Watch GitHub's schedule; build an outside scheduler only if needed.**
+- [ ] **Watch GitHub's schedule; build an outside scheduler only if needed.** Needed: on 2026-12-10 collections fell to one a day. Being built (2026-12-12): Supabase's scheduler starts the workflows (`docs/superpowers/plans/2026-12-11-supabase-scheduler.md`). Ticked once every run has started on time for 2 days.
   - **What's happening:** since 6 December GitHub has run only one or two of the four daily collections, and the hourly Sponsorship check about twice a day. Nothing changed on our side: GitHub delays, and sometimes drops, scheduled runs when it's busy.
   - **What it costs:** nothing is stuck, because each run picks up everything the missed runs would have done. New jobs appear, and filled jobs disappear, up to about a day late, instead of within about 6 hours.
   - **When to act:** build a scheduler outside GitHub that starts the workflows through GitHub's API if any of these happens:

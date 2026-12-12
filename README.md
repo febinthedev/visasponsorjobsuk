@@ -30,7 +30,7 @@ npm run dev          # http://localhost:3000
 | `DATABASE_URL` | The app and scripts (Supabase transaction pooler, port 6543) |
 | `DIRECT_DATABASE_URL` | Migrations (session pooler, port 5432) |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase sign-in |
-| `ANTHROPIC_API_KEY` | The AI sponsorship check (scripts and the hourly workflow) |
+| `ANTHROPIC_API_KEY` | The AI sponsorship check (scripts and the Sponsorship check workflow) |
 | `TELEGRAM_BOT_TOKEN` | The bot that posts to the channel and sends run reports |
 | `TELEGRAM_CHANNEL_ID` | The public jobs channel |
 | `TELEGRAM_CHAT_ID` | The founder's chat, for run reports |
@@ -75,11 +75,42 @@ The scripts are dry runs unless given `-- --apply`. Each script's options are li
 
 ## Schedule (UTC)
 
+Supabase's scheduler (Supabase Cron) starts each workflow at its time, because GitHub's own schedule drops most runs (design: `docs/superpowers/specs/2026-12-10-supabase-scheduler-design.md`). During the 2-day trial GitHub's own schedule still runs too, so a few extra runs are expected. The **Run workflow** button in the Actions tab always works.
+
 - 23:00: discovery (`.github/workflows/discovery.yml`)
 - 05:00: register sync (`register-sync.yml`)
 - 00:30, 06:30, 12:30, 18:30: job collection (`collect-jobs.yml`)
-- every hour at :15: AI sponsorship check (`sponsorship-check.yml`)
+- 02:30, 08:30, 14:30, 20:30: AI sponsorship check (`sponsorship-check.yml`), 2 hours after each collection starts
+
+Runs started by Supabase show as "workflow_dispatch" in the Actions tab.
 
 Don't run `npm run db:migrate` while a collection is running: a run started on older code may write to a column the migration removes.
 
 A new migration goes to the local copy first: `npm run db:generate`, then `npm run db:local:migrate` and `npm test`, then `npm run db:migrate` on the live database.
+
+### The scheduler's key
+
+Supabase starts the workflows with a GitHub key kept in Supabase Vault. Never paste it anywhere else: not in a chat, a file, or the SQL editor (the SQL editor keeps saved snippets, which would hold the key in plain text).
+
+**To create it:** GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
+- Repository access: only `visasponsorjobsuk`.
+- Permissions: **Actions: Read and write** (Metadata: Read is added by itself).
+- Expiration: **No expiration**.
+
+**To store it, or replace it:** the Supabase dashboard's **Vault** page (type "Vault" in the dashboard's search). Add a new secret named `github_actions_dispatch_token` with the key as its value. To replace it, edit that secret and paste the new key over the old one.
+
+**To see the timetable and each run's history:** the dashboard's **Integrations → Cron**.
+
+**GitHub's replies from the last 6 hours,** in the SQL editor:
+```sql
+select created, status_code, left(content::text, 200) as reply
+from net._http_response order by created desc limit 20;
+```
+- 200 or 204: started;
+- 401: the key is wrong, expired or revoked;
+- 404: the key can't see the repository or the workflow;
+- 422: the workflow can't be started on request, or the branch name is wrong.
+
+**If the reports stop:** check the replies above, then the "hours since the last collection" query in `docs/TODO.md`.
+
+**To roll back to GitHub's own schedule:** put the `schedule:` blocks back in the four workflow files, then in the SQL editor run `select cron.unschedule('<name>');` for each of `start-register-sync`, `start-discovery`, `start-collection`, `start-sponsorship-check` and `clean-cron-history`.

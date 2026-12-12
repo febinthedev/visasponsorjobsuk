@@ -1,7 +1,7 @@
 // Runs the AI sponsorship check over the hand-checked set (src/lib/label/sponsorship.checkset.json)
 // and compares its final answers with the expected ones (design 2026-12-08 §11). Sends only what
 // production would send: entries the rules don't refuse, with visa words. Uses the Message Batches
-// API like the hourly check, so it costs real money (about $0.50 a run): run it by hand, after
+// API like the scheduled check, so it costs real money (about $0.50 a run): run it by hand, after
 // changing the instructions, examples, models or thresholds.
 //
 //   npm run check:eval

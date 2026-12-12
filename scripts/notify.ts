@@ -7,7 +7,7 @@
 //   since: when the workflow started, so an older run is never reported as this one
 //
 // Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID; without them it does nothing. A failed report
-// shows as a warning in the log but never fails the workflow. A successful hourly sponsorship check
+// shows as a warning in the log but never fails the workflow. A successful sponsorship check
 // where nothing happened sends nothing (design 2026-12-08 §9).
 import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
