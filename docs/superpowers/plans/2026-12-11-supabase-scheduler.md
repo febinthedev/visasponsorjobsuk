@@ -205,3 +205,11 @@ Then one more day of on-time runs, checked as in Task 7.
     - Vault is closed to both roles;
     - the logs can't hold the key: `auto_explain.log_nested_statements` is off, `log_min_duration_statement` is -1, `pgaudit.log` is none, and no parameters are logged on error.
   - A read of the same settings on live was blocked (no permission given), so the founder checks the Data API's exposed schemas in the dashboard.
+
+**Task 7.**
+- **Set-up (2026-12-12):** pushed as d2c79cc at 21:01 UTC, migrated just after. On live: `pg_cron` 1.6.4 and `pg_net` 0.20.4 on, the five jobs active, the key in Vault.
+- **Day 1 (12-12 23:00 to 12-13 21:07 UTC): every entry on time.**
+  - 11 of 11 cron runs succeeded, each within 0.2 s of its time: discovery 23:00; collection 00:30, 06:30, 12:30, 18:30; check 02:30, 08:30, 14:30, 20:30; register sync 05:00; history clean-up 03:45.
+  - For each of the 10 starts, GitHub created a "workflow_dispatch" run within 1 second, and all 10 completed successfully.
+  - GitHub keeps its replies only 6 hours: the two still held (18:30, 20:30) are 204. The earlier ones are gone, but each has its matching run. Nothing was left queued.
+  - **GitHub's own schedule in the same window:** 4 runs, all late (collection 04:46, check 09:39, discovery 09:51, register sync 19:41), all successful. No harm from the overlap.

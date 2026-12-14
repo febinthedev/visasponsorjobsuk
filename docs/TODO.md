@@ -6,9 +6,9 @@
 
 ## Before deployment
 
-- [ ] **Terms of Service page.** Create the page and point the "Terms of Service" link in `src/components/login-form.tsx` to it. The link currently goes to `#`.
-- [ ] **Data attribution.** Show the Open Government Licence attribution on the site, for example on the About or Terms page: "Contains public sector information licensed under the Open Government Licence v3.0. Source: Office for National Statistics; contains OS data © Crown copyright and database right 2024." This covers the UK place names in `src/lib/uk/data/gb-places.json` and the Home Office register of sponsors.
-- [ ] **Privacy Policy page.** Create the page and point the "Privacy Policy" link in `src/components/login-form.tsx` to it. The link currently goes to `#`. A privacy policy is required under UK GDPR, because premium profiles hold personal data.
+- [x] **Terms of Service page.** Create the page and point the "Terms of Service" link in `src/components/login-form.tsx` to it. The link currently goes to `#`. Done 2026-12-14: `/terms` (`docs/superpowers/specs/2026-12-13-terms-privacy-credits-design.md`).
+- [x] **Data attribution.** Show the Open Government Licence attribution on the site, for example on the About or Terms page: "Contains public sector information licensed under the Open Government Licence v3.0. Source: Office for National Statistics; contains OS data © Crown copyright and database right 2024." This covers the UK place names in `src/lib/uk/data/gb-places.json` and the Home Office register of sponsors. Done 2026-12-14: the footer credits the register, NHS Jobs, Teaching Vacancies and the place names in this wording (same design).
+- [x] **Privacy Policy page.** Create the page and point the "Privacy Policy" link in `src/components/login-form.tsx` to it. The link currently goes to `#`. A privacy policy is required under UK GDPR, because premium profiles hold personal data. Done 2026-12-14: `/privacy`, describing what the site keeps at launch; it's updated when premium arrives (same design).
 
 ## Labeller fixes from the Sponsorship offered audit (2026-12-01)
 
@@ -20,6 +20,8 @@ Checked all 212 live Sponsorship offered jobs: 193 right, 17 wrong, 2 unclear. E
 - [x] **Don't quote a question.** When choosing the sentence to quote, skip questions such as "Can you sponsor visas?" (Tracebit).
 - [x] **Delete the wrong posts from the Telegram channel.** No longer needed: the founder deleted the old channel on 2026-12-02 and started a new one, where every post has its message ID stored.
 - [ ] **Remove channel posts automatically.** When a posted job closes or loses its Sponsorship offered label, delete its post using the stored message ID. Check first whether Telegram's 48-hour limit on deleting messages applies to a bot that is an admin of the channel.
+  - **Done for lost labels (2026-12-08):** the Sponsorship check withdraws the post of a job that loses Sponsorship offered (`src/lib/telegram/withdraw.ts`). A post under 48 hours old is deleted; an older one is edited to a short notice.
+  - **Still to do:** a job that closes while still labelled Sponsorship offered keeps its post.
 
 ## Labeller fixes from the Likely eligible and new entrant audit (2026-12-01)
 
@@ -27,7 +29,7 @@ Checked all 132 live jobs (112 Likely eligible, 20 new entrants): 124 right, 1 w
 
 - [x] **Deal sizes are not pay (1 job).** BlueOptima's Enterprise Sales Director was read as paying £100k to £200k from "selling £100k to £200k ARR deals". The ad gives no salary, so it should be Open to all.
 - [x] **Commission and bonus are not salary (4 jobs).** The Home Office counts guaranteed basic pay only. "OTE £106,000 - £127,500" (Grafana Labs), "£65-80K OTE" (Zen Educate) and "£100K - £130K total compensation (base salary + bonus)" (Galatea, 2 jobs) give no basic pay. Proposed: a figure given only as OTE or total compensation doesn't count as salary.
-- [ ] **Jobs with no ad text (2 live jobs).** Zen Educate's CRM Marketing Manager and Retention & Growth Marketing Manager on Lever have no text, so they can only be Open to all. Find out why the Lever reader got none.
+- [x] **Jobs with no ad text (2 live jobs).** Zen Educate's CRM Marketing Manager and Retention & Growth Marketing Manager on Lever have no text, so they can only be Open to all. Find out why the Lever reader got none. No longer needed (2026-12-13): both jobs have closed, and only 1 of 23,481 live jobs has no text (on SmartRecruiters).
 - [x] **Must stay as it is: Omnea's legal note (4 jobs).** "Where roles have hard-specified requirements (e.g. [X] days in office, unable to provide visas, etc)…" is a general note, not a refusal. Add it as a test with the refusal fix.
 
 ## Findings from the Open to all audit (2026-12-01)

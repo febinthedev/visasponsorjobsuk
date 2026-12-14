@@ -12,6 +12,7 @@ import {
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { createClient } from "@/lib/supabase/client";
 import { safeNextPath } from "@/lib/auth/safe-next";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 export function LoginForm({
@@ -65,8 +66,8 @@ export function LoginForm({
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
-        and <a href="#">Privacy Policy</a>.
+        By signing in, you agree to our <Link href="/terms">Terms of Service</Link>{" "}
+        and <Link href="/privacy">Privacy Policy</Link>.
       </FieldDescription>
     </div>
   );
