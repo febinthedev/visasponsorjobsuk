@@ -1,6 +1,6 @@
 # Instagram post maker: design
 
-**Status:** waiting for the founder's approval (written 2026-12-15). Nothing is built.
+**Status:** approved by the founder (2026-12-15). Nothing is built yet. Build plan: `docs/superpowers/plans/2026-12-15-instagram-posts.md`.
 
 **Approved mockups** (in `2026-12-15-instagram-posts-mockups/`):
 - the three post designs: `designs.png`, or `designs.html` in a browser;
@@ -220,7 +220,7 @@ It follows the approved mockup. All three steps use the site's existing componen
 - `getCurrentUser` uses `'use cache: private'`. Check in the Next.js docs whether an image route may call it; if not, check the role there directly.
 - Every action (pick, swap, save the caption, mark as posted) checks for an admin on the server.
 
-**Reuse what exists:** `formatPounds` and `formatPlaces` (`src/lib/jobs/format.ts`), the employer's display name and the 3-month rule (`brand` and `recent` in `src/lib/jobs/queries.ts`), and the UK place names (`src/lib/uk/location.ts`).
+**Reuse what exists:** `formatPounds` and `formatPlaces` (`src/lib/jobs/format.ts`), the employer's display name and the 3-month rule (`brand` and `recent` in `src/lib/jobs/queries.ts`), and `normPlace` (`src/lib/uk/normalise.ts`) for comparing town names. The UK place list itself can't decide what's a town: it lacks some, such as Redhill, and includes counties (found while planning, 2026-12-15).
 
 **Tests (written first, on the local Supabase)**
 - **Picking:** each rule in §6 has a job that passes and one that fails; different employers come first; used jobs and swapped-out jobs don't come back; a field with five suitable jobs isn't offered.
