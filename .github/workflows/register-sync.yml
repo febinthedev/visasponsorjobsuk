@@ -1,14 +1,13 @@
 # Daily sync of the Home Office register of licensed sponsors into the `sponsors` table.
 # See scripts/register-sync.ts. Each run is also logged in the `runs` table.
+# Supabase's scheduler starts it every day at 05:00 UTC (design: docs/superpowers/specs/2026-12-10-supabase-scheduler-design.md).
 #
 # A failed run (download error, safety-check stop, database error) shows as a red run in the
 # Actions tab, and GitHub emails the repo owner by default.
 name: Sponsor register sync
 
 on:
-  schedule:
-    - cron: "0 5 * * *" # every day at 05:00 UTC (05:00 GMT / 06:00 BST)
-  workflow_dispatch: # "Run workflow" button in the Actions tab, for a manual run
+  workflow_dispatch: # how Supabase's scheduler starts it; also the "Run workflow" button in the Actions tab
 
 permissions:
   contents: read

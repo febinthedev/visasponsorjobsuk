@@ -2,12 +2,12 @@
 # edited ones updated (and re-labelled), vanished ones closed, closed ones deleted after 7 days.
 # Each run is logged in the `runs` table (kind "jobs"). A run fails (red) only if every board
 # failed to read, which points at a problem on our side rather than one employer's board.
+# Supabase's scheduler starts it at 00:30, 06:30, 12:30 and 18:30 UTC
+# (design: docs/superpowers/specs/2026-12-10-supabase-scheduler-design.md).
 name: Job collection
 
 on:
-  schedule:
-    - cron: "30 */6 * * *" # 00:30, 06:30, 12:30, 18:30 UTC
-  workflow_dispatch: # "Run workflow" button in the Actions tab
+  workflow_dispatch: # how Supabase's scheduler starts it; also the "Run workflow" button in the Actions tab
 
 permissions:
   contents: read

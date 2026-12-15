@@ -75,7 +75,7 @@ The scripts are dry runs unless given `-- --apply`. Each script's options are li
 
 ## Schedule (UTC)
 
-Supabase's scheduler (Supabase Cron) starts each workflow at its time, because GitHub's own schedule drops most runs (design: `docs/superpowers/specs/2026-12-10-supabase-scheduler-design.md`). During the 2-day trial GitHub's own schedule still runs too, so a few extra runs are expected. The **Run workflow** button in the Actions tab always works.
+Supabase's scheduler (Supabase Cron) starts each workflow at its time, because GitHub's own schedule drops most runs (design: `docs/superpowers/specs/2026-12-10-supabase-scheduler-design.md`). The **Run workflow** button in the Actions tab always works.
 
 - 23:00: discovery (`.github/workflows/discovery.yml`)
 - 05:00: register sync (`register-sync.yml`)

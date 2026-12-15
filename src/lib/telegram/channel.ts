@@ -5,7 +5,7 @@
 // Other jobs go out oldest first. Every waiting job is posted (founder 2026-12-05), with a pause between
 // posts (Telegram allows about 20 messages a minute in a channel) until the deadline, if one is given;
 // a failure stops the run. Jobs not posted wait for the next run. Each job is claimed before it is
-// sent, so a run posting at the same time (collection, or the hourly sponsorship check) can't post it too.
+// sent, so a run posting at the same time (collection, or the sponsorship check) can't post it too.
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 import { job_sources, jobs } from "@/db/schema";
 import { brand, fromJobs, recent, type Db } from "@/lib/jobs/queries";

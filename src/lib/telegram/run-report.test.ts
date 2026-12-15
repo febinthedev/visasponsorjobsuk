@@ -62,7 +62,7 @@ describe("runReport", () => {
   });
 });
 
-// The hourly AI sponsorship check (design 2026-12-08 §9).
+// The AI sponsorship check (design 2026-12-08 §9).
 const checksRun = {
   kind: "checks",
   status: "succeeded",
@@ -131,7 +131,7 @@ describe("runReport for the sponsorship check", () => {
   });
 });
 
-// A quiet hourly check sends nothing, so the founder isn't sent 24 reports a day (design §9).
+// A quiet check sends nothing: one that only follows a collection has nothing to add (design §9).
 describe("shouldReport", () => {
   const input = (run: ReportInput["run"], outcome: ReportInput["outcome"] = "success"): ReportInput => ({ workflow: "Sponsorship check", outcome, url, run });
   const quiet = withStats({ answers: { offered: 0, not_offered: 0, unclear: 0, failed: 0 }, relabelled: 0, by_label: {}, channel: { posted: 0, waiting: 0, error: null } });

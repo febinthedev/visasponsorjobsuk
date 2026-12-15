@@ -211,5 +211,19 @@ Then one more day of on-time runs, checked as in Task 7.
 - **Day 1 (12-12 23:00 to 12-13 21:07 UTC): every entry on time.**
   - 11 of 11 cron runs succeeded, each within 0.2 s of its time: discovery 23:00; collection 00:30, 06:30, 12:30, 18:30; check 02:30, 08:30, 14:30, 20:30; register sync 05:00; history clean-up 03:45.
   - For each of the 10 starts, GitHub created a "workflow_dispatch" run within 1 second, and all 10 completed successfully.
-  - GitHub keeps its replies only 6 hours: the two still held (18:30, 20:30) are 204. The earlier ones are gone, but each has its matching run. Nothing was left queued.
+  - Supabase keeps GitHub's replies only 6 hours: the two still held (18:30, 20:30) are 204. The earlier ones are gone, but each has its matching run. Nothing was left queued.
   - **GitHub's own schedule in the same window:** 4 runs, all late (collection 04:46, check 09:39, discovery 09:51, register sync 19:41), all successful. No harm from the overlap.
+- **Day 2 (12-13 23:00 to 12-14 22:00 UTC): every entry on time again.**
+  - 11 of 11 cron runs succeeded, each within 0.2 s of its time.
+  - The 10 "workflow_dispatch" runs were each created within 1 second and all completed successfully. Across the whole trial, no cron run failed.
+  - The replies still held (18:30, 20:30) are 204, and nothing is left queued.
+  - **GitHub's own schedule:** 6 late runs, all successful: collection 22:02, 14:40; check 01:52, 17:18; discovery 10:22; register sync 21:57.
+  - **The last start of the trial,** discovery at 23:00 on 12-14: run created 23:00:01, completed successfully.
+- **After the trial (12-15, checked 18:44 UTC):** the 8 starts from 00:30 to 18:30 were on time too. 7 completed successfully; the 18:30 collection was still running.
+
+**Task 8 (2026-12-15, on the founder's go).**
+- The `schedule:` blocks are gone from the four workflow files; `workflow_dispatch` stays. Each header comment gives its times and the design.
+- Nothing depended on GitHub's schedule: discovery's `source` and `minutes` fall back to `guess` and 330, which Supabase's starts already use.
+- The README's trial sentence is gone, and the to-do item is ticked.
+- **Beyond the plan's list:** four code comments that still called the check "hourly" (`channel.ts`, `channel.db.test.ts`, `run-report.test.ts`), as the design's builder list asks. Comments only.
+- **Still to do:** one more day of on-time starts after the push.

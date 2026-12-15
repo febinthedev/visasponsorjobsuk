@@ -2,12 +2,12 @@
 # Each run skips boards already checked, so runs carry on where the last one stopped: the first
 # full name-guessing pass (~1.1M checks) takes a few runs; after that a night's run only checks new
 # employers, weekly re-checks and errors to retry. Each run is logged in the `runs` table.
+# Supabase's scheduler starts it every day at 23:00 UTC, so it's done before the 05:00 register sync
+# (design: docs/superpowers/specs/2026-12-10-supabase-scheduler-design.md).
 name: Job board discovery
 
 on:
-  schedule:
-    - cron: "0 23 * * *" # every day at 23:00 UTC, done before the 05:00 register sync
-  workflow_dispatch: # "Run workflow" button: run extra passes, or the archive source
+  workflow_dispatch: # how Supabase's scheduler starts it; also the "Run workflow" button: run extra passes, or the archive source
     inputs:
       source:
         description: "guess (board names from employer names) or archive (Common Crawl lists)"

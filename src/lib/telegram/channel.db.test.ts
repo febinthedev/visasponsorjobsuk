@@ -136,7 +136,7 @@ describe("postNewJobs", () => {
     });
   });
 
-  // Collection and the hourly sponsorship check can post at the same time (design 2026-12-08 §9).
+  // Collection and the sponsorship check can post at the same time (design 2026-12-08 §9).
   it("skips a job another run claimed while this one was posting", async () => {
     await inRollback(async (tx) => {
       await seed(tx, ["A", "B"].map((t, i) => ({ title: t, label: "sponsorship_offered", seen: `2026-11-30T0${i}:00:00Z` })));

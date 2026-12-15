@@ -1,13 +1,13 @@
-# Hourly AI sponsorship check (scripts/check.ts; design: docs/superpowers/specs/2026-12-08-ai-sponsorship-check-design.md):
+# AI sponsorship check (scripts/check.ts; design: docs/superpowers/specs/2026-12-08-ai-sponsorship-check-design.md):
 # reads finished batches, sends new and edited ads, relabels, withdraws posts of jobs that lost
 # Sponsorship offered, and posts confirmed jobs. Each run is logged in the `runs` table (kind "checks").
 # The Telegram report is sent only when something happened or went wrong.
+# Supabase's scheduler starts it at 02:30, 08:30, 14:30 and 20:30 UTC, 2 hours after each collection starts
+# (design: docs/superpowers/specs/2026-12-10-supabase-scheduler-design.md).
 name: Sponsorship check
 
 on:
-  schedule:
-    - cron: "15 * * * *" # every hour at :15
-  workflow_dispatch: # "Run workflow" button in the Actions tab
+  workflow_dispatch: # how Supabase's scheduler starts it; also the "Run workflow" button in the Actions tab
 
 permissions:
   contents: read
