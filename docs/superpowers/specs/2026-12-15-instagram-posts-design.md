@@ -49,8 +49,9 @@ The founder works alone and posts by hand, so making a good post has to take a f
 
 **The sponsorship line:**
 - Landing and The chat quote the ad's own words when the quote is 110 characters or shorter. The NHS notice is 163 characters, so it always uses the shortened wording in the mockups, ending "are welcome…". **(Call)**
-- When The chat uses the short line instead, "Read the last line 👇" still works, because the short line comes last.
-- Your name here, and any longer quote, use a short line with a tick instead:
+- **Every quote says whose words it is,** just above it: "The employer's ad says" on Landing, "Their ad says" in The chat. Without that, "We can sponsor visas" reads as if VisaSponsorJobsUK sponsors the visa. (Founder, 2026-12-16)
+- With no short quote, Landing says "The employer offers visa sponsorship" and The chat "They offer visa sponsorship".
+- The board uses a short line with a tick instead:
   - "Visa applicants welcome" for the NHS notice (`nhs_notice`);
   - "Offers visa sponsorship" for every other Sponsorship offered job. **(Call)**
 
@@ -58,7 +59,7 @@ The founder works alone and posts by hand, so making a good post has to take a f
 
 ### 3.2 Weekly numbers: 2 slides
 
-1. **The count:** live Sponsorship offered jobs whose ads were posted in the last 7 days, today included, and that are on the Telegram channel. With it, the towns that have the most: three on Your name here and The chat, five on Landing.
+1. **The count:** live Sponsorship offered jobs whose ads were posted in the last 7 days, today included, and that are on the Telegram channel. With it, the towns that have the most: three on The board and The chat, five on Landing.
 2. **The Telegram slide,** as in the round-up, saying they're all on the channel. This is true because slide 1 counts only jobs that are there (on 15 December, every one was). **(Call:** the mockups showed only the first slide; the second is there because Telegram is the main goal.**)**
 
 A town's count includes every job that names it, so a job in two towns counts in both. Spellings such as "London, UK" and "London, United Kingdom" count as one town.
@@ -67,7 +68,7 @@ A town's count includes every job that names it, so a job in two towns counts in
 
 | Design | Idea | Pictures needed |
 |---|---|---|
-| **Your name here** | A worker wearing an ID badge with the reader's name missing | One uniform per field (below) |
+| **The board** (first called Your name here) | A worker with a board that says who is wanted | One uniform per field (below) |
 | **Landing** | UK fields from a plane window. In the numbers post, bigger fields mean more jobs | Drawn by code, different for each post |
 | **The chat** | A friend sends a job, and you ask "But do they sponsor visas?" | None |
 
@@ -76,31 +77,31 @@ A town's count includes every job that names it, so a job in two towns counts in
 - The page suggests the design used longest ago, so the profile stays varied.
 - **Size:** 1080 × 1350 pixels, PNG.
 - **Readable on a phone:** job facts are at least 45 pixels high in the image, and the site's name at least 38. Long titles shrink in steps and wrap; nothing is ever cut off.
-- **Skin tones vary** from slide to slide on Your name here. Faces are never shown. **(Call)**
+- **Skin tones vary** from slide to slide on The board. Faces are never shown. **(Call)**
 
 ### 4.1 Fields, words and uniforms
 
 Healthcare is about 80% of the sponsored jobs, so it's split into its professions. This gives far more different posts than nursing alone. **(Call)**
 
-| Field on the page | Word in a sentence | On the badge | Uniform | Suitable jobs, 15 Dec |
+| Field on the page | Word in a sentence | "{people} wanted" on The board | Uniform | Suitable jobs, 15 Dec |
 |---|---|---|---|---|
-| Nursing | nursing | Nurse | Scrubs | 327 |
-| Doctors | doctor | Doctor | Scrubs | 632 |
-| Therapists | therapy | Therapist | Scrubs | 215 |
-| Pharmacy | pharmacy | Pharmacy | Scrubs | 70 |
-| Psychology | psychology | Psychology | Shirt and blazer | 69 |
-| Imaging | radiography | Radiographer | Scrubs | 36 |
-| Midwives | midwifery | Midwife | Scrubs | 23 |
-| All healthcare | healthcare | Healthcare | Scrubs | 1,648 |
-| Business | business | Business | Shirt and blazer | 72 |
-| Software and IT | tech | Tech | Hoodie | 23 |
-| Finance | finance | Finance | Shirt and blazer | 21 |
-| Engineering | engineering | Engineer | Hi-vis | 14 |
-| Education | education | Education | Shirt and blazer | 12 |
-| Sales | sales | Sales | Shirt and blazer | 9 |
-| Marketing | marketing | Marketing | Shirt and blazer | 8 |
-| Design | design | Design | Shirt and blazer | 1, so hidden |
-| Any field (needs a place) | (no word) | The town's name | Shirt and blazer | depends on the place |
+| Nursing | nursing | Nurses | Scrubs | 327 |
+| Doctors | doctor | Doctors | Scrubs | 632 |
+| Therapists | therapy | Therapists | Scrubs | 215 |
+| Pharmacy | pharmacy | Pharmacy staff | Scrubs | 70 |
+| Psychology | psychology | Psychologists | Shirt and blazer | 69 |
+| Imaging | radiography | Radiographers | Scrubs | 36 |
+| Midwives | midwifery | Midwives | Scrubs | 23 |
+| All healthcare | healthcare | Healthcare staff | Scrubs | 1,648 |
+| Business | business | Business staff | Shirt and blazer | 72 |
+| Software and IT | tech | Tech staff | Hoodie | 23 |
+| Finance | finance | Finance staff | Shirt and blazer | 21 |
+| Engineering | engineering | Engineers | Hi-vis | 14 |
+| Education | education | Education staff | Shirt and blazer | 12 |
+| Sales | sales | Sales staff | Shirt and blazer | 9 |
+| Marketing | marketing | Marketing staff | Shirt and blazer | 8 |
+| Design | design | Designers | Shirt and blazer | 1, so hidden |
+| Any field (needs a place) | (no word) | Staff | Shirt and blazer | depends on the place |
 
 - **Four uniforms.** Scrubs and hi-vis are drawn in the mockups; the hoodie and the shirt and blazer still need drawing. The weekly numbers post wears hi-vis.
 - **The healthcare professions come from the job title.** The site's other fields use the category already stored.
@@ -109,16 +110,23 @@ Healthcare is about 80% of the sponsored jobs, so it's split into its profession
 
 ### 4.2 The words on the slides
 
-`{field}` is the word from the table. When a place is chosen, "in the UK" becomes "in {place}", and "UK" is dropped from "6 UK {field} jobs".
+`{field}` is the word from the table. When a place is chosen, "in the UK" becomes "in {place}", and the top of The board says the place instead of "United Kingdom".
 
-| | Your name here | Landing | The chat |
+| | The board | Landing | The chat |
 |---|---|---|---|
-| **Slide 1** | "Your name here" / "6 UK {field} jobs open to people who need a visa" | "6 {field} jobs worth the flight" / "All open to people who need a visa" | "Found you a {field} job in the UK 🇬🇧" / "But do they sponsor visas?" |
-| **Job slides** | The facts, with the short sponsorship line | The facts, the town on a pin, the quote | "Read the last line 👇" / the facts and quote / "Any more?" |
+| **Slide 1** | "United Kingdom" / "{people} wanted" / "6 jobs open to people who need a visa" | "6 {field} jobs worth the flight" / "All open to people who need a visa" | "Found you a {field} job in the UK 🇬🇧" / "But do they sponsor visas?" |
+| **Job slides** | The facts, with the short sponsorship line | The facts, the town on a pin, and a white sign: "The employer's ad says" / the quote | The facts / "Do they sponsor visas?" / "Their ad says" / the quote |
 | **Last slide** | "{n} more {field} jobs" / "Tap the link in our bio to join" | "{n} more on our Telegram channel" / "Tap the link in our bio to join" | "Where are you finding these??" / "This Telegram channel. It has {n} more" / "Link's in their bio" |
-| **Numbers** | "New this week" / "{n}" / "UK jobs open to people who need a visa" | "{n} new UK jobs this week" / "All open to people who need a visa. These five cities have the most." | "How many UK jobs take people who need a visa?" / "{n}" / "and that's just the new ones this week" |
+| **Numbers** | "New this week" / "{n}" / "UK jobs open to people who need a visa" | "{n} new UK jobs this week" / "All open to people who need a visa. These five places have the most." | "How many UK jobs take people who need a visa?" / "{n}" / "and that's just the new ones this week" |
 
 | **Numbers, slide 2** | "All on our Telegram channel" / "Tap the link in our bio to join" | "All on our Telegram channel" / "Tap the link in our bio to join" | "Where are you finding these??" / "This Telegram channel. They're all on it" / "Link's in their bio" |
+
+**Changed while building (2026-12-16):** "cities" became "places", because towns such as King's Lynn can make the list. In The chat, the town and hours moved from the small print at the bottom into the job's bubble, so they meet the 45-pixel minimum (§4). With no more jobs, The chat says "It has more jobs".
+
+**Changed after the founder saw the slides (2026-12-16):**
+- **Landing:** the quote moved onto its own white sign that names the employer, and our name moved to the opposite corner, because under the quote it read like a signature. The hours moved up under the pay.
+- **The chat:** "Read the last line 👇" and "Any more?" became a question and its answer, because nobody could tell which line was meant.
+- **The board:** "Your name here" became "Nurses wanted", because people couldn't tell what it meant. An ID card version (photo box, name and job fields, clip, barcode) was tried first and turned down, so it stays the plain blue and white board.
 
 With "a" or "an" as the word needs ("an engineering job"). If no more jobs remain, the last slide drops the number: "More jobs on our Telegram channel".
 
@@ -203,7 +211,7 @@ It follows the approved mockup. All three steps use the site's existing componen
 - Use `ImageResponse` from `next/og`, which is part of Next.js, so nothing new is installed.
 - **Tested on 2026-12-15:** it drew the first slide of all three designs correctly, including the shadows, blurred clouds and flag emoji, in 0.1 to 0.8 seconds each.
 - **Its limits** (`node_modules/next/dist/docs/01-app/03-api-reference/04-functions/image-response.md`): flexbox only, no CSS grid; fonts as TTF, OTF or WOFF, not WOFF2. Letters inside an SVG picture weren't tested, so draw the Landing town names as normal text on top.
-- **Emoji** are fetched from an outside server by default. A post must still work if that fails: store the two emoji used (🇬🇧 and 👇) as pictures in the project.
+- **Emoji** are fetched from an outside server by default. A post must still work if that fails: store the one emoji used (🇬🇧) as a picture in the project.
 - **Fonts:** Atkinson Hyperlegible Next (the site's font) and Familjen Grotesk (Landing). Both are under the SIL Open Font License, so the licence files are kept beside them.
 - Keep each slide a plain React component with inline styles that takes its facts as props. Remotion can then reuse them (§10).
 

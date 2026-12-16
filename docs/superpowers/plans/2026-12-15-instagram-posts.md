@@ -22,7 +22,7 @@ Testing on the phone comes after the current site is live (Task 10).
 
 | File | Job |
 |---|---|
-| `fields.ts` | The 17 fields: their words, badge, uniform, and which jobs belong (design §4.1) |
+| `fields.ts` | The 17 fields: their words, people, uniform, and which jobs belong (design §4.1) |
 | `places.ts` | A job's town or towns |
 | `suitable.ts` | Is this job fit for a post? (design §6) |
 | `pick.ts` | Picks six jobs, and the next one for a swap |
@@ -138,7 +138,7 @@ Claude writes the right answer beside each example by reading it, not by running
 
 **`words.ts`:**
 - `slideWords(facts, design)`: one entry per slide, with its text in named parts.
-- `sponsorshipLine(job, design)`: the quote or the short line (design §3.1).
+- `sponsorship(job, design)`: the quote and whose words it is, or the short line (design §3.1).
 - `caption(facts)`: design §7. `credit` is true when any job shown, or counted in the weekly total, came from `nhs_jobs` or `teaching_vacancies`.
 - **The website line is left out.** A single constant, `SITE_IS_LIVE = false`, adds it when the founder says the site is live.
 
@@ -234,7 +234,7 @@ npm run db:migrate
 2. The image route gives those two a 404, and an admin a PNG with the private header.
 3. Bad input is refused: a made-up field, a place with too few jobs, slide 9 of 8, slide "abc".
 
-**Check the build carries the fonts.** After `npm run build`, the image route's `.nft.json` file must list all four fonts and both emoji. If it doesn't, add them with `outputFileTracingIncludes` in `next.config.ts`. Without this, the images would work here and fail on the live site.
+**Check the build carries the fonts.** After `npm run build`, the image route's `.nft.json` file must list all four fonts and the flag emoji. If it doesn't, add them with `outputFileTracingIncludes` in `next.config.ts`. Without this, the images would work here and fail on the live site.
 
 ## Task 8. The page
 
@@ -306,4 +306,16 @@ Only then does the design's status become "built".
 
 ## Task notes
 
-(Added as each task is finished.)
+**Tasks 1 to 5 (2026-12-16): built, waiting for the founder to look at the slides (Stop 1).**
+
+- **Changes at Stop 1 (2026-12-16):** the founder asked for clearer words on Landing and The chat, and "Nurses wanted" instead of "Your name here", so that design is now called The board (design §4.2). In code it's still `name_badge`. The 👇 emoji and its licence file are gone, so one emoji is left.
+- **Files beyond the plan:** `types.ts` (shared shapes), `facts.ts` (`slideJob`, `roundUpFacts`, `numbersFacts`: what gets copied into a post), `draw/fonts.ts`, `draw/geometry.ts` and `draw/parts.tsx`.
+- **Different from the plan:** `placeLabel` replaces `townOf`. `fitSize` takes a height instead of a number of lines, so smaller text may use more lines.
+- **The rules were checked against all 2,957 live jobs,** not only the examples. That moved "GP Administrator" and "GP Practice Manager" out of Doctors, and put "Consultant Neurophysiologist" in. 2,016 jobs suit a post.
+- **`next/og` traps:**
+  - Never use `textWrap: "balance"` together with `wordBreak: "break-word"`: it can loop forever and freeze the server. `Text` in `parts.tsx` keeps them apart, and a test checks it.
+  - Fragments are laid out side by side: use `Column`.
+  - A style set to `undefined` is an error.
+  - A picture inside a rotated box has its edges trimmed.
+- **Characters our fonts lack** (Chinese, for example) would be fetched from Google Fonts while drawing. No live job had any on 2026-12-16.
+- **For Task 7:** the fonts are read from `src/lib/posts/assets` through `process.cwd()`. Check that a production build includes that folder.
