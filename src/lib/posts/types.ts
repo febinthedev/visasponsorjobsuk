@@ -1,7 +1,8 @@
 // Shapes shared by the Instagram post maker (design: docs/superpowers/specs/2026-12-15-instagram-posts-design.md).
+import { POST_DESIGNS } from "@/db/schema";
 import type { FieldKey } from "./fields";
 
-export const DESIGNS = ["name_badge", "landing", "chat"] as const;
+export const DESIGNS = POST_DESIGNS;
 export type Design = (typeof DESIGNS)[number];
 
 // One live Sponsorship offered job that is on the Telegram channel: what picking and counting work from.

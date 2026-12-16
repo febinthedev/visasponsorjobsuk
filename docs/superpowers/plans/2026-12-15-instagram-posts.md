@@ -306,7 +306,7 @@ Only then does the design's status become "built".
 
 ## Task notes
 
-**Tasks 1 to 5 (2026-12-16): built, waiting for the founder to look at the slides (Stop 1).**
+**Tasks 1 to 5 (2026-12-16): built, and the founder approved the slides (Stop 1).**
 
 - **Changes at Stop 1 (2026-12-16):** the founder asked for clearer words on Landing and The chat, and "Nurses wanted" instead of "Your name here", so that design is now called The board (design §4.2). In code it's still `name_badge`. The 👇 emoji and its licence file are gone, so one emoji is left.
 - **Files beyond the plan:** `types.ts` (shared shapes), `facts.ts` (`slideJob`, `roundUpFacts`, `numbersFacts`: what gets copied into a post), `draw/fonts.ts`, `draw/geometry.ts` and `draw/parts.tsx`.
@@ -319,3 +319,12 @@ Only then does the design's status become "built".
   - A picture inside a rotated box has its edges trimmed.
 - **Characters our fonts lack** (Chinese, for example) would be fetched from Google Fonts while drawing. No live job had any on 2026-12-16.
 - **For Task 7:** the fonts are read from `src/lib/posts/assets` through `process.cwd()`. Check that a production build includes that folder.
+
+**Task 6 (2026-12-16): built and tested on the local database, waiting for the founder to run the migration (Stop 2).**
+
+- **Different from the plan:** `swapJob` is `swapJobs(conn, postId, jobIds)`. It fills every empty place, so step 3 can replace all the gone jobs in one go, and `swapJobs(conn, postId, [])` fills the place of a job that was deleted.
+- **What the functions give back:** `startPost` gives the post's ID, or `null` when there aren't enough jobs. `swapJobs`, `pickAgain` and `makeSlides` give `false` when they couldn't, and then nothing has changed.
+- **`gone` in `getPost`** also covers a job whose ad changed so that it no longer fits a slide, such as one that dropped its pay. `makeSlides` gives `false` while anything is in it, or while a place is empty.
+- **Weekly numbers need five towns,** because Landing says "These five places have the most". `startPost` gives `null` with fewer.
+- **A posted post can't be changed** until that's undone. Its caption still can.
+- **For Task 8:** a deleted job leaves five jobs in step 2, and its title is no longer known, so `gone` can't name it there. The page should say that one was removed and offer to fill the place.

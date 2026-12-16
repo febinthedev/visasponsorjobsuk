@@ -46,10 +46,11 @@ const pkCols = (table: string) => {
 
 describe("schema", () => {
   // The going-rate and job-title tables went with Likely eligible (founder 2026-12-01); the AI
-  // sponsorship check's table came with the founder's approval of its design (2026-12-08).
-  it("has exactly the 10 approved tables", () => {
+  // sponsorship check's table came with the founder's approval of its design (2026-12-08), and the
+  // Instagram post maker's two with theirs (2026-12-15).
+  it("has exactly the 12 approved tables", () => {
     expect(tables.map((t) => cfg(t).name).sort()).toEqual(
-      ["alerts_sent", "discovery_checks", "job_sources", "jobs", "passes", "profiles", "runs", "saved_jobs", "sponsorship_checks", "sponsors"].sort(),
+      ["alerts_sent", "discovery_checks", "job_sources", "jobs", "passes", "profiles", "runs", "saved_jobs", "social_post_jobs", "social_posts", "sponsorship_checks", "sponsors"].sort(),
     );
   });
 
@@ -248,6 +249,32 @@ describe("schema", () => {
     it("is deleted when the job is deleted (closed jobs go after a week)", () => {
       expect(fk(table, "job_id")).toEqual({ to: "jobs", onDelete: "cascade" });
       expect(fk(table, "user_id")).toEqual({ to: "profiles", onDelete: "cascade" });
+    });
+  });
+
+  describe("social_posts", () => {
+    it("only allows known platforms, kinds and designs", () => {
+      expect(checkSql("social_posts", "social_posts_platform_check")).toContain("'instagram'");
+      const kind = checkSql("social_posts", "social_posts_kind_check");
+      for (const v of ["round_up", "weekly_numbers"]) expect(kind).toContain(`'${v}'`);
+      const design = checkSql("social_posts", "social_posts_design_check");
+      for (const v of ["name_badge", "landing", "chat"]) expect(design).toContain(`'${v}'`);
+    });
+
+    it("has no slides or caption until they're made", () => {
+      for (const c of ["facts", "caption", "posted_at"]) expect(column("social_posts", c).notNull, c).toBe(false);
+    });
+  });
+
+  describe("social_post_jobs", () => {
+    it("holds each job once, and one job in each place", () => {
+      expect(pkCols("social_post_jobs")).toEqual(["post_id", "job_id"]);
+      expect(uniqueCols("social_post_jobs")).toContain("post_id,position");
+    });
+
+    it("goes with its post, and with its job", () => {
+      expect(fk("social_post_jobs", "post_id")).toEqual({ to: "social_posts", onDelete: "cascade" });
+      expect(fk("social_post_jobs", "job_id")).toEqual({ to: "jobs", onDelete: "cascade" });
     });
   });
 

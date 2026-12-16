@@ -16,6 +16,8 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { authUsers } from "drizzle-orm/supabase";
+import type { FieldKey } from "../lib/posts/fields";
+import type { PostFacts } from "../lib/posts/types";
 
 // Allowed values for text columns (kept as text + check constraint, easier to change than enums).
 export const RATINGS = ["a", "b", "provisional"] as const;
@@ -37,6 +39,10 @@ export const RUN_STATUSES = ["running", "succeeded", "failed"] as const;
 // The AI sponsorship check (design 2026-12-08): which model reads next, and the final answers.
 export const CHECK_STAGES = ["haiku", "sonnet"] as const;
 export const CHECK_RESULTS = ["offered", "not_offered", "unclear", "failed"] as const;
+// The Instagram post maker (design 2026-12-15).
+export const POST_PLATFORMS = ["instagram"] as const;
+export const POST_KINDS = ["round_up", "weekly_numbers"] as const;
+export const POST_DESIGNS = ["name_badge", "landing", "chat"] as const;
 
 const oneOf = (col: AnyPgColumn, values: readonly string[]): SQL =>
   sql`${col} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
@@ -382,7 +388,61 @@ export const alerts_sent = pgTable.withRLS(
   (t) => [primaryKey({ columns: [t.user_id, t.job_id] }), index().on(t.job_id)],
 );
 
-// ── E. Operations ───────────────────────────────────────────────────────────
+// ── E. Social media posts ───────────────────────────────────────────────────
+
+// Posts an admin makes with the post maker and publishes by hand
+// (design: docs/superpowers/specs/2026-12-15-instagram-posts-design.md).
+export const social_posts = pgTable.withRLS(
+  "social_posts",
+  {
+    // Internal row ID; also sets each post's pictures (src/lib/posts/draw).
+    id: id(),
+    // Where it will be published: instagram.
+    platform: text().notNull().default("instagram"),
+    // round_up (six jobs) or weekly_numbers.
+    kind: text({ enum: POST_KINDS }).notNull(),
+    // How it looks: name_badge (shown as "The board"), landing or chat.
+    design: text({ enum: POST_DESIGNS }).notNull(),
+    // What a round-up is about: a key from FIELDS in src/lib/posts/fields.ts (empty for weekly numbers).
+    field: text().$type<FieldKey>(),
+    // The town a round-up is about (empty = anywhere in the UK, and for weekly numbers).
+    place: text(),
+    // Jobs swapped out of this post, so they don't come back into it.
+    skipped_job_ids: bigint({ mode: "number" }).array().notNull().default(sql`'{}'`),
+    // What the slides show, copied in when they're made so later changes to a job don't alter them
+    // (PostFacts in src/lib/posts/types.ts). Empty until then.
+    facts: jsonb().$type<PostFacts>(),
+    // The caption, with any edits. Empty until the slides are made.
+    caption: text(),
+    // When the post was started.
+    created_at: createdAt(),
+    // When the founder marked it as posted (empty = not posted).
+    posted_at: ts(),
+  },
+  (t) => [
+    check("social_posts_platform_check", oneOf(t.platform, POST_PLATFORMS)),
+    check("social_posts_kind_check", oneOf(t.kind, POST_KINDS)),
+    check("social_posts_design_check", oneOf(t.design, POST_DESIGNS)),
+    check("social_posts_field_check", sql`(${t.kind} = 'round_up') = (${t.field} is not null)`),
+    // The slides and the caption are made together, and only a finished post can be marked as posted.
+    check("social_posts_slides_check", sql`(${t.facts} is null) = (${t.caption} is null) and (${t.posted_at} is null or ${t.facts} is not null)`),
+  ],
+);
+
+export const social_post_jobs = pgTable.withRLS(
+  "social_post_jobs",
+  {
+    // The post.
+    post_id: bigint({ mode: "number" }).notNull().references(() => social_posts.id, { onDelete: "cascade" }),
+    // A job in it.
+    job_id: bigint({ mode: "number" }).notNull().references(() => jobs.id, { onDelete: "cascade" }),
+    // Its place in the list, from 1. The slides have their own order: highest pay first.
+    position: integer().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.post_id, t.job_id] }), unique().on(t.post_id, t.position), index().on(t.job_id)],
+);
+
+// ── F. Operations ───────────────────────────────────────────────────────────
 
 export const runs = pgTable.withRLS(
   "runs",

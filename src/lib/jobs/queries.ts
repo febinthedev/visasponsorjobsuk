@@ -12,7 +12,7 @@ export const PAGE_SIZE = 25;
 export const brand = sql<string>`coalesce(${discovery_checks.company_name}, ${sponsors.name})`;
 // Where the job is advertised (see SOURCES in filters.ts).
 const source = sql<string>`case ${job_sources.system} when 'nhs_jobs' then 'nhs' when 'teaching_vacancies' then 'schools' else 'employers' end`;
-const newest = sql`coalesce(${jobs.posted_at}, ${jobs.first_seen_at})`;
+export const newest = sql`coalesce(${jobs.posted_at}, ${jobs.first_seen_at})`;
 // Ads posted more than 3 months ago are hidden, not deleted (founder 2026-12-03).
 export const recent = (now = new Date()) => sql`${newest} >= ${now.toISOString()}::timestamptz - interval '3 months'`;
 const listed = () => [isNull(jobs.closed_at), isNotNull(jobs.label), recent()];
