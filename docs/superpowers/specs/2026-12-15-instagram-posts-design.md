@@ -1,6 +1,6 @@
 # Instagram post maker: design
 
-**Status:** approved by the founder (2026-12-15). Nothing is built yet. Build plan: `docs/superpowers/plans/2026-12-15-instagram-posts.md`.
+**Status:** approved by the founder (2026-12-15). Built on 2026-12-17, waiting for the phone test (plan Task 10). Build plan: `docs/superpowers/plans/2026-12-15-instagram-posts.md`.
 
 **Approved mockups** (in `2026-12-15-instagram-posts-mockups/`):
 - the three post designs: `designs.png`, or `designs.html` in a browser;

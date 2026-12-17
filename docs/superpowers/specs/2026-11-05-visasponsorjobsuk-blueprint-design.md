@@ -36,6 +36,7 @@ It used to be "Will this job sponsor me, or could it?" The "could it" half, the 
 - List as many genuine UK jobs from licensed sponsors as possible, to attract traffic. **(Founder)**
 - Label every job by sponsorship status (§5). **(Founder)**
 - Offer a paid personalised job page plus Telegram alerts (§7). **(Founder)**
+- Bring new people to the Telegram channel and the site with Instagram posts, made from the site's own jobs on an admin-only page and posted by hand. **(Founder, 2026-12-15; design: `docs/superpowers/specs/2026-12-15-instagram-posts-design.md`)**
 - **Success at 3 months:** good traffic and 100–200 paying users. **(Founder)**
 
 **Non-goals for v1**

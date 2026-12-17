@@ -73,6 +73,21 @@ The live site connects through Supabase's transaction pooler; the tests connect 
 
 The scripts are dry runs unless given `-- --apply`. Each script's options are listed at the top of its file in `scripts/`.
 
+## Instagram posts
+
+Admins make Instagram posts from the site's own jobs: **Create posts** in the account menu, or `/admin/posts`. Nothing is published automatically: the founder posts by hand.
+
+1. **Choose** a round-up (six jobs in one field, anywhere or in one town) or the weekly numbers, and one of the three designs. The suggested design is the one that has waited longest.
+2. **Check the jobs.** Tap a title to read the ad, and swap any job you don't want.
+3. **Save and post.** Save the slides to your photos, copy the caption, and post them on Instagram in order. Then tap **Mark as posted**, so those six jobs aren't picked again.
+
+Where things live:
+- The design and its approved mockups: `docs/superpowers/specs/2026-12-15-instagram-posts-design.md`.
+- The three designs' drawings: `src/lib/posts/draw/` (`name-badge.tsx` is The board, then `landing.tsx` and `chat.tsx`). Every word on the slides and in the captions: `src/lib/posts/words.ts`.
+- How the six jobs are picked: `src/lib/posts/pick.ts` and `suitable.ts`.
+- Step 1's small design pictures: `public/post-designs/`. If a design's first slide changes, save a nursing round-up's first slide in that design (`/admin/posts/<id>/slides/1`) there as a 240 × 300 JPEG.
+- Once the current site is live, set `SITE_IS_LIVE` in `words.ts` to `true` to add the website line to the captions.
+
 ## Schedule (UTC)
 
 Supabase's scheduler (Supabase Cron) starts each workflow at its time, because GitHub's own schedule drops most runs (design: `docs/superpowers/specs/2026-12-10-supabase-scheduler-design.md`). The **Run workflow** button in the Actions tab always works.

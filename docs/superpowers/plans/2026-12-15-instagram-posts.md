@@ -344,3 +344,9 @@ Only then does the design's status become "built".
 - **Alternative text:** `slideText` in `words.ts` joins a slide's words. Each job's sponsorship words now come last in `slideWords`, so the text follows the slide's reading order ("Do they sponsor visas?" before "Their ad says"). The slides themselves didn't change.
 - **Swapping a closed job in step 3** makes the slides and caption again, so caption edits are lost then (design §8).
 - **Walked through in Chrome at phone size** on the local Supabase, with made-up jobs and users: signed out goes to sign-in, a normal user goes home, and an admin made a round-up through to posted, with two swaps, a refresh at every step, a caption edit, Copy, Undo and posted again. Also a weekly numbers post, Any field needing a place, a job closing in step 2 and another in step 3, a job deleted in step 2, and a place with no jobs left to swap in. No errors in the browser.
+
+**Task 9 (2026-12-17): done.**
+
+- **The five breaks,** in seven versions (the admin check in one action and in the image route; jobs not on the channel and jobs taken off it), were each caught by a test and restored.
+- **Docs:** an "Instagram posts" section in the README, a goal in the blueprint (§3), and the design's status.
+- **Next is Stop 3:** the founder makes a real post in each design on the computer.
