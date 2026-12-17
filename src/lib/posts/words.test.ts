@@ -3,7 +3,7 @@ import { slideJob } from "./facts";
 import { FIELDS, type FieldKey } from "./fields";
 import { candidate } from "./fixtures/candidate";
 import { DESIGNS, type Design, type NumbersFacts, type RoundUpFacts } from "./types";
-import { caption, slideWords, sponsorship } from "./words";
+import { caption, sixJobs, slideText, slideWords, sponsorship } from "./words";
 
 const roundUp = (change: Partial<RoundUpFacts> = {}): RoundUpFacts => ({
   kind: "round_up", field: "nursing", place: null, total: 463, more: 457, credit: true,
@@ -193,4 +193,25 @@ describe("caption", () => {
 it("never says guarantee, on any slide or in any caption", () => {
   const all = [roundUp(), roundUp({ more: 0 }), numbers()].flatMap((f) => [caption(f), ...DESIGNS.map((d) => JSON.stringify(slideWords(f, d)))]);
   expect(all.join(" ")).not.toMatch(/guarantee/i);
+});
+
+describe("sixJobs", () => {
+  it("names what step 2 is checking", () => {
+    expect(sixJobs("nursing", null)).toBe("6 nursing jobs");
+    expect(sixJobs("engineering", "Leeds")).toBe("6 engineering jobs in Leeds");
+    expect(sixJobs("any", "Leeds")).toBe("6 jobs in Leeds");
+  });
+});
+
+describe("slideText", () => {
+  // The page shows each slide with its words as alternative text, for screen readers.
+  it("has every word on the slide, each sentence ended once", () => {
+    expect(slideText(first("nursing", null, "name_badge"))).toBe("United Kingdom. Nurses wanted. 6 jobs open to people who need a visa.");
+    const job = slideWords(roundUp(), "chat")[1];
+    expect(slideText(job)).toContain("Do they sponsor visas? Their ad says.");
+  });
+
+  it("lists the towns on the weekly numbers", () => {
+    expect(slideText(slideWords(numbers(), "landing")[0])).toContain("London: 171. Manchester: 49.");
+  });
 });

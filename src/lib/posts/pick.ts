@@ -35,6 +35,13 @@ function best(pool: Candidate[], chosen: Candidate[], place: string | null): Can
 const poolFor = (candidates: Candidate[], { field, place, skip }: Ask) =>
   candidates.filter((j) => !skip.includes(j.id) && inField(j, field) && isSuitable(j) && (!place || inTown(j, place)));
 
+// For step 2: how many suitable jobs the post's field and place have, and how many of them a swap
+// could still bring in (not in the post now, and never swapped out of it).
+export function room(candidates: Candidate[], { field, place, skip, keep }: Ask & { keep: readonly number[] }) {
+  const pool = poolFor(candidates, { field, place, skip: [] });
+  return { pool: pool.length, spare: pool.filter((j) => !skip.includes(j.id) && !keep.includes(j.id)).length };
+}
+
 export function pickJobs(candidates: Candidate[], ask: Ask): Candidate[] {
   const pool = poolFor(candidates, ask);
   const chosen: Candidate[] = [];

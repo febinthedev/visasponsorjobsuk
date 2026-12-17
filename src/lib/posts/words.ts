@@ -1,5 +1,6 @@
 // Every word on the slides and in the captions (design §3, §4.2 and §7).
 import { fieldOf, type FieldKey } from "./fields";
+import { JOBS_PER_POST } from "./pick";
 import type { Design, NumbersFacts, PostFacts, RoundUpFacts, SlideJob } from "./types";
 
 // Set to true when the founder says the current site is live: until then the address opens an old page.
@@ -51,27 +52,28 @@ export const slideWords = (facts: PostFacts, design: Design): SlideWords[] =>
 function roundUp({ field, place, jobs, more }: RoundUpFacts, design: Design): SlideWords[] {
   const inPlace = place ? ` in ${place}` : "";
   const n = jobs.length;
-  const shown = jobs.map((job) => ({ slide: "job" as const, big: job.title, line: job.employer, pay: job.pay, ...sponsorship(job, design) }));
+  // The sponsorship words go last in each job slide, after the question The chat asks about them.
+  const shown = jobs.map((job) => ({ slide: "job" as const, big: job.title, line: job.employer, pay: job.pay }));
   const where = jobs.map((job) => (job.hours ? `${job.place}, ${job.hours.toLowerCase()}` : job.place));
   const noNumber = "More jobs on our Telegram channel";
 
   if (design === "name_badge") {
     return [
       { slide: "hook", strip: place ?? "United Kingdom", big: `${fieldOf(field).people} wanted`, line: `${n} jobs ${OPEN}` },
-      ...shown.map((s, i) => ({ ...s, strip: jobs[i].place, hours: jobs[i].hours ?? undefined })),
+      ...shown.map((s, i) => ({ ...s, strip: jobs[i].place, hours: jobs[i].hours ?? undefined, ...sponsorship(jobs[i], design) })),
       { slide: "last", strip: "Telegram channel", big: more ? `${count(more)} more ${jobsIn(field, more)}${inPlace}` : noNumber, line: JOIN },
     ];
   }
   if (design === "landing") {
     return [
       { slide: "hook", big: `${n} ${jobsIn(field)}${inPlace} worth the flight`, line: `All ${OPEN}`, foot: "Swipe to see them" },
-      ...shown.map((s, i) => ({ ...s, pin: jobs[i].place, hours: jobs[i].hours ?? undefined })),
+      ...shown.map((s, i) => ({ ...s, pin: jobs[i].place, hours: jobs[i].hours ?? undefined, ...sponsorship(jobs[i], design) })),
       { slide: "last", big: more ? `${count(more)} more on our Telegram channel` : noNumber, line: JOIN },
     ];
   }
   return [
     { slide: "hook", them: `Found you ${aJob(field)} in ${place ?? "the UK"} 🇬🇧`, big: "But do they sponsor visas?", foot: "Swipe for the reply" },
-    ...shown.map((s, i) => ({ ...s, where: where[i], me: "Do they sponsor visas?" })),
+    ...shown.map((s, i) => ({ ...s, where: where[i], me: "Do they sponsor visas?", ...sponsorship(jobs[i], design) })),
     { slide: "last", me: "Where are you finding these??", big: `This Telegram channel. It has ${more ? `${count(more)} more` : "more jobs"}`, them: "Link’s in their bio" },
   ];
 }
@@ -104,6 +106,17 @@ function numbers({ total, towns, from, to }: NumbersFacts, design: Design): Slid
     },
     { slide: "join", me: "Where are you finding these??", big: "This Telegram channel. They’re all on it", them: "Link’s in their bio" },
   ];
+}
+
+// What step 2 is checking: "6 nursing jobs in Leeds".
+export const sixJobs = (field: FieldKey, place: string | null) => `${JOBS_PER_POST} ${jobsIn(field)}${place ? ` in ${place}` : ""}`;
+
+// A slide's words in reading order, as one text for screen readers.
+export function slideText(words: SlideWords): string {
+  const parts = Object.entries(words).flatMap(([key, value]) =>
+    key === "towns" ? (value as NumbersFacts["towns"]).map((t) => `${t.name}: ${count(t.n)}`) : key === "slide" || typeof value !== "string" ? [] : [value],
+  );
+  return parts.map((part) => (/[.?!…”]$/.test(part) ? part : `${part}.`)).join(" ");
 }
 
 const HASHTAGS = "#UKJobs #VisaSponsorship #SkilledWorkerVisa";

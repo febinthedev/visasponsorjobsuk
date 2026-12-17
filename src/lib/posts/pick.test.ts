@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { candidate } from "./fixtures/candidate";
-import { byPay, choices, nextJob, pickJobs } from "./pick";
+import { byPay, choices, nextJob, pickJobs, room } from "./pick";
 import type { Candidate } from "./types";
 
 // Job n: its own employer and town unless changed, all posted on the same day.
@@ -117,5 +117,18 @@ describe("choices", () => {
     expect(field(jobs(6), "any")).toBeUndefined();
     const leeds = jobs(6, (id) => ({ locations: ["Leeds"], category: id % 2 ? "healthcare" : "other" }));
     expect(field(leeds, "any")?.towns).toEqual([{ name: "Leeds", n: 6 }]);
+  });
+});
+
+describe("room", () => {
+  // Step 2 says how many jobs the post was picked from, and turns Swap off when none are left.
+  it("counts the field's suitable jobs, and those a swap could still bring in", () => {
+    const list = [...jobs(9), job(10, { salary_max: null }), job(11, { title: "Pharmacist" })];
+    expect(room(list, { field: "nursing", place: null, skip: [7], keep: [1, 2, 3, 4, 5, 6] })).toEqual({ pool: 9, spare: 2 });
+  });
+
+  it("counts only the chosen town's jobs", () => {
+    const list = jobs(9, (id) => ({ locations: [id <= 7 ? "Leeds" : "York"] }));
+    expect(room(list, { field: "nursing", place: "Leeds", skip: [], keep: [1, 2, 3, 4, 5, 6] })).toEqual({ pool: 7, spare: 1 });
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOutIcon, UserIcon } from "lucide-react";
+import { ImagesIcon, LogOutIcon, UserIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +16,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/app/auth/actions";
 import { initials } from "@/lib/auth/display";
+
+// The menu's pages. Only an admin can make Instagram posts.
+export const accountLinks = (isAdmin: boolean) => [
+  { href: "/profile", label: "Profile", Icon: UserIcon },
+  ...(isAdmin ? [{ href: "/admin/posts", label: "Create posts", Icon: ImagesIcon }] : []),
+];
 
 type UserMenuProps = {
   name: string | null;
@@ -48,10 +54,12 @@ export function UserMenu({ name, email, avatarUrl, isAdmin }: UserMenuProps) {
         <DropdownMenuSeparator />
 
         <DropdownMenuGroup>
-          <DropdownMenuLinkItem closeOnClick render={<Link href="/profile" />}>
-            <UserIcon />
-            Profile
-          </DropdownMenuLinkItem>
+          {accountLinks(isAdmin).map(({ href, label, Icon }) => (
+            <DropdownMenuLinkItem key={href} closeOnClick render={<Link href={href} />}>
+              <Icon />
+              {label}
+            </DropdownMenuLinkItem>
+          ))}
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />

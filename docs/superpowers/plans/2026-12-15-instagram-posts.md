@@ -335,3 +335,12 @@ Only then does the design's status become "built".
 - **The actions' test** has a list of every action with input that changes something. It checks that each is refused, and that the same call by an admin does change something, so the refusal is real. A new action can't be added without adding it there.
 - **/admin is already guarded by the proxy,** which sends signed-out visitors to sign-in and other users home. The actions and the image route check again, because they can be called directly.
 - **The build carries the fonts:** the image route's `.nft.json` lists all four fonts and the flag, so `next.config.ts` needed no change.
+
+**Task 8 (2026-12-17): built.**
+
+- **Step 1's design pictures** are three small copies of each design's first slide, in `public/post-designs/`, drawn once from the real drawing code. If a design's first slide changes, draw them again. **(Call)**
+- **Step 2** says "Picked from {n}": the suitable jobs in the post's field and place. `room` in `pick.ts` also counts the jobs a swap could still bring in; with none left, each Swap says "None left", and "Pick 6 different jobs" needs six.
+- **A deleted job** (see the Task 6 note): step 2 says "1 job was deleted after it was picked" and offers "Pick a new job", which fills the place.
+- **Alternative text:** `slideText` in `words.ts` joins a slide's words. Each job's sponsorship words now come last in `slideWords`, so the text follows the slide's reading order ("Do they sponsor visas?" before "Their ad says"). The slides themselves didn't change.
+- **Swapping a closed job in step 3** makes the slides and caption again, so caption edits are lost then (design §8).
+- **Walked through in Chrome at phone size** on the local Supabase, with made-up jobs and users: signed out goes to sign-in, a normal user goes home, and an admin made a round-up through to posted, with two swaps, a refresh at every step, a caption edit, Copy, Undo and posted again. Also a weekly numbers post, Any field needing a place, a job closing in step 2 and another in step 3, a job deleted in step 2, and a place with no jobs left to swap in. No errors in the browser.
