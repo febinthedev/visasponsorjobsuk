@@ -320,7 +320,7 @@ Only then does the design's status become "built".
 - **Characters our fonts lack** (Chinese, for example) would be fetched from Google Fonts while drawing. No live job had any on 2026-12-16.
 - **For Task 7:** the fonts are read from `src/lib/posts/assets` through `process.cwd()`. Check that a production build includes that folder.
 
-**Task 6 (2026-12-16): built and tested on the local database, waiting for the founder to run the migration (Stop 2).**
+**Task 6 (2026-12-16): built; the founder ran the migration on 2026-12-17 (Stop 2).**
 
 - **Different from the plan:** `swapJob` is `swapJobs(conn, postId, jobIds)`. It fills every empty place, so step 3 can replace all the gone jobs in one go, and `swapJobs(conn, postId, [])` fills the place of a job that was deleted.
 - **What the functions give back:** `startPost` gives the post's ID, or `null` when there aren't enough jobs. `swapJobs`, `pickAgain` and `makeSlides` give `false` when they couldn't, and then nothing has changed.
@@ -328,3 +328,10 @@ Only then does the design's status become "built".
 - **Weekly numbers need five towns,** because Landing says "These five places have the most". `startPost` gives `null` with fewer.
 - **A posted post can't be changed** until that's undone. Its caption still can.
 - **For Task 8:** a deleted job leaves five jobs in step 2, and its title is no longer known, so `gone` can't name it there. The page should say that one was removed and offer to fill the place.
+
+**Task 7 (2026-12-17): built.**
+
+- **The actions** throw "Not allowed" for anyone but an admin, and "Bad request" for input the page couldn't send. `startPostAction` opens the new post, or gives `false` when the field and place aren't ones the page offers. The others give what the store gives.
+- **The actions' test** has a list of every action with input that changes something. It checks that each is refused, and that the same call by an admin does change something, so the refusal is real. A new action can't be added without adding it there.
+- **/admin is already guarded by the proxy,** which sends signed-out visitors to sign-in and other users home. The actions and the image route check again, because they can be called directly.
+- **The build carries the fonts:** the image route's `.nft.json` lists all four fonts and the flag, so `next.config.ts` needed no change.
