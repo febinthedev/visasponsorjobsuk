@@ -19,9 +19,10 @@ Checked all 212 live Sponsorship offered jobs: 193 right, 17 wrong, 2 unclear. E
 - [x] **Decide: "should discuss this with the hiring manager" (Neudata, 2 jobs).** Decided (founder 2026-12-01): it says nothing about sponsorship, so the job is Open to all.
 - [x] **Don't quote a question.** When choosing the sentence to quote, skip questions such as "Can you sponsor visas?" (Tracebit).
 - [x] **Delete the wrong posts from the Telegram channel.** No longer needed: the founder deleted the old channel on 2026-12-02 and started a new one, where every post has its message ID stored.
-- [ ] **Remove channel posts automatically.** When a posted job closes or loses its Sponsorship offered label, delete its post using the stored message ID. Check first whether Telegram's 48-hour limit on deleting messages applies to a bot that is an admin of the channel.
+- [x] **Remove channel posts automatically.** When a posted job closes or loses its Sponsorship offered label, delete its post using the stored message ID. Check first whether Telegram's 48-hour limit on deleting messages applies to a bot that is an admin of the channel.
   - **Done for lost labels (2026-12-08):** the Sponsorship check withdraws the post of a job that loses Sponsorship offered (`src/lib/telegram/withdraw.ts`). A post under 48 hours old is deleted; an older one is edited to a short notice.
-  - **Still to do:** a job that closes while still labelled Sponsorship offered keeps its post.
+  - **Done for closed jobs (2026-12-18):** each Sponsorship check also takes down the posts of jobs that closed, in the same way, 3.5 seconds apart and within the run's posting deadline. The old post is edited to "Job closed". The run report counts them in one line, and a run whose only news is these sends no report.
+  - **The 48-hour limit applies to admins too.** Tested 2026-12-18: Telegram refused to delete a 16-day-old post ("message can't be deleted"), although the bot is a channel admin with the right to delete messages.
 
 ## Labeller fixes from the Likely eligible and new entrant audit (2026-12-01)
 

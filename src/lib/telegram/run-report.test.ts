@@ -90,6 +90,15 @@ const withdrawn = [
   { id: 4, title: "R&D Lead", employer: "Consumer Edge", message_id: 14, outcome: "failed", error: "Telegram: Too Many Requests" },
   { id: 5, title: "Recruiter", employer: "HRT", message_id: 15, outcome: "gone" },
 ];
+// Posts of closed jobs: about 230 a day, so they're counted, not listed (founder 2026-12-18).
+const closed = [
+  { id: 6, title: "Staff Nurse", employer: "NHS", message_id: 16, reason: "closed", outcome: "deleted" },
+  { id: 7, title: "Midwife", employer: "NHS", message_id: 17, reason: "closed", outcome: "edited" },
+  { id: 8, title: "Porter", employer: "NHS", message_id: 18, reason: "closed", outcome: "gone" },
+  { id: 9, title: "Cleaner", employer: "NHS", message_id: 19, reason: "closed", outcome: "failed", error: "Telegram: Too <Many> Requests" },
+  { id: 10, title: "Cook", employer: "NHS", message_id: null, reason: "closed", outcome: "needs_you" },
+];
+const closedLine = "Closed jobs: 3 posts taken down; ⚠️ 1 failed, will retry: Telegram: Too &lt;Many&gt; Requests; ⚠️ 1 to delete by hand (message ID unknown)";
 const lostLines = [
   "Lost Sponsorship offered:",
   "• Immigration Specialist, DRW: post deleted",
@@ -124,6 +133,17 @@ describe("runReport for the sponsorship check", () => {
   });
 
   // The founder must hear about posts that need them, even when the AI part failed (design §9).
+  it("counts the posts of closed jobs in one line, before the lost ones", () => {
+    const text = runReport({ workflow: "Sponsorship check", outcome: "success", url, run: withStats({ withdrawn: [...closed, ...withdrawn] }) });
+    expect(text).toContain(`$1.84 this month\n${closedLine}\n${lostLines}\n<a href`);
+    expect(text).not.toContain("Staff Nurse");
+  });
+
+  it("says how many closed posts were taken down when none failed", () => {
+    const one = runReport({ workflow: "Sponsorship check", outcome: "success", url, run: withStats({ withdrawn: closed.slice(0, 1) }) });
+    expect(one).toContain("$1.84 this month\nClosed jobs: 1 post taken down\n<a href");
+  });
+
   it("lists them even when the run failed", () => {
     const run = { ...withStats({ withdrawn }), status: "failed", error: "ANTHROPIC_API_KEY is not set" };
     const text = runReport({ workflow: "Sponsorship check", outcome: "failure", url, run });
@@ -152,6 +172,13 @@ describe("shouldReport", () => {
       { cap_hit: true },
     ])
       expect(shouldReport(input({ ...quiet, stats: { ...quiet.stats, ...stats } })), JSON.stringify(stats)).toBe(true);
+  });
+
+  // Taking down closed jobs' posts happens every run; only a problem with it is news.
+  it("stays quiet when the only news is closed jobs' posts taken down", () => {
+    expect(shouldReport(input({ ...quiet, stats: { ...quiet.stats, withdrawn: closed.slice(0, 3) } }))).toBe(false);
+    expect(shouldReport(input({ ...quiet, stats: { ...quiet.stats, withdrawn: closed.slice(3, 4) } }))).toBe(true);
+    expect(shouldReport(input({ ...quiet, stats: { ...quiet.stats, withdrawn: closed.slice(4) } }))).toBe(true);
   });
 
   it("always reports failures, missing runs and other workflows", () => {

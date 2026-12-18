@@ -1,13 +1,13 @@
 // The AI sponsorship check, four times a day (design 2026-12-08 §9). Brings labels up to date, sends ads the
 // rules can't settle to Claude in batches (src/lib/label/ai-run.ts), relabels the jobs whose answers
-// arrived, then withdraws channel posts of jobs that lost Sponsorship offered and posts new Sponsorship
+// arrived, then withdraws channel posts of jobs that lost Sponsorship offered or closed, and posts new Sponsorship
 // offered jobs. The channel steps run even when the AI part fails. The AI part needs ANTHROPIC_API_KEY;
 // the channel steps need TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID.
 //
 //   npm run check                    dry run: what would be sent, and which posts would be withdrawn; no AI calls, writes nothing
 //   npm run check -- --apply         run the check
 //   options: --max=1500 (requests this run), --wait=30 (stop waiting for batches this many minutes after the start)
-import { and, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { job_sources, jobs, runs, sponsors, sponsorship_checks } from "@/db/schema";
 import { errorText } from "@/lib/error-text";
@@ -19,7 +19,7 @@ import { labelJob } from "@/lib/label/label-job";
 import { labelJobs } from "@/lib/label/store";
 import { postNewJobs } from "@/lib/telegram/channel";
 import { deleteTelegram, editTelegram, sendTelegram } from "@/lib/telegram/send";
-import { withdrawLostPosts, type Withdrawn } from "@/lib/telegram/withdraw";
+import { withdrawPosts, type Withdrawn } from "@/lib/telegram/withdraw";
 
 const arg = (name: string, fallback: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? fallback;
 const apply = process.argv.includes("--apply");
@@ -51,14 +51,15 @@ async function applyCheck(): Promise<number> {
     errors.push(errorText(e));
   }
 
-  // A problem above never stops the channel steps: lost labels must still come off the channel.
+  // A problem above never stops the channel steps: lost labels and closed jobs must still come off the channel.
   const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHANNEL_ID: chatId } = process.env;
   if (token && chatId) {
     try {
-      stats.withdrawn = await withdrawLostPosts(
+      stats.withdrawn = await withdrawPosts(
         db,
         { remove: (messageId) => deleteTelegram({ token, chatId, messageId }), edit: (messageId, html) => editTelegram({ token, chatId, messageId, html }) },
         new Date(),
+        { deadline: startedAt.getTime() + POST_MINUTES * 60_000 },
       );
     } catch (e) {
       errors.push(`withdrawing posts: ${errorText(e)}`);
@@ -120,17 +121,14 @@ async function dryRun(): Promise<number> {
     if (f.label_reason === "awaiting_check") reread++;
     else if (f.label !== "sponsorship_offered") loseNow++;
   }
-  // Closed jobs keep their label: those that already lost it come off too.
-  const closedLost = await db.$count(
-    jobs,
-    and(isNotNull(jobs.closed_at), isNotNull(jobs.channel_posted_at), isNull(jobs.channel_withdrawn_at), ne(jobs.label, "sponsorship_offered"), ne(jobs.label_reason, "awaiting_check")),
-  );
+  // Every closed job's post comes off too, whatever its label.
+  const closed = await db.$count(jobs, and(isNotNull(jobs.closed_at), isNotNull(jobs.channel_posted_at), isNull(jobs.channel_withdrawn_at)));
 
   console.log(`Sponsorship check (check version ${CHECK_VERSION}) — dry run`);
   console.log(`  texts to check: ${toSend.haiku.size + toSend.sonnet.size} (${toSend.haiku.size} to Haiku first, ${toSend.sonnet.size} straight to Sonnet)`);
   console.log(`  checks already waiting: ${await waitingCount(db)}`);
   console.log(`  this month's cost so far: $${(await monthCost(db, new Date())).toFixed(2)}`);
-  console.log(`  channel posts that come off straight away: ${loseNow + closedLost}`);
+  console.log(`  channel posts that come off straight away: ${loseNow + closed}`);
   console.log(`  channel posts whose job the check re-reads first (they come off if the answer isn't "offered"): ${reread}`);
   return 0;
 }

@@ -49,10 +49,30 @@ function details(run: RecordedRun, live?: Record<string, number>): string[] {
   return [];
 }
 
+const withdrawnOf = (run: RecordedRun, reason: "lost" | "closed"): any[] =>
+  run.kind === "checks" && Array.isArray(run.stats.withdrawn) ? run.stats.withdrawn.filter((w: any) => (w.reason === "closed") === (reason === "closed")) : [];
+
+// Posts of closed jobs: about 230 a day, so they're counted, not listed (founder 2026-12-18).
+function closedLine(run: RecordedRun): string[] {
+  const list = withdrawnOf(run, "closed");
+  if (!list.length) return [];
+  const count = (outcomes: string[]) => list.filter((w) => outcomes.includes(w.outcome)).length;
+  const done = count(["deleted", "edited", "gone"]);
+  const failed = list.filter((w) => w.outcome === "failed");
+  const needYou = count(["needs_you"]);
+  return [
+    [
+      `Closed jobs: ${n(done)} ${done === 1 ? "post" : "posts"} taken down`,
+      ...(failed.length ? [`⚠️ ${n(failed.length)} failed, will retry: ${escapeHtml(String(failed[0].error))}`] : []),
+      ...(needYou ? [`⚠️ ${n(needYou)} to delete by hand (message ID unknown)`] : []),
+    ].join("; "),
+  ];
+}
+
 // Posts of jobs that lost Sponsorship offered, and what happened to each (design 2026-12-08 §7).
 // Shown even when the run failed, so the founder always hears about posts that need them.
 function lostLines(run: RecordedRun): string[] {
-  const list: any[] = run.kind === "checks" && Array.isArray(run.stats.withdrawn) ? run.stats.withdrawn : [];
+  const list = withdrawnOf(run, "lost");
   const outcome = (w: any) =>
     w.outcome === "deleted"
       ? "post deleted"
@@ -72,7 +92,9 @@ export function shouldReport({ outcome, run }: ReportInput): boolean {
   if (outcome !== "success" || !run || run.status === "failed" || run.kind !== "checks") return true;
   const s = run.stats;
   const answers = Object.values<number>(s.answers ?? {}).reduce((sum, x) => sum + x, 0);
-  return answers > 0 || s.relabelled > 0 || s.withdrawn?.length > 0 || s.channel?.posted > 0 || !!s.channel?.error || !!s.budget_hit || !!s.cap_hit;
+  // Closed jobs' posts come down every run: only a problem with one is news.
+  const withdrawn = Array.isArray(s.withdrawn) && s.withdrawn.some((w: any) => w.reason !== "closed" || w.outcome === "failed" || w.outcome === "needs_you");
+  return answers > 0 || s.relabelled > 0 || withdrawn || s.channel?.posted > 0 || !!s.channel?.error || !!s.budget_hit || !!s.cap_hit;
 }
 
 export function runReport({ workflow, outcome, url, run, live }: ReportInput): string {
@@ -85,7 +107,7 @@ export function runReport({ workflow, outcome, url, run, live }: ReportInput): s
         ? `❌ <b>${workflow}</b> failed`
         : `✅ <b>${workflow}</b> succeeded${minutes}`;
   const body = run
-    ? [...(run.error ? [`Error: ${escapeHtml(run.error)}`] : []), ...(failed ? [] : details(run, live)), ...lostLines(run)]
+    ? [...(run.error ? [`Error: ${escapeHtml(run.error)}`] : []), ...(failed ? [] : details(run, live)), ...closedLine(run), ...lostLines(run)]
     : ["No run was recorded: it stopped before the script started. Check the log."];
   return [head, ...body, `<a href="${url}">View the run</a>`].join("\n");
 }
