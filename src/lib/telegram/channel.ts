@@ -1,17 +1,16 @@
 // Posts new Sponsorship offered jobs to the Telegram channel after each collection (founder
 // 2026-11-30; only Sponsorship offered since 2026-12-01). A job is posted once: channel_posted_at
 // records it, with the post's message ID so the post can be deleted later (founder 2026-12-01).
-// NHS jobs go last, newest first: there are far more of them, so a run may end before the oldest (2026-12-04).
-// Other jobs go out oldest first. Every waiting job is posted (founder 2026-12-05), with a pause between
+// Jobs go out in date order, oldest ad first, NHS or not, so the channel reads as a timeline with the newest
+// jobs at the bottom (founder 2026-12-18, new channel; NHS jobs went last, newest first, from 2026-12-04).
+// A job's date is its ad's date, or when we first saw it. Every waiting job is posted (founder 2026-12-05), with a pause between
 // posts (Telegram allows about 20 messages a minute in a channel) until the deadline, if one is given;
 // a failure stops the run. Jobs not posted wait for the next run. Each job is claimed before it is
 // sent, so a run posting at the same time (collection, or the sponsorship check) can't post it too.
-import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
-import { job_sources, jobs } from "@/db/schema";
-import { brand, fromJobs, recent, type Db } from "@/lib/jobs/queries";
+import { and, asc, count, eq, isNull } from "drizzle-orm";
+import { jobs } from "@/db/schema";
+import { brand, fromJobs, newest, recent, type Db } from "@/lib/jobs/queries";
 import { jobPost, type PostJob } from "./job-post";
-
-const isNhs = sql`(${job_sources.system} = 'nhs_jobs')`;
 
 export type ChannelResult = { posted: number; waiting: number; error: string | null };
 
@@ -38,7 +37,7 @@ export async function postNewJobs(conn: Db, send: (html: string) => Promise<numb
     min_years_experience: jobs.min_years_experience,
   })
     .where(due)
-    .orderBy(isNhs, sql`case when ${isNhs} then ${jobs.posted_at} end desc`, asc(jobs.first_seen_at), asc(jobs.id))
+    .orderBy(asc(newest), asc(jobs.id))
     .$dynamic();
   const rows = (await (limit === undefined ? query : query.limit(limit))) as (PostJob & { id: number })[];
 

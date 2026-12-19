@@ -72,8 +72,9 @@ describe("postNewJobs", () => {
     });
   });
 
-  // There are far more NHS jobs than posts per run, so they only fill the places left, newest first.
-  it("posts other employers' jobs before NHS jobs", async () => {
+  // Date order, NHS or not, so the channel reads as a timeline with the newest jobs at the bottom
+  // (founder 2026-12-18, new channel). A job's date is its ad's date, or when we first saw it.
+  it("posts every job in date order, oldest ad first, NHS or not", async () => {
     await inRollback(async (tx) => {
       await seed(tx, [
         { title: "Older NHS", label: "sponsorship_offered", seen: "2026-11-30T08:00:00Z", date: "2026-11-20" },
@@ -82,13 +83,14 @@ describe("postNewJobs", () => {
       await tx.update(job_sources).set({ system: "nhs_jobs" }).where(like(job_sources.board_key, "zz-channel-%"));
       const [src] = await tx.select().from(job_sources).where(like(job_sources.board_key, "zz-channel-%"));
       const [other] = await tx.insert(job_sources).values({ sponsor_id: src.sponsor_id, system: "greenhouse", board_key: "zz-channel-other" }).returning();
-      await tx.insert(jobs).values({
-        source_id: other.id, sponsor_id: src.sponsor_id, external_id: "x", title: "Engineer", description_html: "", description_text: "", apply_url: "https://example.com/x",
-        locations: ["London"], content_hash: "h", label: "sponsorship_offered", first_seen_at: new Date("2026-11-30T10:00:00Z"),
-      });
+      const job = { source_id: other.id, sponsor_id: src.sponsor_id, description_html: "", description_text: "", locations: ["London"], content_hash: "h", label: "sponsorship_offered" as const };
+      await tx.insert(jobs).values([
+        { ...job, external_id: "x", title: "Engineer", apply_url: "https://example.com/x", first_seen_at: new Date("2026-11-30T07:00:00Z") },
+        { ...job, external_id: "y", title: "Designer", apply_url: "https://example.com/y", first_seen_at: new Date("2026-11-30T09:00:00Z"), posted_at: new Date("2026-11-25") },
+      ]);
       const sent: string[] = [];
-      await postNewJobs(tx, async (html) => { sent.push(html); return 1; }, now, { pauseMs: 0, limit: 2 });
-      expect(sent.map((h) => h.match(/\n<b>(.+)<\/b>\n/)![1])).toEqual(["Engineer", "Newer NHS"]);
+      await postNewJobs(tx, async (html) => { sent.push(html); return 1; }, now, { pauseMs: 0 });
+      expect(sent.map((h) => h.match(/\n<b>(.+)<\/b>\n/)![1])).toEqual(["Older NHS", "Designer", "Newer NHS", "Engineer"]);
     });
   });
 
